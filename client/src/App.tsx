@@ -112,8 +112,9 @@ function Header({compact, density, scale}: {compact:boolean; density:ReturnType<
 
   return (
     <header className="app-header">
-      <img className="brand-icon" src="/tools/brand.svg" alt=""/><div className="app-brand">
-        <span className="app-title">{compact?"BlockEditor":t.app.title}</span>
+      <div className="app-brand">
+        <img className="app-logo" src={compact ? '/brand/compact.svg' : '/brand/blockeditor.svg'}
+          alt={compact ? 'BlockEditor' : t.app.title} />
         <span className="app-subtitle">{t.app.subtitle}</span>
       </div>
       <div className="app-path" title={starmadeDir}>

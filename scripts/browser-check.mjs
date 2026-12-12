@@ -94,6 +94,16 @@ try {
     // their result independently through the public image endpoint below.
     return url.startsWith('/api/textures/') ? null : response.json();
   }
+  async function checkLogo(file) {
+    const logo = page.locator('.app-logo');
+    await page.waitForSelector('.app-logo[src="/brand/' + file + '.svg"]');
+    assert(await logo.evaluate(async image => {
+      await image.decode();
+      const bounds = image.getBoundingClientRect();
+      return bounds.width >= 120 && bounds.height >= 25 &&
+        bounds.right <= image.closest('header').clientWidth;
+    }), 'The BlockEditor logo must decode and fit the header.');
+  }
   const nameInput = () => page.locator('.properties-body section').first().locator('.field').first().locator('input');
   const saveButton = () => page.locator('.btn-save');
   async function settled() { await page.waitForFunction(() => document.querySelector('.btn-save')?.disabled === true); }
@@ -118,6 +128,9 @@ try {
   check('identical full catalogue after server restart');
   const vanilla = initial.find(block => !block.isCustom && !block.isDeprecated && block.blockStyle === 0 && !block.extraProperties.LodShape && block.icon >= 0);
   assert(vanilla, 'A vanilla cube is needed for the override recipe.');
+  await checkLogo('blockeditor');
+  assert.equal(await page.locator('link[rel=icon]').getAttribute('href'), '/brand/mark.svg');
+  assert.equal((await api.get(origin + '/brand/mark.svg')).status(), 200);
   check('configuration, fixed installation guard and catalogue', { blocks: initial.length });
   const stationary = initial.find(block => !block.animated && block.id !== 479 && !block.isDeprecated &&
     !block.extraProperties.LodShape && block.blockStyle === 0 && block.xmlTypeName);
@@ -384,6 +397,7 @@ try {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await page.waitForSelector('.block-card');
+    await checkLogo('compact');
     await page.getByRole('tablist', { name: words.navigation, exact: true }).waitFor();
     assert.equal(await page.evaluate(() => localStorage.getItem('smbe-locale')), locale);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'The mobile viewport must not scroll horizontally.');

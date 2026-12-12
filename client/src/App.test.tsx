@@ -82,6 +82,7 @@ describe('App', () => {
   it('renders the editor shell and only the root autoloads configuration', () => {
     render(<App />);
     for (const section of ['sidebar', 'viewer', 'properties']) expect(screen.getByTestId(section)).toBeTruthy();
+    expect(screen.getByRole('img',{name:'StarMade Block Editor'}).getAttribute('src')).toBe('/brand/blockeditor.svg');
     expect(screen.getByText('⚠ No StarMade directory configured')).toBeTruthy();
     expect(screen.getByText('Set the path to your StarMade installation directory to get started.')).toBeTruthy();
     expect(mocks.useConfig.mock.calls).toEqual([[undefined], [false]]);
@@ -246,6 +247,7 @@ describe('App', () => {
     configured(); vi.mocked(window.matchMedia).mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as MediaQueryList);
     const draft = { id: 1, name: 'Unsaved' } as any; useBlockStore.setState({ draft, isDirty: true });
     render(<App />); await act(async () => {});
+    expect(screen.getByRole('img',{name:'BlockEditor'}).getAttribute('src')).toBe('/brand/compact.svg');
     const viewer = screen.getByTestId('viewer');
     expect(viewer.closest('[hidden]')).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Blocks' }).getAttribute('aria-selected')).toBe('true');

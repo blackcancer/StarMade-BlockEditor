@@ -9,6 +9,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Introduce the custom BlockEditor BE monogram, desktop and mobile lettering, and a matching browser icon. Center the quick access pin on a vertical shaft.
+
 - Add three display densities, text sizing, a settings drawer, pinned commands, a BlockEditor logo and local VectorCraft control icons.
 - Organize properties into seven searchable sections with local folding preferences, draft highlights, per-property restoration and optional vanilla comparison.
 - Add catalogue grid and category modes, numeric IDs, search highlights, removable filters and a context menu.

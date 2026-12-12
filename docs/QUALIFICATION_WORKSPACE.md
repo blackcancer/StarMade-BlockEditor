@@ -31,3 +31,11 @@ Mobile checks use Chromium viewports and a simulated visual viewport for keyboar
 | Chromium | Full recipe passed, no page errors or failed requests, identical source SHA-256 fingerprints |
 | French layout | No visible panel overflow at widths 1,366, 1,080, 844, 390 and 320 px |
 | HTTPS preview | 1,516 definitions, saved density and text size after reload, eight tabs in six languages at four widths (192 combinations), zero page or HTTP errors |
+
+## Logo verification, 12 December 2026
+
+The desktop and compact signatures and square monogram are local VectorCraft SVG exports with outlined lettering. The browser check decodes each header variant and verifies the favicon response. Separate Chromium checks against the isolated build and public HTTPS preview verified image decoding and header fit at 320, 390, 1,024, 1,025 and 1,366 CSS pixels. The desktop header measured 57 px high and the compact header 53 px.
+
+The blocking gate covered 61 production files. All 513 tests passed with 100% line and branch coverage per file. The client covered 2,127 lines and 1,484 branches, and the server covered 1,098 lines and 861 branches.
+
+The quick access pin was redrawn with a centered vertical stem. Chromium decoded the public SVG and opened and closed the quick access menu at all five widths.

@@ -1,5 +1,7 @@
 # StarMade Block Editor 2.0.0
 
+![StarMade BlockEditor](docs/blockeditor.png)
+
 A StarMade block editor using **StarMade-Decoder 2.5.0** for definitions and **StarMade-3D 1.4.0** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
 
 All six languages share a tested set of translations, including error messages, rendering warnings and mobile controls.

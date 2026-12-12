@@ -64,8 +64,9 @@ body {
   flex-shrink:      0;
 }
 
-.app-brand { display: flex; flex-direction: column; gap: 1px; }
-.app-title  { font-size: 0.9rem; font-weight: 700; color: var(--accent-bright); }
+.app-brand { display:flex; align-items:center; gap:10px; }
+.app-logo { display:block; width:182px; height:auto; }
+.app-brand .app-subtitle { padding:3px 6px; border:1px solid var(--border-muted); border-radius:4px; font-family:var(--font-mono); }
 .app-subtitle { font-size: 0.65rem; color: var(--text-muted); }
 
 .app-path {
@@ -1044,8 +1045,8 @@ dialog::backdrop { background: transparent; }
     position: relative; height: auto; min-height: 56px; padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
     gap: 8px; z-index: 20;
   }
-  .app-brand { min-width: 0; }
-  .app-title { font-size: 0.95rem; }
+  .app-brand { min-width:0; flex:0 1 173px; }
+  .app-logo { width:100%; }
   .app-subtitle, .app-path { display: none; }
   .header-settings { display: block; }
   .header-settings > summary {
@@ -1303,7 +1304,6 @@ dialog.ribbon-help { width:min(92vw,480px); line-height:1.55; }
 .app-root[data-density=roomy] { --control:40px; --gap:12px; }
 .app-root :is(.field-label,.block-card-name,.sidebar-filters,.properties-notice,.properties-id,.face-hint,.field-help-text,.sidebar-footer,.block-card-meta) { font-size:.78rem;line-height:1.35; }
 .app-root :is(button,summary,.field-help,.editor-status) img[src^="/tools/"] { width:18px;height:18px;vertical-align:middle; }
-.brand-icon { width:32px;height:32px; }
 .header-settings > summary,.quick-config summary,.pinned button {
  display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:var(--bg-raised);color:var(--text-primary);
  padding:6px 9px;border-radius:6px;min-height:var(--control);list-style:none;
@@ -1428,7 +1428,6 @@ mark {color:#191b20;background:#ffce71;border-radius:2px}
 @keyframes enter-settings {from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
 @media(max-width:1024px){
  .app-header {flex-wrap:nowrap;gap:6px;min-height:52px;padding-block:4px;}
- .app-title {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
  .app-header .app-stats,.app-header .workshop-open span,.header-settings > summary span,.app-header > .btn-primary span {display:none}
  .app-header > .btn-primary img {display:inline}
  .app-header .workshop-open,.app-header > .btn-primary,.header-settings > summary,.quick-config summary,.pinned button,.camera-strip button {width:44px;height:44px;padding:4px;flex-shrink:0}
@@ -1520,6 +1519,4 @@ mark {color:#191b20;background:#ffce71;border-radius:2px}
 .app-header > .btn-primary {order:2}
 @media(max-width:360px) {
  .app-root .app-header {gap:3px;padding-inline:5px}
- .app-root .app-title {font-size:.84rem}
- .app-root .brand-icon {width:27px}
 }

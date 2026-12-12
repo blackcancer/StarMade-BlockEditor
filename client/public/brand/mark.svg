@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="112" height="112" viewBox="0 0 112 112">
+  <title>StarMade BlockEditor</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <polygon points="12,35 36,22 56,33 76,22 100,35 56,58" fill="#91efff" fill-rule="evenodd"/>
+    <path d="M12 40 L46 58 L53 69 L53 79 L48 81 L53 89 L53 102 L47 105 L12 86 Z M23 57 L23 64 L41 74 L41 67 Z M23 74 L23 81 L41 91 L41 84 Z" fill="#31d4ff" fill-rule="evenodd"/>
+    <polygon points="59,62 100,40 100,51 70,67 70,74 94,61 94,71 70,84 70,91 100,75 100,86 59,108" fill="#408aff" fill-rule="evenodd"/>
+    <polygon points="41,12 56,4 71,12 56,20" fill="#ffd68a" fill-rule="evenodd"/>
+    <polygon points="41,12 56,20 56,28 41,20" fill="#ff9e38" fill-rule="evenodd"/>
+    <polygon points="56,20 71,12 71,20 56,28" fill="#ff691e" fill-rule="evenodd"/>
+  </g>
+</svg>
