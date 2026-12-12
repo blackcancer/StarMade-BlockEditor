@@ -77,6 +77,9 @@ describe('FaceSelector', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(useBlockStore.getState().highlightFace).toBe(-1);
 
+    fireEvent.click(screen.getByText('All faces'));
+    fireEvent.click(screen.getByText('pick-99'));
+    expect(useBlockStore.getState().draft?.textureId).toEqual(Array(6).fill(99));
     fireEvent.click(screen.getByTitle('FRONT'));
     expect(useBlockStore.getState().highlightFace).toBe(0);
     fireEvent.click(screen.getByText('close-picker'));

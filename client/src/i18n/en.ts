@@ -38,6 +38,14 @@ const en = {
     "local": "Draft",
     "error": "Recovery unavailable"
   },
+  graphics: {
+    "unused": "Unreferenced slot",
+    "shared": "Also used by",
+    "batch": "Custom icons (ZIP)",
+    "all": "All faces",
+    "failed": "Icon export failed",
+    "hint": "Double-click a face to edit its texture"
+  },
   mobile: {"navigation": "Editor panels", "blocks": "Blocks", "preview": "Preview", "properties": "Properties"},
   extraLabel: {
     MainCombinationController: "Main combination controller",
@@ -113,7 +121,7 @@ const en = {
   app: {
     settings: "Settings",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.3.0',
+    subtitle: 'v1.4.0',
     /** Shown in the header path indicator when the directory is valid. */
     dirValid: (name: string) => `✓ ${name}`,
     /** Shown in the header path indicator when no directory is configured. */

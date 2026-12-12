@@ -35,14 +35,15 @@ export function FaceSelector() {
   const highlightFace  = useBlockStore(s => s.highlightFace);
   const orientation = useBlockStore(s => s.orientation);
   const setHighlightFace = useBlockStore(s => s.setHighlightFace);
-  const [pickerFace, setPickerFace] = useState<FaceIndex | null>(null);
+  const pickerFace = highlightFace as FaceIndex;
+  const [all,setAll] = useState(false);
   const [atlasManagerOpen, setAtlasManagerOpen] = useState(false);
 
   if (!draft) return null;
 
   /** Open the atlas picker for a face. */
   const openPicker = (face: FaceIndex) => {
-    setPickerFace(face);
+    setAll(false);
     setHighlightFace(face);
   };
 
@@ -52,15 +53,18 @@ export function FaceSelector() {
 
   /** Apply a new tile ID to the selected face. */
   const applyTile = (tileId: number) => {
-    assignTileToFace(pickerFace!, tileId);
-    setPickerFace(null);
+    if (all) updateDraft({textureId:Array(6).fill(tileId)});
+    else assignTileToFace(pickerFace, tileId);
+    setAll(false);
     setHighlightFace(-1);
   };
 
   return (
     <>
       <div className="face-selector">
-        <div className="face-selector-label">{t.faceSelector.label}</div>
+        <div className="face-selector-label" title={t.graphics.hint}>{t.faceSelector.label}
+          <button className="btn-secondary" onClick={()=>{setAll(true);setHighlightFace(0)}}>{t.graphics.all}</button>
+        </div>
         <div className="face-selector-grid">
           {FACE_KEYS.map((key, i) => {
             const label = t.face[key as FaceKey];
@@ -98,11 +102,11 @@ export function FaceSelector() {
         />
       )}
 
-      {pickerFace !== null && (
+      {pickerFace >= 0 && (
         <AtlasPicker
           selectedTileId={selectedTexture(draft, pickerFace, orientation)}
           onSelect={applyTile}
-          onClose={() => { setPickerFace(null); setHighlightFace(-1); }}
+          onClose={() => { setAll(false); setHighlightFace(-1); }}
         />
       )}
     </>

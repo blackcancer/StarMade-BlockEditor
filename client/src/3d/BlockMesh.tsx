@@ -1,10 +1,20 @@
 /** @fileoverview React Three Fiber bridge for the native preview and asynchronous LOD lifetime. */
 import { useEffect, useRef, useState } from 'react';
+import { useBlockStore } from '../store/blockStore.js';
+import type { ThreeEvent } from '@react-three/fiber';
+import type { Mesh } from 'three';
 import { useFrame } from '@react-three/fiber';
 import type { PerspectiveCamera } from 'three';
 import type { BlockDefinition } from 'starmade-3d';
 import { createNativePreview, type NativePreview } from './nativePreview.js';
 import type { RenderAssets } from './renderAssets.js';
+
+/** Map the hit triangle to the same encoded face used by the highlight overlay. */
+export function pickFace(event: ThreeEvent<MouseEvent>) {
+  if (event.object.name !== 'native-block-mesh') return;
+  const faces = (event.object as Mesh).geometry.userData.starMadeShapeFaces;
+  useBlockStore.getState().setHighlightFace(faces[Math.floor(event.faceIndex! / 2)].lightSide);
+}
 
 /** Current native input and host callbacks; assets are shared with the viewport generation. */
 interface BlockMeshProps {
@@ -32,5 +42,5 @@ export function BlockMesh({ block, assets, orientation, isActive, highlightFace,
     }, error => { if (!obsolete) onError(error instanceof Error ? error.message : String(error)); });
     return () => { obsolete = true; current.current = null; owned?.dispose(); };
   }, [block, assets, orientation, isActive, highlightFace, onError, onReady]);
-  return preview ? <primitive object={preview.object} dispose={null} /> : null;
+  return preview ? <primitive onDoubleClick={pickFace} object={preview.object} dispose={null} /> : null;
 }

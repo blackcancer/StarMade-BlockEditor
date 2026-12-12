@@ -133,3 +133,15 @@ it('translates export failures in the current language without exposing a known 
   expect(document.querySelector('.properties-error details')).toBeNull();
   act(() => useI18nStore.getState().setLocale('en')); expect(screen.getByRole('alert').textContent).toContain('native shader');
 });
+it('protects shared writes and proposes an unreferenced slot',async()=>{
+  useBlockStore.setState({blocks:[{id:7,name:'Shared',icon:10},{id:4,icon:1535}] as never});
+  vi.spyOn(window,'confirm').mockReturnValue(false);
+  const onChange=vi.fn();
+  render(<IconField icon={10} onChange={onChange}/>);
+  await act(async()=>{});
+  fireEvent.click(screen.getByText('Unreferenced slot 1534'));
+  expect(onChange).toHaveBeenCalledWith(1534);
+  fireEvent.change(input(),{target:{files:[new File(['a'],'x')]}});
+  expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('Shared'));
+  expect(fetch).toHaveBeenCalledOnce();
+});

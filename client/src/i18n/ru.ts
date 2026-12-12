@@ -37,6 +37,14 @@ const ru: Translations = {
     "local": "Черновик",
     "error": "Восстановление недоступно"
   },
+  graphics: {
+    "unused": "Ячейка без ссылок",
+    "shared": "Также используется",
+    "batch": "Свои значки (ZIP)",
+    "all": "Все грани",
+    "failed": "Ошибка экспорта значков",
+    "hint": "Двойной щелчок по грани для выбора текстуры"
+  },
   mobile: {"navigation": "Разделы редактора", "blocks": "Блоки", "preview": "Просмотр", "properties": "Свойства"},
   extraLabel: {
     MainCombinationController: "Основной контроллер комбинации",
@@ -112,7 +120,7 @@ const ru: Translations = {
   app: {
     settings: "Настройки",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.3.0',
+    subtitle: 'v1.4.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Директория StarMade не настроена',
     blockCount: (n: number) => {

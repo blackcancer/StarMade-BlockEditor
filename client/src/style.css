@@ -1194,3 +1194,5 @@ dialog::backdrop { background: transparent; }
   border-radius: 4px; margin: 3px; padding: 6px; max-width: 100%; overflow-wrap: anywhere; }
 .recovery button:hover { border-color: var(--accent); }
 .recovery button:disabled { opacity: .48; }
+.resource-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 6px; }
+.generated-icon-preview a { color: var(--accent); }

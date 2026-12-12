@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAGE_TILES } from '../../3d/geometries/index.js';
+import { useBlockStore } from '../../store/blockStore.js';
 import { useConfigStore } from '../../store/configStore.js';
 import { AtlasPicker } from './AtlasPicker.js';
 import { useI18nStore } from '../../i18n/index.js';
@@ -133,6 +134,17 @@ describe('AtlasPicker', () => {
     // Flush promises so img.onload fires
     await act(async () => { await new Promise(r => setTimeout(r, 0)); });
     expect((ctx as any).drawImage).toHaveBeenCalled();
+  });
+
+  it('warns about shared slots and skips all known animation and extended tiles',()=>{
+    useBlockStore.setState({blocks:[{id:7,textureId:[1792,1792],extendedTexture4x4:true},{id:9,textureId:[1796],animated:true},{id:10,textureId:[1800],hasActivationTexture:true},{id:11,textureId:[1802]}] as never});
+    vi.spyOn(window,'confirm').mockReturnValue(false);
+    render(<AtlasPicker selectedTileId={1792} onClose={vi.fn()}/>);
+    fireEvent.change(document.querySelectorAll('input[type=file]')[1],{target:{files:[new File(['a'],'x')]}});
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('7'));
+    fireEvent.click(screen.getByText('Unreferenced slot'));
+    expect((screen.getByLabelText('Slot') as HTMLInputElement).value).toBe('11');
+    act(()=>useBlockStore.setState({blocks:[]}));
   });
 
   it('manages custom atlas imports and dispatches refresh events', async () => {

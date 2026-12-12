@@ -1,4 +1,4 @@
-# StarMade Block Editor 1.3.0
+# StarMade Block Editor 1.4.0
 
 A StarMade block editor using **StarMade-Decoder 2.5.0** for definitions and **StarMade-3D 1.4.0** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
 
@@ -43,6 +43,10 @@ Vanilla definitions remain intact: **Save to Custom** creates or updates an over
 Each write backs up the previous bytes (`.backup-*`) and replaces the file by renaming a local temporary file. A catalogue revision protects against concurrent changes. Open **Recovery** below the block list to review changes, compare a selected block to vanilla, recover local drafts or restore an entire custom XML backup. Drafts are stored per installation in browser storage when available. They stay local to the browser profile and may contain private content. Revert clears the current draft. Navigation retains a recovery copy. After a conflict, reload and use **Restore · Draft** to apply your changed fields over the current definition. Review the differences and choose the saved value for any field before saving. Nested fields are compared as a unit. Switching blocks or installations and closing the page protect unsaved drafts.
 
 Importing a texture or icon writes an image immediately, independently of saving the block definition. An icon may be shared by several blocks. **Restore original icon** restores only the selected slot from its original backup.
+
+## Image workflows
+
+Double-click an encoded face in the preview to edit its texture, or use **All faces**. LOD models use the face controls. The custom tile importer and icon panel suggest slots without known catalogue references. Check the image before writing. Unreferenced slots can still contain artwork, including references outside this catalogue. PNG links download the generated preview. **Custom icons (ZIP)** renders saved custom blocks in orientation zero and their active state, without writing to game files.
 
 ## Rendering and icon generation
 

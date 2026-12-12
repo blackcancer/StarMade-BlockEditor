@@ -39,6 +39,7 @@
  */
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useBlockStore } from '../../store/blockStore.js';
 import { useConfigStore } from '../../store/configStore.js';
 import { ATLAS_COLS, ATLAS_ROWS, PAGE_COLS, PAGE_ROWS, PAGE_TILES, PAGE_GRID_COLS } from '../../3d/geometries/index.js';
 import { useT } from '../../i18n/index.js';
@@ -79,6 +80,21 @@ export function AtlasPicker({ selectedTileId, onSelect, onClose }: AtlasPickerPr
   const tileFileInputRef = useRef<HTMLInputElement>(null);
   const [hoveredTile, setHoveredTile] = useState(-1);
   const [customSlot, setCustomSlot] = useState(selectedTileId >= PAGE_TILES * 7 ? selectedTileId - PAGE_TILES * 7 : 0);
+  const blocks = useBlockStore(s=>s.blocks);
+  const usage = useMemo(()=>{
+    const slots = new Map<number, Set<number>>();
+    for (const b of blocks) {
+      const length = b.extendedTexture4x4 ? 16 : b.animated ? 4 : b.hasActivationTexture ? 2 : 1;
+      for (const start of b.textureId) for (let i=0;i<length;i++) {
+        const tile = start + (length===16 ? 16*Math.floor(i/4)+i%4 : i);
+        if (!slots.has(tile)) slots.set(tile,new Set());
+        slots.get(tile)!.add(b.id);
+      }
+    }
+    return slots;
+  },[blocks]);
+  const free = Array.from({length:256},(_,i)=>i).find(i=>!usage.has(i+1792));
+  const users = [...(usage.get(customSlot+1792) ?? [])].join(', ');
   const [mapKind, setMapKind] = useState<'diffuse' | 'normal'>('diffuse');
   const [importing, setImporting] = useState(false);
   const [atlasVersion, setAtlasVersion] = useState(0);
@@ -175,6 +191,7 @@ export function AtlasPicker({ selectedTileId, onSelect, onClose }: AtlasPickerPr
   const importCustomTile = async (file: File | null) => {
     if (!file) return;
     setError(null);
+    if (users && !window.confirm(t.graphics.shared+' · '+users)) return;
     const targetTile = PAGE_TILES * 7 + Math.max(0, Math.min(PAGE_TILES - 1, customSlot));
     setImporting(true);
     try {
@@ -270,6 +287,8 @@ export function AtlasPicker({ selectedTileId, onSelect, onClose }: AtlasPickerPr
               />
               <details className="atlas-tile-import-details">
                 <summary>{t.atlasPicker.advancedSummary}</summary>
+                <button className="btn-secondary" disabled={free===undefined} onClick={()=>setCustomSlot(free!)}>{t.graphics.unused}</button>
+                {users && <span>{t.graphics.shared} · {users}</span>}
                 <label>
                   {t.atlasPicker.slotLabel}
                   <input

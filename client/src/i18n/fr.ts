@@ -37,6 +37,14 @@ const fr: Translations = {
     "local": "Brouillon",
     "error": "Récupération indisponible"
   },
+  graphics: {
+    "unused": "Emplacement sans référence",
+    "shared": "Également utilisé par",
+    "batch": "Icônes personnalisées (ZIP)",
+    "all": "Toutes les faces",
+    "failed": "Échec de l’export des icônes",
+    "hint": "Double-cliquez sur une face pour modifier sa texture"
+  },
   mobile: {"navigation": "Panneaux de l’éditeur", "blocks": "Blocs", "preview": "Aperçu", "properties": "Propriétés"},
   extraLabel: {
     MainCombinationController: "Contrôleur de combinaison principal",
@@ -112,7 +120,7 @@ const fr: Translations = {
   app: {
     settings: "Réglages",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.3.0',
+    subtitle: 'v1.4.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Aucun répertoire StarMade configuré',
     blockCount: (n: number) => `${n} bloc${n === 1 ? '' : 's'}`,

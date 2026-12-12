@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
+import {unzipSync} from 'fflate';
 import { observeNativePreview, checkDisplayPreview } from './display-browser-check.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -178,6 +179,15 @@ try {
 
   const created = await waitMutation('POST', '/api/blocks', () => page.getByRole('button', { name: '+ New Block', exact: true }).click(), 201);
   await settled();
+  const [icons] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByText('Custom icons (ZIP)', {exact:true}).click()
+  ]);
+  const png = unzipSync(fs.readFileSync(await icons.path()))[created.id+'.png'];
+  const metadata = await sharp(png).metadata();
+  assert.equal(metadata.width,64);
+  assert.equal(metadata.height,64);
+  check('native custom icon batch download');
   const nested = { '@_keep': 'yes', Item: [{ '@_id': 'first', '#text': '001' }, { '@_id': 'second', Child: 'nested' }] };
   const seeded = await api.put(`${origin}/api/blocks/${created.id}`, { headers: { 'If-Match': `"${created.revision}"` }, data: { ...created, extraProperties: { ...created.extraProperties, BrowserRecipe: nested } } });
   assert.equal(seeded.status(), 200, await seeded.text());

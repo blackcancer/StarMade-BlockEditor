@@ -9,6 +9,11 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] — Local development
+
+- Double-click an encoded face to edit its texture, apply a tile to all faces and inspect shared references before overwriting images.
+- Suggest unreferenced texture and icon slots. Download single icons or a ZIP of custom block PNGs.
+
 ## [1.3.0] — Local development
 
 - Recover local drafts per installation, compare against saved or vanilla values and resolve conflicts one field at a time.

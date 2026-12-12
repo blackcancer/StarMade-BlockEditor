@@ -1,0 +1,26 @@
+import {expect, it, vi} from 'vitest';
+import {unzipSync} from 'fflate';
+import {iconBatch} from './iconBatch.js';
+import type {BlockDef} from '../store/blockStore.js';
+const mocks=vi.hoisted(()=>({dispose:vi.fn(),capture:vi.fn(),load:vi.fn()}));
+vi.mock('three',()=>({WebGLRenderer:class {dispose=mocks.dispose}}));
+vi.mock('./nativePreview.js',()=>({createNativePreview:async()=>({dispose:mocks.dispose})}));
+vi.mock('./captureIcon.js',()=>({captureNativeIcon:mocks.capture}));
+vi.mock('./renderAssets.js',()=>({loadRenderAssets:mocks.load}));
+vi.mock('./renderBlock.js',()=>({toRenderBlock:()=>({}),requiredLayers:()=>[1]}));
+it('exports custom PNGs sequentially and releases every resource on failure or cancellation',async()=>{
+  mocks.load.mockResolvedValue({dispose:mocks.dispose});
+  mocks.capture.mockResolvedValue({arrayBuffer:async()=>new Uint8Array([5]).buffer});
+  const blocks=[{id:1},{id:2}] as BlockDef[];
+  const job=new AbortController();
+  const progress=vi.fn();
+  const run=()=>iconBatch(blocks,job.signal,progress);
+  expect(unzipSync(await run())['2.png'][0]).toBe(5);
+  expect(progress).toHaveBeenLastCalledWith(2);
+  expect(mocks.dispose).toHaveBeenCalledTimes(5);
+  mocks.capture.mockRejectedValueOnce(Error('failed'));
+  await expect(run()).rejects.toThrow('failed');
+  expect(mocks.dispose).toHaveBeenCalledTimes(8);
+  job.abort();
+  await expect(run()).rejects.toBeTruthy();
+});

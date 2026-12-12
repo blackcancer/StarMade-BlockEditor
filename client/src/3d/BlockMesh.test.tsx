@@ -53,3 +53,12 @@ describe('native scene lifecycle in React', () => {
     await waitFor(() => expect(onError).toHaveBeenCalledWith('Loader rejected'));
   });
 });
+
+it('opens an encoded face by triangle index and ignores LOD meshes', async()=>{
+  const { pickFace } = await import('./BlockMesh.js');
+  const {useBlockStore} = await import('../store/blockStore.js');
+  pickFace({object:{name:'lod'},faceIndex:0} as never);
+  expect(useBlockStore.getState().highlightFace).toBe(-1);
+  pickFace({object:{name:'native-block-mesh',geometry:{userData:{starMadeShapeFaces:[{}, {lightSide:4}]}}},faceIndex:3} as never);
+  expect(useBlockStore.getState().highlightFace).toBe(4);
+});
