@@ -3,13 +3,13 @@
   "packages": [
     {
       "name": "starmade-decoder",
-      "version": "2.0.0",
+      "version": "2.5.0",
       "source": "https://github.com/blackcancer/StarMade-Decoder",
-      "commit": "4cb21bd72258c87eb8115f90449a8334c34658a6",
-      "file": "starmade-decoder-2.0.0.tgz",
-      "sha256": "75e11e7cace263ea19cfbba159dbbb407a2963cd30b50dfe48b2cbb1a62a2ab5",
-      "integrity": "sha512-qJu+1sRBk/NRPWuavOZPflt0S4Nz3JMAimCBVNvuqE41H7QLblmAtoJK3GyfDS2+aU8wXFs1a52YM3a8SWSTjw==",
-      "files": 255
+      "commit": "969aff69732b0b1c003b2ed5ce828e12cc772989",
+      "file": "starmade-decoder-2.5.0.tgz",
+      "sha256": "c0805c47fda2de5a1857ed1896d59f308e3bf267be3fe08cdf9d4ea5a790bfa9",
+      "integrity": "sha512-JwopKlrTZx+bFqWxDtx6pmyb3BWb02w7Zjmf0jho5rXhULQ3pi0eiowB2VY2y15Yy51qc0vjXGANysrTd74Tfg==",
+      "files": 326
     },
     {
       "name": "starmade-3d",

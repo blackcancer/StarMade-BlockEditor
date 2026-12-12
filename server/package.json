@@ -17,7 +17,7 @@
     "express": "4.22.3",
     "fast-xml-parser": "^5.7.3",
     "sharp": "0.35.4",
-    "starmade-decoder": "file:../vendor/starmade-decoder-2.0.0.tgz",
+    "starmade-decoder": "file:../vendor/starmade-decoder-2.5.0.tgz",
     "three": "0.164.1",
     "fflate": "0.8.3"
   },
