@@ -46,16 +46,27 @@ function applyConfig(data: ConfigData): void {
 }
 
 /** Require the ETag used by subsequent mutations, including an empty catalogue. */
-async function readCatalogue() {
+async function readCatalogue(incremental = false) {
   const { catalogRevision, blocks } = useBlockStore.getState();
   const init = catalogRevision
     ? { headers: { 'If-None-Match': catalogRevision, 'Cache-Control': 'max-age=0' } }
     : undefined;
-  const { data, response } = await request<BlockDef[]>('/api/blocks', init, init && blocks);
-  if (!Array.isArray(data)) throw new Error('Invalid block catalogue.');
+  const url = incremental && catalogRevision
+    ? '/api/blocks?since=' + encodeURIComponent(catalogRevision) : '/api/blocks';
+  type Delta = { since: string; rows: BlockDef[]; removed: number[] };
+  const { data, response } = await request<BlockDef[] | Delta>(url, init, init && blocks);
   const revision = response.headers.get('ETag');
   if (!revision) throw new Error('Catalogue revision missing; reload before editing.');
-  return { blocks: data, revision };
+  if (Array.isArray(data)) return { blocks: data, revision };
+  if (!incremental || !catalogRevision || data?.since !== catalogRevision ||
+      !Array.isArray(data.rows) || !Array.isArray(data.removed)) throw new Error('Invalid block catalogue.');
+  const next = new Map(blocks.map(block => [block.id, block]));
+  for (const id of data.removed) next.delete(id);
+  for (const block of data.rows) next.set(block.id, block);
+  const version = revision.slice(1, -1);
+  const merged = [...next.values()].sort((a, b) => a.id - b.id)
+    .map(block => ({ ...block, revision: version }));
+  return { blocks: merged, revision };
 }
 
 /** Install a catalogue without changing the independent draft. */
@@ -134,7 +145,7 @@ async function mutate(method: 'POST' | 'PUT' | 'DELETE', block?: BlockDef) {
     if (method !== 'DELETE') { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(block ?? {}); }
     const { data } = await request<BlockDef>(method === 'POST' ? '/api/blocks' : `/api/blocks/${block!.id}`, init);
     if (!isCurrentCatalogue(generation, directory)) return;
-    const catalogue = await readCatalogue();
+    const catalogue = await readCatalogue(true);
     if (!isCurrentCatalogue(generation, directory)) return;
     applyCatalogue(catalogue);
     const current = useBlockStore.getState();

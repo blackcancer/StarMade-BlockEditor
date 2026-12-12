@@ -151,6 +151,29 @@ describe('API workflows with revisions and error preservation', () => {
     await act(async () => oldInstall.resolve(response([])));
     expect(useBlockStore.getState().blocks[0].name).toBe('Latest');
   });
+  it('merges a revision delta in ID order and updates unchanged revisions without mutating old rows', async () => {
+    valid();
+    const old = selected();
+    const other = makeBlock({ id: 4 });
+    useBlockStore.setState({ blocks: [old, makeBlock({ id: 3 }), other] });
+    const saved = makeBlock({ revision: 'r2', hp: 70 });
+    const rows = [makeBlock({ id: 2, revision: 'r2' }), saved];
+    vi.mocked(fetch).mockResolvedValueOnce(response(saved)).mockResolvedValueOnce(
+      response({ since: '"r1"', rows, removed: [3] }, 200, '"r2"'));
+    render(<Harness />); await click('save');
+    expect(fetch).toHaveBeenLastCalledWith('/api/blocks?since=%22r1%22', expect.anything());
+    expect(useBlockStore.getState().blocks).toEqual([saved, rows[0], { ...other, revision: 'r2' }]);
+    expect(other.revision).toBe('r1');
+    expect(useBlockStore.getState().draft?.hp).toBe(70);
+  });
+  it('rejects deltas for another snapshot', async () => {
+    valid(); const old = selected();
+    vi.mocked(fetch).mockResolvedValueOnce(response(old)).mockResolvedValueOnce(
+      response({ since: '"other"', rows: [], removed: [] }, 200, '"r2"'));
+    render(<Harness />); await click('save');
+    expect(useBlockStore.getState().error).toContain('Invalid block catalogue');
+    expect(useBlockStore.getState().draft).toBe(old);
+  });
   it('saves with the draft revision then reloads all catalogue revisions', async () => {
     valid(); selected(); const saved = makeBlock({ name: 'Saved', isCustom: true, revision: 'r2' });
     vi.mocked(fetch).mockResolvedValueOnce(response(saved, 200, '"r2"')).mockResolvedValueOnce(response([saved, makeBlock({ id: 2, revision: 'r2' })], 200, '"r2"'));

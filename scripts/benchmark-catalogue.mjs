@@ -42,11 +42,16 @@ try {
   server.keepAliveTimeout = 120_000;
   await new Promise(resolve => server.once('listening', resolve));
   const url = 'http://127.0.0.1:' + server.address().port + '/api/blocks';
-  const response = await fetch(url);
-  const all = await response.json();
+  let all;
+  await measure('firstList', 1, async () => {
+    const response = await fetch(url);
+    const json = await response.text();
+    results.fullJsonBytes = Buffer.byteLength(json);
+    all = JSON.parse(json);
+  });
   assert.equal(all.length, results.blocks);
   const id = all[0].id;
-  const headers = { 'If-None-Match': response.headers.get('etag'), 'Cache-Control': 'max-age=0' };
+  const headers = { 'If-None-Match': '"' + snapshot.revision + '"', 'Cache-Control': 'max-age=0' };
   await measure('revalidate', 11, async () => assert.equal((await fetch(url, { headers })).status, 304));
   await measure('getOne', 11, async () => assert.equal((await (await fetch(url + '/' + id)).json()).id, id));
   await measure('getAll', 7, async () => assert.equal((await (await fetch(url)).json()).length, results.blocks));
@@ -71,7 +76,47 @@ try {
     assert.equal(rows.length, results.blocks);
     assert.equal(rows[0].hp, 400 + i);
     assert.equal(rows[0].revision, updated.revision);
+    all = rows;
   });
+  async function saveAndMerge(i, draft) {
+    const since = headers['If-None-Match'];
+    const saved = await fetch(url + '/' + id, {
+      method: 'PUT',
+      headers: { 'If-Match': since, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...draft, hp: 500 + i }),
+    });
+    assert.equal(saved.status, 200);
+    const updated = await saved.json();
+    assert.equal(updated.hp, 500 + i);
+    const refreshed = await fetch(url + '?since=' + encodeURIComponent(since), { headers });
+    assert.equal(refreshed.status, 200);
+    const json = await refreshed.text();
+    const delta = JSON.parse(json);
+    if (Array.isArray(delta)) {
+      // Older servers ignore the query parameter and return the entire list.
+      headers['If-None-Match'] = refreshed.headers.get('etag');
+      all = delta;
+      assert.equal(all.length, results.blocks);
+      assert.equal(all[0].hp, updated.hp);
+      results.refreshMode = 'full';
+      return;
+    }
+    results.refreshMode = 'incremental';
+    assert.equal(delta.since, since);
+    assert.equal(delta.rows.length, 1);
+    results.deltaJsonBytes = Buffer.byteLength(json);
+    headers['If-None-Match'] = refreshed.headers.get('etag');
+    const next = new Map(all.map(block => [block.id, block]));
+    for (const removed of delta.removed) next.delete(removed);
+    for (const block of delta.rows) next.set(block.id, block);
+    all = [...next.values()].sort((a, b) => a.id - b.id)
+      .map(block => ({ ...block, revision: headers['If-None-Match'].slice(1, -1) }));
+    assert.equal(all[0].hp, updated.hp);
+  }
+  await measure('saveAndMerge', 5, i => saveAndMerge(i, {}));
+  assert.deepEqual(all, await (await fetch(url)).json());
+  await measure('draftAndMerge', 5, i => saveAndMerge(100 + i, all[0]));
+  assert.deepEqual(all, await (await fetch(url)).json());
   console.log(JSON.stringify(results));
 } finally {
   server?.close();

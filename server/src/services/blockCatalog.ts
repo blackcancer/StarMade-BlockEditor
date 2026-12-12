@@ -20,6 +20,7 @@ export interface Catalogue {
   readonly custom: BlockConfig;
   readonly blocks: ReadonlyMap<number, BlockDefinition>;
   readonly typeIds: ReadonlyMap<string, number>;
+  readonly changes?: { since: string; ids: number[] };
   readonly customRevision: string | null;
 }
 
@@ -98,7 +99,13 @@ export function getCatalogue(selectedRoot: string, verifyBytes = false): Catalog
   }
   const custom = customXml === null ? BlockConfig.fromBlocks([]) : parseCatalogue(customXml, typeIds, true);
   const blocks = new Map([...vanilla, ...custom].map(block => [block.id, block]));
-  cached = { root, revision, vanilla, custom, blocks, typeIds, customRevision };
+  // The same immutable base guarantees that only old or new custom IDs can differ.
+  // Keep the IDs alone so previous snapshots can be collected immediately.
+  const changes = cached?.vanilla === vanilla ? {
+    since: '"' + cached.revision + '"',
+    ids: [...new Set([...cached.custom, ...custom].map(block => block.id))],
+  } : undefined;
+  cached = { root, revision, vanilla, custom, blocks, typeIds, customRevision, changes };
   lastStamp = fingerprint;
   return cached;
 }

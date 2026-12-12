@@ -1,6 +1,8 @@
 /** @fileoverview Revision-checked block API backed by StarMade-Decoder and custom-only atomic persistence. */
 import { Router, type Request, type Response } from 'express';
 import fs from 'node:fs';
+import { gzip } from 'node:zlib';
+import { promisify } from 'node:util';
 import { configFilePath, loadConfig } from './config.js';
 import { resolveStarmadeRoot } from '../utils/path.js';
 import { getCatalogue, mutateCatalogue, CatalogueError, type Catalogue } from '../services/blockCatalog.js';
@@ -211,6 +213,8 @@ export function getBlockIconIds(): number[] {
 export const blocksRouter = Router();
 // The snapshot owns one serialized response. Unchanged vanilla definitions
 // also reuse their projection when a custom block changes the global revision.
+const compress = promisify(gzip);
+const compressed = new WeakMap<Catalogue, Promise<Buffer>>();
 const lists = new WeakMap<Catalogue, Buffer>();
 const projections = new WeakMap<object, BlockDef>();
 function listBytes(catalogue: Catalogue): Buffer {
@@ -229,12 +233,30 @@ function listBytes(catalogue: Catalogue): Buffer {
   return bytes;
 }
 
-blocksRouter.get('/', (request, response) => {
+blocksRouter.get('/', async (request, response) => {
   try {
     const catalogue = getCatalogue(configuredRoot());
     etag(response, catalogue).set('Cache-Control', 'private, no-cache');
     if (request.fresh) { response.status(304).end(); return; }
-    response.type('application/json').send(listBytes(catalogue));
+    const { changes } = catalogue;
+    if (changes && request.query.since === changes.since) {
+      const rows: BlockDef[] = [];
+      const removed: number[] = [];
+      for (const id of changes.ids) {
+        if (catalogue.blocks.has(id)) rows.push(dto(catalogue, id));
+        else removed.push(id);
+      }
+      response.set('Cache-Control', 'private, no-store').json({ since: changes.since, rows, removed });
+      return;
+    }
+    const bytes = listBytes(catalogue);
+    response.type('application/json').vary('Accept-Encoding');
+    if (request.acceptsEncodings('gzip', 'identity') === 'gzip') {
+      const pending = compressed.get(catalogue) ?? compress(bytes);
+      compressed.set(catalogue, pending);
+      const body = await pending;
+      response.set('Content-Encoding', 'gzip').send(body);
+    } else response.send(bytes);
   } catch (error) { failure(response, error); }
 });
 blocksRouter.get('/:id', (request, response) => {

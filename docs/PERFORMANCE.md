@@ -12,19 +12,32 @@ npm run build --workspace=server
 STARMADE_DIR=/path/to/StarMade node scripts/benchmark-catalogue.mjs
 ```
 
-The benchmark copies only BlockConfig.xml and BlockTypes.properties to a temporary installation. It binds a loopback port and writes overrides there. It reports milliseconds and checks the returned IDs, revisions and edited values. The first catalogue read is a single sample in a new process with no guarantee of a cold OS file cache. Other rows are medians. HTTP timings include reading JSON when a body is returned. The save and refresh case sends a small hitpoint patch followed by a full list read.
+The benchmark copies only BlockConfig.xml and BlockTypes.properties to a temporary installation. It binds a loopback port and writes overrides there. It reports milliseconds and checks the returned IDs, revisions and edited values. The first catalogue read and first HTTP list are single samples in a new process. The OS file cache may already be warm. Other rows are medians. HTTP timings include reading JSON when a body is returned.
+
+The full refresh sends a small hitpoint patch and retrieves the entire list. The incremental cases request changes since the previous revision, once with a small patch and once with the complete draft as sent by the editor. Older servers return the full list. Both scenarios include JSON parsing and any client-side merge in Node. After each sequence the script checks every reconstructed field against a fresh full list.
 
 | Operation | Samples | Baseline (ms) | Optimized (ms) | Speedup |
 | --- | ---: | ---: | ---: | ---: |
-| Initial catalogue read | 1 | 4642.42 | 3373.745 | 1.4× |
-| Warm catalogue read in process | 31 | 117.84 | 0.061 | 1923.0× |
-| HTTP unchanged list (304) | 11 | 1630.31 | 6.276 | 259.8× |
-| HTTP single block | 11 | 114.37 | 4.141 | 27.6× |
-| HTTP full list (200) | 7 | 1764.05 | 104.103 | 16.9× |
-| Update in process | 5 | 3366.59 | 19.905 | 169.1× |
-| HTTP save and refresh | 5 | 6912.39 | 166.593 | 41.5× |
+| Initial catalogue read | 1 | 2952.91 | 2793.927 | 1.06× |
+| First HTTP list after catalogue read | 1 | 1914.84 | 552.295 | 3.47× |
+| Warm catalogue read in process | 31 | 102.48 | 0.036 | 2842.59× |
+| HTTP unchanged list (304) | 11 | 1327.52 | 2.463 | 538.97× |
+| HTTP single block | 11 | 120.31 | 4.344 | 27.69× |
+| HTTP full list (200) | 7 | 1294.12 | 57.514 | 22.50× |
+| Update in process | 5 | 2570.05 | 22.471 | 114.37× |
+| HTTP patch and forced full refresh | 5 | 4497.95 | 149.432 | 30.10× |
+| HTTP patch and incremental refresh | 5 | 4473.15 | 25.009 | 178.86× |
+| HTTP complete draft and incremental refresh | 5 | 4585.97 | 24.929 | 183.96× |
+
+The initial list contained 3,569,845 bytes of uncompressed JSON. The last incremental refresh with one custom block contained 2,990 bytes. Transfer size depends on compression. The first HTTP list follows the initial catalogue read, so both costs contribute to a cold start.
 
 The 100× target is per operation. These timings do not establish frame rates, browser paint times, physical mobile performance or gains across different hardware. Large custom catalogues will have different write costs.
+
+## Incremental refresh
+
+After a successful write, the client requests `GET /api/blocks?since=<encoded ETag>`. With the immediately preceding revision and an unchanged vanilla base, the server sends the union of previous and current custom IDs. Each ID has either a current row (including a restored vanilla definition) or a deletion marker. The browser checks the base revision, merges in ID order and updates the revision on every row without mutating existing drafts.
+
+A different installation, changed vanilla source, changed type mapping, skipped revision or server restart triggers a full response. Ordinary list reads remain compatible. The server caches the gzip representation on demand for each live snapshot. Incremental responses use private, no-store caching.
 
 ## Decoder and cache behavior
 
@@ -36,7 +49,7 @@ The browser sends the current ETag and reuses the same block array on HTTP 304. 
 
 ## Verification
 
-`npm run release:check` includes the exact per-file coverage gate for all 47 production sources. The tooling suite has 6 tests, the server has 153 and the client has 280. The following counts cover the changed runtime files.
+`npm run release:check` includes the exact per-file coverage gate for all 47 production sources. The tooling suite has 6 tests, the server has 155 and the client has 282. The following counts cover runtime files changed across both optimization passes.
 
 | File | Lines | Branches |
 | --- | ---: | ---: |
@@ -44,9 +57,9 @@ The browser sends the current ETag and reuses the same block array on HTTP 304. 
 | `client/src/components/layout/Properties.tsx` | 79/79 | 60/60 |
 | `client/src/components/layout/propertyControls.tsx` | 26/26 | 19/19 |
 | `client/src/components/sidebar/BlockList.tsx` | 40/40 | 41/41 |
-| `client/src/hooks/useApi.ts` | 97/97 | 104/104 |
-| `server/src/api/blocks.ts` | 73/73 | 30/30 |
-| `server/src/services/blockCatalog.ts` | 83/83 | 83/83 |
+| `client/src/hooks/useApi.ts` | 106/106 | 116/116 |
+| `server/src/api/blocks.ts` | 91/91 | 40/40 |
+| `server/src/services/blockCatalog.ts` | 85/85 | 85/85 |
 | `server/src/services/blockDto.ts` | 104/104 | 172/172 |
 
 Chromium passed the desktop recipe and the French and English mobile layouts at 390 × 844. Checks included all six Display orientations, icon generation and restoration, conflict recovery and custom XML persistence. The source fingerprint was unchanged. No page errors or failed requests were recorded.

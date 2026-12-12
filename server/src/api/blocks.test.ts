@@ -38,6 +38,31 @@ describe('blocks API routes', () => {
   let game: string;
   let app: express.Express;
 
+  it('returns only affected rows for the previous revision and falls back after other changes', async () => {
+    const initial = await revision();
+    const since = (tag: string) => request(app).get('/blocks').query({ since: tag });
+    const edit = await request(app).put('/blocks/1').set('If-Match', initial).send({ hp: 123 }).expect(200);
+    const delta = await since(initial).expect(200);
+    expect(delta.body).toEqual({ since: initial, rows: [edit.body], removed: [] });
+    const created = await request(app).post('/blocks').set('If-Match', edit.headers.etag).send({}).expect(201);
+    expect((await since(initial)).body).toHaveLength(3);
+    const removed = await request(app).delete('/blocks/' + created.body.id).set('If-Match', created.headers.etag).expect(200);
+    expect((await since(created.headers.etag)).body.removed).toEqual([created.body.id]);
+    await request(app).delete('/blocks/1').set('If-Match', removed.headers.etag).expect(200);
+    expect((await since(removed.headers.etag)).body.rows).toMatchObject([{ id: 1, hp: 100, isCustom: false }]);
+    fs.appendFileSync(path.join(game, 'data/config/BlockTypes.properties'), 'EXTRA=3\n');
+    expect((await since(initial)).body).toHaveLength(2);
+  });
+
+  it('serves the same list with cached gzip and identity encodings', async () => {
+    const raw = await request(app).get('/blocks').set('Accept-Encoding', 'identity').expect(200);
+    for (let i = 0; i < 2; i++) {
+      const gzip = await request(app).get('/blocks').set('Accept-Encoding', 'gzip').expect('Content-Encoding', 'gzip');
+      expect(gzip.body).toEqual(raw.body);
+      expect(gzip.headers.vary).toContain('Accept-Encoding');
+    }
+  });
+
   it('revalidates cached lists and refreshes all row revisions after an edit', async () => {
     const tag = await revision();
     await request(app).get('/blocks').set('If-None-Match', tag).expect(304);
