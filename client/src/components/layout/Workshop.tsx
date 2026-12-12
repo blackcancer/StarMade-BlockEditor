@@ -1,4 +1,7 @@
 /** @fileoverview Catalogue diagnostics, comparisons, CSV and atomic numeric edits. */
+import {createPortal} from 'react-dom';
+import {Projects} from './Projects.js';
+import {useConfig} from '../../hooks/useApi.js';
 import {useState} from 'react';
 import {useT} from '../../i18n/index.js';
 import {useBlockStore,type BlockDef} from '../../store/blockStore.js';
@@ -24,18 +27,19 @@ export function Workshop({reload}:Props) {
   const [open,setOpen]=useState(false);
   const t=useT();
   return <>
-    <button className="btn-secondary" onClick={()=>setOpen(true)}>{t.workbench.title}</button>
-    {open && <Session reload={reload} close={()=>setOpen(false)}/>}
+    <button className="btn-secondary workshop-open" onClick={()=>setOpen(true)}><img alt="" src="/tools/workshop.svg"/>{t.workbench.title}</button>
+    {open && createPortal(<Session reload={reload} close={()=>setOpen(false)}/>,document.body)}
   </>;
 }
 
 function Session({reload,close}:Props & {close:()=>void}){
   const dialog=useModal();
+  const {saveConfig}=useConfig(false);
   const t=useT();
   const w=t.workbench;
   const {blocks,catalogRevision,isDirty,saving}=useBlockStore();
   const [query,search]=useState('');
-  const [mode,setMode]=useState<'diagnostics'|'bulk'|'compare'>('diagnostics');
+  const [mode,setMode]=useState<'diagnostics'|'bulk'|'compare'|'project'>('diagnostics');
   const [ids,setIds]=useState<number[]>([]);
   const [field,setField]=useState<Field>('hp');
   const [value,setValue]=useState('');
@@ -75,11 +79,13 @@ function Session({reload,close}:Props & {close:()=>void}){
       <button onClick={close}>{t.iconPicker.closeLabel}</button>
     </div>
     <div className="workshop-bar">
-      {(['diagnostics','compare','bulk'] as const).map(key=>
-        <button key={key} aria-pressed={mode===key} onClick={()=>setMode(key)}>{w[key]}</button>)}
-      <button onClick={()=>download(new Blob([csv(rows.length?rows:blocks)],{type:'text/csv;charset=utf-8'}),'blocks.csv')}>{w.export}</button>
+      {(['project','diagnostics','compare','bulk'] as const).map(key=>
+        <button key={key} aria-pressed={mode===key} onClick={()=>setMode(key)}><img alt="" src={"/tools/"+key+".svg"}/>{key==='project'?t.project.title:w[key]}</button>)}
+      <button onClick={()=>download(new Blob([csv(rows.length?rows:blocks)],{type:'text/csv;charset=utf-8'}),'blocks.csv')}><img alt="" src="/tools/export.svg"/>{w.export}</button>
     </div>
-    <div className="workshop-columns">
+    {mode==='project' ? <Projects reload={reload} switchTo={path=>{
+      void saveConfig({starmadeDir:path});close();
+    }}/> : <div className="workshop-columns">
       <div>
         <input placeholder={w.search} value={query} onChange={e=>search(e.target.value)}/>
         <button onClick={()=>setIds(visible.map(b=>b.id))}>{w.all}</button>
@@ -117,6 +123,6 @@ function Session({reload,close}:Props & {close:()=>void}){
           {rows.map((b,i)=><p key={b.id}>{b.id} · {b[field]} → {updates[i][field]}</p>)}
         </>}
       </div>
-    </div>
+    </div>}
   </dialog>;
 }

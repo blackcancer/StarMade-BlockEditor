@@ -9,6 +9,11 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] — Local development
+
+- Add named local projects, ZIP exchange, XML merge previews, ID reassignment, dependency notices and independent custom atlas imports.
+- Group Workshop commands with locally exported VectorCraft icons and add a responsive desktop status bar.
+
 ## [1.5.0] — Local development
 
 - Add Workshop with reference and texture checks, a difference table, CSV export and previewed bulk numeric edits committed in one guarded write.

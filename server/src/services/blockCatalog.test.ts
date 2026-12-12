@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { getCatalogue, mutateCatalogue } from './blockCatalog.js';
+import { getCatalogue, mutateCatalogue, mergeProject } from './blockCatalog.js';
 
 describe('Decoder catalogue persistence', () => {
   const cwd = process.cwd();
@@ -152,6 +152,7 @@ describe('Decoder catalogue persistence', () => {
     fs.writeFileSync(vanilla, `<Config>${definitions}</Config>`);
     const snapshot = getCatalogue(root);
     expect(() => mutateCatalogue(root, snapshot.revision, { kind: 'create', patch: {} })).toThrow(/No free/);
+    expect(()=>mergeProject(root,snapshot.revision,{mode:'copy',xml:'<Config><Block name="New" type="1000"/></Config>'})).toThrow(/No free/);
     expect(fs.existsSync(custom)).toBe(false);
   });
 

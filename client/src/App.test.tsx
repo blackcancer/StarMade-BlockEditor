@@ -35,6 +35,18 @@ describe('App', () => {
   });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+  it('separates selection and draft state on desktop',()=>{
+    configured();
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValue(response({packs:[]})));
+    useBlockStore.setState({selectedBlock:{id:5,xmlTypeName:'AAA'} as never,isDirty:true});
+    render(<App/>);
+    expect(screen.getByText('#5 · AAA')).toBeTruthy();
+    expect(screen.getByText('Draft')).toBeTruthy();
+    act(()=>useBlockStore.setState({isDirty:false,selectedBlock:{id:6,xmlTypeName:'BBB'} as never}));
+    expect(screen.getByText('Saved')).toBeTruthy();
+    act(()=>useBlockStore.setState({selectedBlock:null}));
+  });
+
   it('renders the editor shell and only the root autoloads configuration', () => {
     render(<App />);
     for (const section of ['sidebar', 'viewer', 'properties']) expect(screen.getByTestId(section)).toBeTruthy();

@@ -1,4 +1,4 @@
-# StarMade Block Editor 1.5.0
+# StarMade Block Editor 2.0.0
 
 A StarMade block editor using **StarMade-Decoder 2.5.0** for definitions and **StarMade-3D 1.4.0** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
 
@@ -43,6 +43,14 @@ Vanilla definitions remain intact: **Save to Custom** creates or updates an over
 Each write backs up the previous bytes (`.backup-*`) and replaces the file by renaming a local temporary file. A catalogue revision protects against concurrent changes. Open **Recovery** below the block list to review changes, compare a selected block to vanilla, recover local drafts or restore an entire custom XML backup. Drafts are stored per installation in browser storage when available. They stay local to the browser profile and may contain private content. Revert clears the current draft. Navigation retains a recovery copy. After a conflict, reload and use **Restore · Draft** to apply your changed fields over the current definition. Review the differences and choose the saved value for any field before saving. Nested fields are compared as a unit. Switching blocks or installations and closing the page protect unsaved drafts.
 
 Importing a texture or icon writes an image immediately, independently of saving the block definition. An icon may be shared by several blocks. **Restore original icon** restores only the selected slot from its original backup.
+
+## Projects
+
+In **Workshop → Projects**, name a project, set the author, version and comma-separated dependency names. Save a browser-local snapshot of the installed custom XML. Open any snapshot to preview merging it into the current catalogue. Use **XML ↓** beside it to download that snapshot and its metadata as a ZIP without images. Dependency warnings compare names with local snapshots only. Local installations can be switched by path. Public previews keep their installation locked.
+
+**Export ZIP** packages the current saved custom definitions, metadata and any available custom diffuse and normal maps at 64, 128 and 256. The ZIP does not contain game assets, icon sheets, the in-memory draft or the local library. Use the separate PNG batch for icons. Only share content you are allowed to distribute.
+
+Import a BlockEditor ZIP or custom XML. Preview changes under the current installation's type mapping. Choose to keep existing definitions, replace conflicting IDs or allocate new IDs. Reassignment updates slab, style and computer references. Other XML references require manual review, especially when migrating between game versions. An unresolved symbolic ID must be mapped before import. Applying a merge keeps unrelated custom blocks and creates a backup of an existing XML file. Each imported atlas is applied separately, with confirmation. ZIP files and expanded contents are limited to 128 MiB. Project XML must fit the JSON API request limit.
 
 ## Workshop
 

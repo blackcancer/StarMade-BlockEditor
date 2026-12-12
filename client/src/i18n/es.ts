@@ -62,6 +62,26 @@ const es: Translations = {
     "failed": "Error. Recarga el catálogo y comprueba los valores.",
     "dependencies": "Referencias"
   },
+  project: {
+    "title": "Proyectos",
+    "author": "Autor",
+    "version": "Versión",
+    "requires": "Dependencias",
+    "save": "Guardar proyecto",
+    "export": "Exportar ZIP",
+    "import": "Importar ZIP o XML",
+    "keep": "Conservar instalados",
+    "replace": "Reemplazar conflictos",
+    "copy": "Reasignar ID",
+    "warning": "Revisa las referencias XML avanzadas manualmente. Las imágenes se aplican por separado.",
+    "migration": "Migración",
+    "check": "Vista previa de fusión",
+    "images": "Atlas personalizados",
+    "write": "¿Reemplazar todo el atlas?",
+    "help": "Ayuda",
+    "status": "Guardado",
+    "profile": "Instalación"
+  },
   mobile: {"navigation": "Paneles del editor", "blocks": "Bloques", "preview": "Vista previa", "properties": "Propiedades"},
   extraLabel: {
     MainCombinationController: "Controlador principal de combinación",
@@ -137,7 +157,7 @@ const es: Translations = {
   app: {
     settings: "Ajustes",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.5.0',
+    subtitle: 'v2.0.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ No hay directorio StarMade configurado',
     blockCount: (n: number) => `${n} bloque${n === 1 ? '' : 's'}`,

@@ -184,6 +184,50 @@ function persistedIdentity(block: BlockDefinition, mapping: ReadonlyMap<string, 
   throw new TypeError('A symbolic block type needs an existing matching BlockTypes.properties mapping');
 }
 
+/** Preview or apply imported identities against the active installation without changing its type map. */
+export function mergeProject(root:string, expected:string, input: {xml?:unknown; mode?:unknown; apply?:unknown}) {
+  const {xml,mode,apply}=input;
+  if (typeof xml!=='string' || /<!DOCTYPE/i.test(xml) || typeof mode!=='string' || !['keep','replace','copy'].includes(mode))
+    throw new TypeError('Invalid project');
+  const current=getCatalogue(root,true);
+  if(current.revision!==expected) throw new FileConflictError();
+  let incoming:BlockDefinition[];
+  try { incoming=[...parseCatalogue(xml,new Map(current.typeIds),true)]; }
+  catch { throw new TypeError('Invalid project XML'); }
+  if(!incoming.length) throw new TypeError('Empty project');
+  const reserved=new Set([...current.rows.keys(),...incoming.map(b=>b.id),...current.typeIds.values()]);
+  let next=1000;
+  const remap=new Map<number,number>();
+  const rows=incoming.map(b=>{
+    const conflict=current.blocks.has(b.id);
+    let target:number|null=b.id;
+    if(conflict && mode==='keep') target=null;
+    if(conflict && mode==='copy'){
+      while(reserved.has(next)) next++;
+      if(next>4094) throw new CatalogueError(409,'No free custom block ID remains.');
+      target=next++;
+      remap.set(b.id,target);
+    }
+    return {id:b.id,name:b.name,conflict,target};
+  });
+  const resolve=(id:number)=>remap.get(id) ?? id;
+  const custom=new Map([...current.custom].map(b=>[b.id,b]));
+  for(const [index,b] of incoming.entries()){
+    const target=rows[index].target;
+    if(target===null) continue;
+    const source=target===b.id ? b : duplicateDefinition(b,target);
+    const dto=toBlockDto(source,true,'');
+    const updated=updateDefinition(source,{
+      name:b.name,styleIds:dto.styleIds.map(resolve),slabIds:dto.slabIds.map(resolve),
+      computerReference:resolve(dto.computerReference),
+    });
+    custom.set(target,persistedIdentity(updated,current.typeIds));
+  }
+  const changed=rows.some(row=>row.target!==null);
+  const result=apply===true && changed ? commitCustom(current,custom) : current;
+  return {rows,revision:result.revision};
+}
+
 /** Applies a mutation to custom definitions and commits only after precondition checks. */
 export function mutateCatalogue(root: string, expectedRevision: string, mutation: CatalogueMutation): Catalogue {
   const current = getCatalogue(root, true);
@@ -222,6 +266,11 @@ export function mutateCatalogue(root: string, expectedRevision: string, mutation
     const updated = persistedIdentity(updateDefinition(original, mutation.patch), current.typeIds);
     custom.set(updated.id, updated);
   }
+  return commitCustom(current,custom);
+}
+
+function commitCustom(current:Catalogue,custom:Map<number,BlockDefinition>){
+  const {root,revision:expectedRevision}=current;
   const xml = BlockConfig.fromBlocks([...custom.values()].sort((left, right) => left.id - right.id)).toXml();
   if (getCatalogue(root, true).revision !== expectedRevision) throw new FileConflictError();
   const target = writableCustomPath(current.root);

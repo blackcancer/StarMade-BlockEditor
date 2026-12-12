@@ -1217,3 +1217,21 @@ dialog.workshop { margin: auto; width: min(94vw, 1060px); max-height: 90dvh; pad
   .workshop-list { max-height: 28dvh; }
   .workshop-list label, .workshop button { min-height: 44px; }
 }
+.workshop-open, .workshop-bar button { display: inline-flex; gap: 7px; align-items: center; }
+.workshop-open img, .workshop-bar img { width: 19px; height: 19px; }
+.workshop-bar button[aria-pressed=true] { background: var(--bg-active); }
+.projects { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:14px; }
+.projects fieldset { border-radius:8px; border:1px solid var(--border-muted); padding:12px; min-width:0; }
+.projects legend { color:var(--accent); padding-inline:6px; }
+.projects label, .projects strong { display:block; margin:6px 0; color:var(--text-secondary); }
+.projects input { display:block; width:95%; }
+.projects p { overflow-wrap:anywhere; margin-block:8px; line-height:1.55; }
+.projects [role=alert] { color:var(--error); }
+.merge-rows { max-height:22vh; overflow:auto; }
+.editor-status { display:flex; gap:20px; align-items:center; padding:5px 14px; font-size:12px;
+  background:var(--bg-surface); border-top:1px solid var(--border-muted); color:var(--text-secondary); }
+.editor-status span:first-child { margin-right:auto; }
+.editor-status .changed, .project-warning { color:var(--warn); }
+.project-snapshots { max-height: 18vh; overflow-y: auto; overflow-wrap: anywhere; }
+.projects button { white-space: normal; overflow-wrap: anywhere; }
+.editor-status span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }

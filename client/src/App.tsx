@@ -191,6 +191,8 @@ export function App() {
   const isValid = useConfigStore(s => s.isValid);
   const error = useBlockStore(s => s.error);
   const isDirty = useBlockStore(s => s.isDirty);
+  const count = useBlockStore(s => s.blocks.length);
+  const active = useBlockStore(s => s.selectedBlock);
   const directory = useConfigStore(s => s.starmadeDir);
   const compact = useCompactLayout();
   const [panel, setPanel] = React.useState<WorkspacePanel>('blocks');
@@ -226,6 +228,13 @@ export function App() {
         {!compact && <Divider side="properties" />}
         <div className="workspace-panel panel-properties" {...panelAttributes('properties')}><Properties /></div>
       </div>
+      {!compact && <footer className="editor-status">
+        <span>Ctrl+S · Ctrl+Z · Ctrl+Y</span>
+        <span>{t.mobile.blocks} · {count}</span>
+        {active && <span>#{active.id} · {active.xmlTypeName}</span>}
+        {active && <span className={isDirty?'changed':''}>{isDirty?t.recovery.local:t.project.status}</span>}
+        {error && <span className="changed">⚠ {t.workbench.diagnostics}</span>}
+      </footer>}
       {compact && <MobileNavigation panel={panel} onChange={setPanel} />}
       {!isValid && (
         <ConfigDialog error={error} onSave={dir => {

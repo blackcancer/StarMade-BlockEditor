@@ -65,6 +65,26 @@ const ja: Translations = {
     "failed": "エラー。カタログを再読み込みして値を確認してください。",
     "dependencies": "参照"
   },
+  project: {
+    "title": "プロジェクト",
+    "author": "作者",
+    "version": "バージョン",
+    "requires": "依存関係",
+    "save": "プロジェクトを保存",
+    "export": "ZIPを出力",
+    "import": "ZIPまたはXMLを読み込む",
+    "keep": "既存を保持",
+    "replace": "競合を置換",
+    "copy": "IDを再割り当て",
+    "warning": "拡張XML参照は手動で確認してください。画像は別途適用します。",
+    "migration": "移行",
+    "check": "統合プレビュー",
+    "images": "カスタムアトラス",
+    "write": "アトラス全体を置換しますか？",
+    "help": "ヘルプ",
+    "status": "保存済み",
+    "profile": "インストール先"
+  },
   mobile: {"navigation": "エディターのパネル", "blocks": "ブロック", "preview": "プレビュー", "properties": "プロパティ"},
   extraLabel: {
     MainCombinationController: "主組み合わせコントローラー",
@@ -140,7 +160,7 @@ const ja: Translations = {
   app: {
     settings: "設定",
     title:    '⚙ StarMade ブロックエディター',
-    subtitle: 'v1.5.0',
+    subtitle: 'v2.0.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ StarMade ディレクトリが未設定',
     blockCount: (n: number) => `${n} 個のブロック`,

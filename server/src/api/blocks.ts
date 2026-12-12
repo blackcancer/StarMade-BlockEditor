@@ -5,7 +5,8 @@ import { gzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { configFilePath, loadConfig } from './config.js';
 import { resolveStarmadeRoot } from '../utils/path.js';
-import { listBackups, restoreBackup, getCatalogue, startupCatalogue, mutateCatalogue, CatalogueError, type Catalogue } from '../services/blockCatalog.js';
+import { confinedPath } from '../assets/assetPaths.js';
+import { mergeProject, listBackups, restoreBackup, getCatalogue, startupCatalogue, mutateCatalogue, CatalogueError, type Catalogue } from '../services/blockCatalog.js';
 import { FileConflictError } from '../services/atomicFile.js';
 export { collectExtraProperties, parseEffectArmor, serializeEffectArmor } from '../services/blockDto.js';
 
@@ -264,6 +265,31 @@ blocksRouter.get('/', async (request, response) => {
       response.set('Content-Encoding', 'gzip').send(body);
     } else response.send(bytes);
   } catch (error) { failure(response, error); }
+});
+function projectAtlases(root:string) {
+  return [64,128,256].flatMap(size=>[size+'/custom.png',size+'/custom_NRM.png'])
+    .filter(name=>fs.existsSync(confinedPath(root,'customBlockTextures/'+name)));
+}
+
+blocksRouter.get('/project', (_request,response)=>{
+  try {
+    const current=getCatalogue(configuredRoot(),true);
+    response.json({xml:current.custom.toXml(),revision:'"'+current.revision+'"',atlases:projectAtlases(current.root)});
+  } catch(error){failure(response,error);}
+});
+blocksRouter.get('/project/:size/:map',(request,response)=>{
+  try {
+    const root=configuredRoot();
+    const name=request.params.size+'/'+request.params.map;
+    if(!projectAtlases(root).includes(name)) throw new CatalogueError(404,'Block not found.');
+    response.type('png').send(fs.readFileSync(confinedPath(root,'customBlockTextures/'+name)));
+  } catch(error){failure(response,error);}
+});
+blocksRouter.post('/project',(request,response)=>{
+  try {
+    const result=mergeProject(configuredRoot(),precondition(request),request.body);
+    response.set('ETag','"'+result.revision+'"').json({rows:result.rows});
+  } catch(error){failure(response,error);}
 });
 blocksRouter.get('/backups', (_request, response) => {
   try { response.json(listBackups(configuredRoot())); }

@@ -16,6 +16,7 @@ beforeEach(()=>{
   vi.spyOn(window,'confirm').mockReturnValue(true);
   render(<Workshop reload={reload}/>);
   click('Workshop');
+  expect(screen.getByRole('dialog').parentElement).toBe(document.body);
 });
 afterEach(()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals()});
 it('reports broken links, compares rows and quotes CSV cells',()=>{
@@ -48,6 +49,13 @@ it('previews absolute or percentage edits and guards the exact revision',async()
   click('Apply'); await screen.findByRole('alert');
   click('Apply'); await waitFor(()=>expect(reload).toHaveBeenCalledOnce());
   expect(fetch).toHaveBeenCalledWith('/api/blocks/batch',expect.objectContaining({body:'[{"id":2,"mass":1.1}]'}));
+});
+it('opens project tools and switches via the configuration endpoint',async()=>{
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({starmadeDir:'/new'})));
+  click('Projects');
+  fireEvent.change(screen.getByLabelText('Installation'),{target:{value:'/new'}});
+  click('Installation →');
+  await waitFor(()=>expect(fetch).toHaveBeenCalledWith('/api/config',expect.objectContaining({body:'{"starmadeDir":"/new"}'})));
 });
 it('handles native dialog cancellation',()=>{
   click('Export CSV');

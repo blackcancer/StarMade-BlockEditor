@@ -62,6 +62,26 @@ const ru: Translations = {
     "failed": "Ошибка. Перезагрузите каталог и проверьте значения.",
     "dependencies": "Ссылки"
   },
+  project: {
+    "title": "Проекты",
+    "author": "Автор",
+    "version": "Версия",
+    "requires": "Зависимости",
+    "save": "Сохранить проект",
+    "export": "Экспорт ZIP",
+    "import": "Импорт ZIP или XML",
+    "keep": "Оставить установленные",
+    "replace": "Заменить конфликты",
+    "copy": "Переназначить ID",
+    "warning": "Проверьте расширенные ссылки XML вручную. Изображения применяются отдельно.",
+    "migration": "Миграция",
+    "check": "Предпросмотр слияния",
+    "images": "Свои атласы",
+    "write": "Заменить весь атлас?",
+    "help": "Справка",
+    "status": "Сохранено",
+    "profile": "Установка"
+  },
   mobile: {"navigation": "Разделы редактора", "blocks": "Блоки", "preview": "Просмотр", "properties": "Свойства"},
   extraLabel: {
     MainCombinationController: "Основной контроллер комбинации",
@@ -137,7 +157,7 @@ const ru: Translations = {
   app: {
     settings: "Настройки",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.5.0',
+    subtitle: 'v2.0.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Директория StarMade не настроена',
     blockCount: (n: number) => {

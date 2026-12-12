@@ -63,6 +63,26 @@ const en = {
     "failed": "Operation failed. Reload the catalogue and check values.",
     "dependencies": "References"
   },
+  project: {
+    "title": "Projects",
+    "author": "Author",
+    "version": "Version",
+    "requires": "Dependencies",
+    "save": "Save project",
+    "export": "Export ZIP",
+    "import": "Import ZIP or XML",
+    "keep": "Keep installed",
+    "replace": "Replace conflicts",
+    "copy": "Reassign IDs",
+    "warning": "Review advanced XML references manually. Images are applied separately.",
+    "migration": "Migration",
+    "check": "Preview merge",
+    "images": "Custom atlases",
+    "write": "Replace this entire atlas?",
+    "help": "Help",
+    "status": "Saved",
+    "profile": "Installation"
+  },
   mobile: {"navigation": "Editor panels", "blocks": "Blocks", "preview": "Preview", "properties": "Properties"},
   extraLabel: {
     MainCombinationController: "Main combination controller",
@@ -138,7 +158,7 @@ const en = {
   app: {
     settings: "Settings",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.5.0',
+    subtitle: 'v2.0.0',
     /** Shown in the header path indicator when the directory is valid. */
     dirValid: (name: string) => `✓ ${name}`,
     /** Shown in the header path indicator when no directory is configured. */

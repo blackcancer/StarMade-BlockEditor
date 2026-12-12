@@ -39,6 +39,40 @@ describe('blocks API routes', () => {
   let game: string;
   let app: express.Express;
 
+  it('previews merges, resolves IDs, migrates references and rejects unsafe project documents', async()=>{
+    const initial=await revision();
+    const xml='<Config><Block name="New" type="1000" icon="1" textureId="6"><CustomFoo keep="ok">001</CustomFoo><BlockComputerReference>1001</BlockComputerReference></Block><Block name="Second" type="1001" icon="2" textureId="2"><StyleIds>1000</StyleIds></Block></Config>';
+    const send=(data:object,tag=initial)=>request(app).post('/blocks/project').set('If-Match',tag).send(data);
+    for(const bad of [{},{xml:'<!DOCTYPE a><Config/>'},{xml:'<Config/>'},{xml,mode:'bad'}]) await send({mode:'keep',...bad}).expect(400);
+    await send({xml:'<Config>',mode:'keep'}).expect(400);
+    await send({xml,mode:[]}).expect(400);
+    const plan=await send({xml,mode:'keep'}).expect(200);
+    expect(plan.body.rows[0]).toMatchObject({name:'New',id:1000,target:1000,conflict:false});
+    expect(await revision()).toBe(initial);
+    const commit=await send({xml,mode:'keep',apply:true}).expect(200);
+    const tag=commit.headers.etag;
+    await send({xml,mode:'keep'}).expect(409);
+    expect((await send({xml,mode:'keep',apply:true},tag)).body.rows[0].target).toBeNull();
+    expect(await revision()).toBe(tag);
+    expect((await send({xml,mode:'replace'},tag)).body.rows[0].target).toBe(1000);
+    const copy=await send({xml,mode:'copy',apply:true},tag).expect(200);
+    expect(copy.body.rows[1].target).toBe(1003);
+    const get=async(id:number)=>(await request(app).get('/blocks/'+id)).body;
+    expect((await get(1002)).computerReference).toBe(1003);
+    expect((await get(1003)).styleIds).toEqual([1002]);
+    const exported=await request(app).get('/blocks/project').expect(200);
+    expect(exported.body.xml).toContain('keep="ok"');
+    expect(exported.body.revision).toBe(copy.headers.etag);
+    expect(exported.body.atlases).toEqual([]);
+    const dir=path.join(game,'customBlockTextures/64');
+    fs.mkdirSync(dir,{recursive:true});
+    fs.writeFileSync(path.join(dir,'custom.png'),'image');
+    expect((await request(app).get('/blocks/project')).body.atlases).toEqual(['64/custom.png']);
+    expect((await request(app).get('/blocks/project/64/custom.png').expect(200)).body.toString()).toBe('image');
+    await request(app).get('/blocks/project/0/invalid').expect(404);
+    vi.spyOn(catalog,'getCatalogue').mockImplementationOnce(()=>{throw Error()});
+    await request(app).get('/blocks/project').expect(500);
+  });
   it('validates a batch before committing all rows under one revision', async()=>{
     const initial=await revision();
     const batch=(data:unknown)=>request(app).post('/blocks/batch').set('If-Match',initial).send(data as object);
