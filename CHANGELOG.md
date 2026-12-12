@@ -7,7 +7,9 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [2.0.0] — Pending publication
+
+### Interface
 
 - Introduce the custom BlockEditor BE monogram, desktop and mobile lettering, and a matching browser icon. Center the quick access pin on a vertical shaft.
 
@@ -20,30 +22,32 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Adapt the NPC Creator 3.0 ribbon to BlockEditor with eight localized tabs, 34 new VectorCraft SVGs, keyboard navigation, F1 help and a persistent collapse setting.
 - Add touch navigation between ribbon commands and editor panels, scrollable landscape properties and a desktop preview mode with camera reset.
 
-## [2.0.0] — Local development
+### Projects
 
 - Add named local projects, ZIP exchange, XML merge previews, ID reassignment, dependency notices and independent custom atlas imports.
 - Group Workshop commands with locally exported VectorCraft icons and add a responsive desktop status bar.
 
-## [1.5.0] — Local development
+### Workshop
 
 - Add Workshop with reference and texture checks, a difference table, CSV export and previewed bulk numeric edits committed in one guarded write.
 
-## [1.4.0] — Local development
+### Texture and icon editing
 
 - Double-click an encoded face to edit its texture, apply a tile to all faces and inspect shared references before overwriting images.
 - Suggest unreferenced texture and icon slots. Download single icons or a ZIP of custom block PNGs.
 
-## [1.3.0] — Local development
+### Recovery
 
 - Recover local drafts per installation, compare against saved or vanilla values and resolve conflicts one field at a time.
 - Browse and restore XML backups with revision checks and an automatic backup before replacement.
 
-## [1.2.0] — Local development
+### Editing and navigation
 
 - Duplicate saved definitions with independent numeric identities and shared image slots.
 - Navigate with favorites, history and compound numeric filters. Resize desktop panels by dragging or using the arrow keys.
 - Undo and redo up to 100 draft edits and save with keyboard shortcuts.
+
+### Performance and dependencies
 
 - Speed up first loads of large vanilla catalogues by decoding validated block groups in parallel, including installations selected after launch. Keep serial decoding as a fallback.
 - Cache the verified vanilla catalogue between starts and decode individual source blocks on demand for editing. Custom XML is still loaded independently. See the [startup measurements](docs/PERFORMANCE.md#xml-startup).
@@ -53,6 +57,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Revalidate unchanged catalogues with HTTP 304, reuse list responses and reduce repeated sidebar and property dropdown rendering. See the [performance report](docs/PERFORMANCE.md).
 - Update StarMade-Decoder from 2.0.0 to 2.5.0 using the verified upstream release archive and refresh its XML dependencies.
 - Update the affected image, HTTP, build and test dependencies to resolve the advisories reported by npm audit.
+
+### Distribution
+
+- Prepare a source ZIP and two installable npm archives with the compiled interface and server. Verify clean installations and the local launcher in CI.
 
 ## [1.1.3] — 2026-09-23
 

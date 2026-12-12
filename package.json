@@ -20,6 +20,8 @@
     "test:browser": "node scripts/browser-check.mjs",
     "validate": "npm run vendor:check && npm run docs:check && npm run typecheck && npm run test:tooling && npm run coverage && npm run build",
     "vendor:check": "node scripts/check-vendor.mjs",
+    "package:build": "node --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-include=scripts/package-release.mjs --test scripts/package-release.mjs",
+    "package:check": "npm run package:build && node --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-include=scripts/distribution.mjs --test-coverage-include=scripts/check-packages.mjs --test --test-concurrency=1 scripts/distribution.test.mjs scripts/check-packages.mjs",
     "release:check": "npm run validate && npm run test:browser"
   },
   "devDependencies": {

@@ -6,7 +6,18 @@ A StarMade block editor using **StarMade-Decoder 2.5.0** for definitions and **S
 
 All six languages share a tested set of translations, including error messages, rendering warnings and mobile controls.
 
-## Getting started
+## Packaged editor
+
+Version 2.0.0 is pending publication. With Node.js 22.16 or newer, run the downloaded npm archive from a writable working directory.
+
+```bash
+npm install ./starmade-blockeditor-2.0.0.tgz
+npx --no-install starmade-blockeditor
+```
+
+Open [the local editor](http://127.0.0.1:3847) and select your StarMade installation. Keep using the same working directory to retain settings. See [distribution and verification](docs/DISTRIBUTION.md) for registry names and the source ZIP.
+
+## Getting started from source
 
 Requirements: **Node.js 22.16 or newer**, npm, a WebGL2 browser and a local StarMade installation containing its shaders and textures.
 

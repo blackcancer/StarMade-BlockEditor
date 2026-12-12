@@ -8,15 +8,21 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
       - run: npm ci
       - run: npm run validate
       - run: npm audit --audit-level=low
-      - uses: actions/upload-artifact@v4
+      - run: npm run package:check
+      - uses: actions/upload-artifact@v6
+        with:
+          name: blockeditor-candidate
+          path: release/v*/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: coverage
