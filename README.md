@@ -1,4 +1,4 @@
-# StarMade Block Editor 2.0.0
+# StarMade Block Editor 2.0.1
 
 ![StarMade BlockEditor](docs/blockeditor.png)
 
@@ -52,6 +52,12 @@ Choose **File** for projects, ZIP exchange, saving, recovery and reloading. **Ed
 Use the arrow keys while a ribbon tab has focus. Press F1 for the guide. The chevron collapses the commands and remembers the setting locally. Choose a tab to expand them again. On phones, swipe the tabs and commands horizontally. Commands switch to the relevant panel when needed. In landscape, scroll the Properties panel to reach its fields and save controls.
 
 Use the pin to select commands for quick access across tabs. Double-click a tab to collapse the commands. Density, text size, pins, catalogue layout, folded sections and viewer preferences use browser storage when available.
+
+## Integrated guide
+
+Starting with 2.0.1, press **F1** or choose **Help → User guide**. Browse 26 workflows, the live ribbon command list, the field reference and troubleshooting. Examples explain how StarMade handles collision, activation, crafting, references and lighting within the relevant workflow. The field index includes known XML keys and extensions present in the current draft. Unknown extensions are identified by key without guessing their behavior. Search across the titles, instructions and destination tabs. For example, enter `PNG orthographic` to find icon generation. Clear the query and select **All topics** to restore all cards. The 27 screenshots per language show numbered controls with matching captions. Select an image to open its full-size version.
+
+**Open tab** closes the guide, expands the ribbon and focuses the requested tab. The guide never executes the command or saves the current draft. Use **Close** or Escape to return to the editor. The search stays visible while you scroll on a phone.
 
 ## Workspace
 

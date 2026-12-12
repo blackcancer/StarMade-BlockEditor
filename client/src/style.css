@@ -1450,7 +1450,7 @@ mark {color:#191b20;background:#ffce71;border-radius:2px}
  .property-nav button {min-height:44px}
  .properties-footer {position:sticky;bottom:0;margin-top:auto;background:var(--bg-surface);z-index:2}
  .properties-body :is(input,textarea,select,button,section) {scroll-margin-block:65px 110px}
- .app-root.keyboard .ribbon,.app-root.keyboard .app-header {display:none}
+ .app-root.keyboard .ribbon:not(:has(dialog[open])),.app-root.keyboard .app-header {display:none}
  .app-root.keyboard .property-nav {position:static}
  .properties-header .quick-tools {margin-left:auto}
 }
@@ -1520,3 +1520,59 @@ mark {color:#191b20;background:#ffce71;border-radius:2px}
 @media(max-width:360px) {
  .app-root .app-header {gap:3px;padding-inline:5px}
 }
+
+/* Keep the guide controls visible while the cards scroll. */
+dialog.ribbon-help[data-page=manual][open] {
+  display:flex; flex-direction:column; width:min(94vw,900px); height:min(90dvh,760px);
+  overflow:hidden; overflow-wrap:anywhere; padding:clamp(10px,2vw,20px);
+}
+.ribbon-help .workshop-bar { margin-bottom:6px; }
+.manual-search { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+.manual-search input { flex:1; min-width:110px; font-size:1rem; }
+.manual-search [role=status] { color:var(--text-secondary); font-family:var(--font-mono); }
+.manual-search img, .manual-cards img { width:20px; height:20px; display:block; }
+.manual-search button:disabled { opacity:.45; }
+.manual-cards {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+  overflow:auto; overscroll-behavior:contain; padding:2px 6px 6px 2px; align-content:start;
+}
+.manual-cards article {
+  display:flex; flex-direction:column; background:var(--bg-base); padding:14px;
+  border:1px solid var(--border-subtle); border-radius:10px; gap:10px;
+}
+.manual-cards article[data-group=workflows]:has(img[src="/tools/manual.svg"]) {
+  grid-column:1/-1; background:var(--bg-raised); border-color:var(--accent);
+}
+.manual-cards h3 { display:flex; align-items:center; gap:10px; color:var(--accent-bright); font-size:1.08rem; }
+.manual-cards ol { padding-left:1.5em; margin:0; flex:1; }
+.manual-cards li+li { margin-top:5px; }
+.manual-cards li::marker { color:var(--accent); }
+.manual-cards article button { align-self:flex-start; margin:0; white-space:normal; }
+@media (max-width:680px) {
+  .manual-cards { grid-template-columns:minmax(0,1fr); }
+  .manual-cards article { padding:12px; }
+  .ribbon-help.workshop button { min-height:44px; min-width:44px; }
+}
+@media (max-height:480px) {
+  dialog.ribbon-help[data-page=manual][open] { height:96dvh; max-height:96dvh; padding:6px 10px; }
+  .ribbon-help .workshop-bar, .manual-search { margin-bottom:0; }
+}
+.manual-search select { min-width:0; max-width:32%; }
+.manual-cards article[data-group=fields] ol, .manual-cards article[data-group=commands] ol { padding:0; list-style:none; }
+.manual-cards article[data-group=fields] li:first-child { color:var(--text-secondary); font-family:var(--font-mono); }
+.manual-cards article[data-group=errors] { grid-column:1/-1; }
+@media (max-width:680px) {
+  .manual-search { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0; }
+  .manual-search select { grid-row:1; grid-column:1; max-width:96%; }
+  .manual-search [role=status] { max-width:32vw; grid-row:1; grid-column:2; justify-self:center; font-size:.8rem; }
+  .manual-search input { width:96%; }
+}
+.manual-cards figure { display:grid; min-width:0; gap:8px; margin:0; }
+.manual-cards figure a { display:block; min-width:0; cursor:zoom-in; width:fit-content; max-width:100%; }
+.manual-cards figure img { width:auto; height:auto; max-width:100%; max-height:220px; object-fit:contain; border-radius:6px; }
+.manual-cards figcaption { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; }
+.manual-cards figcaption span { display:flex; align-items:baseline; gap:6px; }
+.manual-cards figcaption b { background:#64dcff; color:#091422; border-radius:50%; flex:none; width:1.45em; line-height:1.45; text-align:center; }
+.manual-cards figcaption span+span b { background:#ffd36e; }
+.manual-cards article[data-group=workflows] ol { list-style:disc; }
+.extra-properties-toolbar input { min-width:0; width:100%; padding:6px; color:var(--text-primary); background:var(--bg-raised); border:1px solid var(--border-subtle); border-radius:5px; }

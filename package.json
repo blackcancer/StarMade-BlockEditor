@@ -1,6 +1,6 @@
 {
   "name": "starmade-blockeditor",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "license": "MIT",
   "description": "Visual block editor for StarMade \u2014 3D preview with texture atlas mapping",
   "private": true,
@@ -18,6 +18,7 @@
     "docs:check": "node scripts/check-docs.js",
     "typecheck": "npm run typecheck --workspace=server && npm run typecheck --workspace=client",
     "test:tooling": "node --test scripts/*.test.mjs",
+    "help:capture": "node --experimental-strip-types scripts/capture-help.mjs",
     "test:browser": "node scripts/browser-check.mjs",
     "validate": "npm run vendor:check && npm run docs:check && npm run typecheck && npm run test:tooling && npm run coverage && npm run build",
     "vendor:check": "node scripts/check-vendor.mjs",

@@ -206,10 +206,45 @@ try {
   await tool('camera').click();
   await tabs.nth(7).click();
   await page.keyboard.press('F1');
-  await page.locator('dialog.ribbon-help').waitFor();
+  const manual=page.locator('dialog.ribbon-help');
+  await manual.waitFor();
+  const helpSearch=manual.getByRole('searchbox');
+  await manual.getByRole('combobox').selectOption('workflows');
+  assert.equal(await manual.getByRole('article').count(),26);
+  await manual.locator('figure img').first().evaluate(img=>img.decode());
+  await manual.screenshot({path:path.join(receipt,'guide-desktop.png')});
+  await helpSearch.fill('png orthographic');
+  assert.equal(await manual.getByRole('article').count(),1);
+  await manual.locator('article button').click();
+  assert(await tabs.nth(4).isChecked());
+  assert(await tabs.nth(4).evaluate(el=>el===document.activeElement));
+  await page.keyboard.press('F1');
+  await manual.waitFor();
   await page.keyboard.press('Escape');
   await tabs.nth(0).click();
   check('eight ribbon tabs, keyboard, folding, focus, layout, camera and F1');
+  for(const locale of ['fr','de','es','ru','ja','en']){
+    await page.locator('.header-settings summary').click();
+    await page.locator('.app-header select').filter({ has: page.locator('option[value="ja"]') }).selectOption(locale);
+    await page.locator('.header-settings summary').click();
+    await page.keyboard.press('F1');
+    await manual.waitFor();
+    assert.equal(await manual.locator('figure').count(),27);
+    assert.equal(await manual.locator('figcaption span').count(),54);
+    const images=await manual.locator('figure img').evaluateAll(async images=>Promise.all(images.map(async img=>{
+      img.loading='eager';
+      await img.decode();
+      return {url:img.getAttribute('src'),width:img.naturalWidth};
+    })));
+    assert(images.every(image=>image.url.startsWith('/help/'+locale+'/') && image.width>0));
+    assert.equal(new Set(images.map(image=>image.url)).size,27);
+    await page.setViewportSize({width:320,height:568});
+    assert(await manual.locator('.manual-cards').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await manual.screenshot({path:path.join(receipt,'guide-compact-'+locale+'.png')});
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({width:1600,height:1100});
+  }
+  check('162 localized guide captures and 324 legends on narrow screens');
 
   await page.getByTitle('Favorite', { exact: true }).click();
   await page.getByTitle('Favorites only').click();
@@ -403,6 +438,21 @@ try {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'The mobile viewport must not scroll horizontally.');
     for (const label of [words.blocks, words.preview, words.properties]) assert.equal(await page.getByRole('tab', { name: label, exact: true }).count(), 1);
 
+    await tabs.nth(7).click();
+    await tool('manual').click();
+    await manual.waitFor();
+    for(const [width,height] of [[320,568],[740,360],[390,844]]){
+      await page.setViewportSize({width,height});
+      assert(await manual.evaluate(dialog=>[dialog,dialog.querySelector('.manual-cards')].every(el=>el.scrollWidth<=el.clientWidth && el.clientHeight>90)));
+    }
+    await manual.locator('figure img').first().evaluate(img=>img.decode());
+    await manual.screenshot({path:path.join(receipt,'guide-'+locale+'.png')});
+    await manual.getByRole('combobox').selectOption('workflows');
+    await helpSearch.fill(locale==='fr'?'icone orthographique':'ICON ORTHOGRAPHIC');
+    assert.equal(await manual.getByRole('article').count(),1);
+    await manual.locator('article button').click();
+    assert(await tabs.nth(4).isChecked());
+    check('mobile help search, orientation and ribbon navigation',{locale});
     await tabs.nth(6).click();
     await tool('project').click();
     await page.locator('dialog.workshop .projects').waitFor();

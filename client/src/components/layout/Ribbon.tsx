@@ -1,5 +1,6 @@
 /** @fileoverview Keyboard and touch command ribbon for the BlockEditor workspace. */
 import {useEffect, useState} from 'react';
+import {Manual, type ManualProps} from './Manual.js';
 import {AtlasPicker} from '../editor/AtlasPicker.js';
 import {flushSync} from 'react-dom';
 import {usePreference} from '../../hooks/usePreference.js';
@@ -18,18 +19,14 @@ type Props = {
 };
 type Help = 'keys'|'manual'|'about';
 
-function Guide({page,close}:{page:Help;close:()=>void}) {
+function Guide({page,close,...manual}:{page:Help;close:()=>void} & ManualProps) {
   const t=useT(), r=t.ribbon;
   const dialog=useModal();
-  return <dialog ref={dialog} className="workshop ribbon-help" onCancel={close} aria-label={r[page]}>
+  return <dialog ref={dialog} className="workshop ribbon-help" data-page={page} onCancel={close} aria-label={r[page]}>
     <div className="workshop-bar"><strong>{r[page]}</strong>
       <button onClick={close}>{t.iconPicker.closeLabel}</button>
     </div>
-    {page==='manual' && <>
-      <p>{r.guide}</p><p>{r.navigation}</p><p>{t.graphics.hint}</p>
-      <p>{t.tools.syntax} · <code>style:3 mass&gt;0.5 texture:6</code></p>
-      <p>{t.project.warning}</p>
-    </>}
+    {page==='manual' && <Manual {...manual}/>}
     {page==='keys' && <dl>
       {[[r.save,'Ctrl / ⌘ + S'],[t.tools.undo,'Ctrl / ⌘ + Z'],[t.tools.redo,'Ctrl / ⌘ + Y'],[r.manual,'F1']].map(([label,key])=>
         <div key={key}><dt>{label}</dt><dd><kbd>{key}</kbd></dd></div>)}
@@ -154,7 +151,7 @@ export function Ribbon({compact,wide,panel,preview,reload}:Props) {
     ]}
   ];
   const commands=tabs.flatMap(({groups},i)=>groups.flat().map(item=>({
-    item,id:i+'-'+item.key, title:r.quick+' · '+item.props.children[1]
+    item,tab:i,id:i+'-'+item.key, title:r.quick+' · '+item.props.children[1]
   })));
   const pinned=new Set(pins.split(',').filter(Boolean));
   function activate(i:number){select(i);fold('0')}
@@ -187,7 +184,12 @@ export function Ribbon({compact,wide,panel,preview,reload}:Props) {
       {!collapsed && tabs[tab].groups.map((group,i)=><div className="ribbon-group" key={i}>{group}</div>)}
     </div>
     {section && <Session initial={section} reload={reload} close={()=>open(undefined)}/>}
-    {help && <Guide page={help} close={()=>guide(undefined)}/>}
+    {help && <Guide page={help} close={()=>guide(undefined)} tabs={tabs.map(tab=>tab.label)}
+      commands={commands.map(({item,tab,id})=>({id,tab,label:item.props.children[1],hint:item.props.title}))}
+      jump={index=>{
+      flushSync(()=>{guide(undefined);activate(index)});
+      document.querySelectorAll<HTMLInputElement>('.ribbon-tabs input')[index].focus();
+    }}/>}
     {atlas && <AtlasPicker selectedTileId={1792} start={atlas} onClose={()=>setAtlas(undefined)}/>}
   </nav>;
 }

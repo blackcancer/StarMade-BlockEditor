@@ -1,5 +1,7 @@
 import {cleanup, fireEvent, render, screen, within} from '@testing-library/react';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import {block} from '../../../test/blockFixture.js';
+import {EXTRA_PROPERTY_GROUPS} from './propertyOptions.js';
 import {Ribbon} from './Ribbon.js';
 import {Action,CommandProvider} from './command.js';
 import {useBlockStore} from '../../store/blockStore.js';
@@ -120,4 +122,68 @@ it('folds temporarily on a short phone screen and restores portrait without a pr
   rotate(844);
   expect(screen.getByText('Save')).toBeTruthy();
   expect(localStorage.getItem('be.ribbon.folded')).toBeNull();
+});
+
+it('searches the guide and opens a ribbon tab without running a command',()=>{
+  setup(true);
+  fireEvent.click(screen.getByTitle('Collapse ribbon'));
+  fireEvent.keyDown(window,{key:'F1'});
+  const guide=within(screen.getByRole('dialog',{name:'User guide'}));
+  expect(guide.getAllByRole('article').filter(el=>el.dataset.group==='workflows')).toHaveLength(26);
+  const input=guide.getByRole('searchbox',{name:'Search help'});
+  const search=(value:string)=>fireEvent.change(input,{target:{value}});
+  fireEvent.change(guide.getByRole('combobox'),{target:{value:'workflows'}});
+  search('  OrThOgRaPhIc  ');
+  expect(guide.getAllByRole('article')).toHaveLength(1);
+  expect(guide.getByRole('heading',{name:'Icons'})).toBeTruthy();
+  search('unmatched-query');
+  expect(guide.getByRole('status').textContent).toContain('No results');
+  fireEvent.click(guide.getByRole('button',{name:'Clear search'}));
+  expect(document.activeElement).toBe(input);
+  expect(guide.getAllByRole('article').filter(el=>el.dataset.group==='workflows')).toHaveLength(26);
+  search('style:3');
+  fireEvent.click(guide.getByRole('button',{name:'Open tab · Blocks'}));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  const tab=screen.getByRole('radio',{name:'Blocks'});
+  expect(document.activeElement).toBe(tab);
+  expect((tab as HTMLInputElement).checked).toBe(true);
+  expect(screen.getByText('Search')).toBeTruthy();
+  expect(save).not.toHaveBeenCalled();
+  expect(panel).not.toHaveBeenCalled();
+});
+
+it('indexes every ribbon command, game examples, property and diagnostic',()=>{
+  const draft=block({extraProperties:{CustomKey:1,Factory:1}});
+  useBlockStore.setState({draft});
+  setup();
+  fireEvent.keyDown(window,{key:'F1'});
+  const guide=within(screen.getByRole('dialog'));
+  const search=guide.getByRole('searchbox');
+  const filter=guide.getByRole('combobox');
+  const choose=(value:string)=>fireEvent.change(filter,{target:{value}});
+  choose('commands');
+  expect(guide.getAllByRole('article')).toHaveLength(document.querySelectorAll('.quick-config input').length);
+  for(const entry of guide.getAllByRole('article')){
+    expect(entry.querySelector('li:last-child')!.textContent!.trim().length).toBeGreaterThan(0);
+  }
+  choose('fields');
+  const text=screen.getByRole('dialog').textContent!;
+  for(const key of ['CustomKey','hp','textureId','lightSourceColor','computerReference','BlockResourceType','ChamberChildren','LodShape','InventoryGroup','CollisionDefault','InRecipe']) expect(text).toContain(key);
+  for(const key of [...Object.keys(draft),...EXTRA_PROPERTY_GROUPS.flatMap(g=>g.keys)]) expect(text).toContain(key);
+  choose('errors');
+  expect(guide.getAllByRole('article')).toHaveLength(2);
+  choose('workflows');
+  const figures=guide.getAllByRole('figure');
+  expect(figures).toHaveLength(27);
+  for(const figure of figures){
+    expect(figure.querySelector('img')!.src).toContain('/help/en/');
+    expect(figure.querySelectorAll('figcaption span')).toHaveLength(2);
+  }
+  expect(guide.getAllByText(/GLASS_WEDGE/)[0]).toBeTruthy();
+  expect(guide.getByText(/ACTIVATION_MODULE/)).toBeTruthy();
+  expect(guide.getByText(/128 MiB/)).toBeTruthy();
+  choose('all');
+  expect(guide.getAllByRole('article').length).toBeGreaterThan(60);
+  fireEvent.change(search,{target:{value:'factorybaketime'}});
+  expect(guide.getByText('FactoryBakeTime')).toBeTruthy();
 });
