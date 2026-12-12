@@ -9,6 +9,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Speed up first loads of large vanilla catalogues by decoding validated block groups in parallel, including installations selected after launch. Keep serial decoding as a fallback.
 - Cache the verified vanilla catalogue between starts and decode individual source blocks on demand for editing. Custom XML is still loaded independently. See the [startup measurements](docs/PERFORMANCE.md#xml-startup).
 - Upgrade StarMade-3D to 1.4.0. Redraw static previews on demand, keep animated textures and Display screens running and reuse the native preview when editing unrelated properties.
 - Refresh custom rows after saves, creations and deletions when the previous revision is available. Reuse compressed full lists for repeated downloads.

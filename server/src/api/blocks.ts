@@ -5,7 +5,7 @@ import { gzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { configFilePath, loadConfig } from './config.js';
 import { resolveStarmadeRoot } from '../utils/path.js';
-import { getCatalogue, mutateCatalogue, CatalogueError, type Catalogue } from '../services/blockCatalog.js';
+import { getCatalogue, startupCatalogue, mutateCatalogue, CatalogueError, type Catalogue } from '../services/blockCatalog.js';
 import { FileConflictError } from '../services/atomicFile.js';
 export { collectExtraProperties, parseEffectArmor, serializeEffectArmor } from '../services/blockDto.js';
 
@@ -196,10 +196,17 @@ function failure(response: Response, error: unknown): void {
 /** Supplies a strong catalogue revision for both list and mutation responses. */
 function etag(response: Response, catalogue: Catalogue): Response { return response.set('ETag', `"${catalogue.revision}"`); }
 
-/** Best-effort startup cache warming, with failure handling left to the caller. */
-export function warmBlockCache(): { dir: string; count: number } {
-  const catalogue = getCatalogue(configuredRoot());
-  return { dir: catalogue.root, count: catalogue.blocks.size };
+let warming: Promise<Catalogue> | undefined;
+let warmedRoot: string | undefined;
+
+/** Share startup work with requests arriving while the vanilla catalogue is being decoded. */
+export async function warmBlockCache() {
+  warming ??= startupCatalogue(configuredRoot());
+  try {
+    const catalogue = await warming;
+    warmedRoot = catalogue.root;
+    return { dir: catalogue.root, count: catalogue.blocks.size };
+  } finally { warming = undefined; }
 }
 
 /** Returns unique valid icon identifiers used by the current catalogue. */
@@ -210,6 +217,11 @@ export function getBlockIconIds(): number[] {
 
 /** Block CRUD routes; source files remain read only and mutations require If-Match. */
 export const blocksRouter = Router();
+blocksRouter.use(async (_req, _res, next) => {
+  // A failed warmup must not prevent a request from retrying with the current installation.
+  await warming?.catch(() => undefined);
+  next();
+});
 // The snapshot owns one serialized response. Unchanged vanilla definitions
 // also reuse their projection when a custom block changes the global revision.
 const compress = promisify(gzip);
@@ -227,6 +239,8 @@ function listBytes(catalogue: Catalogue): Buffer {
 
 blocksRouter.get('/', async (request, response) => {
   try {
+    // A user can select the first installation after the server is already listening.
+    if (warmedRoot !== fs.realpathSync(configuredRoot())) await warmBlockCache();
     const catalogue = getCatalogue(configuredRoot());
     etag(response, catalogue).set('Cache-Control', 'private, no-cache');
     if (request.fresh) { response.status(304).end(); return; }

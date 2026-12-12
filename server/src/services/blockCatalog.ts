@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { BlockConfig, BlockDefinition } from 'starmade-decoder';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { atomicWriteFile, FileConflictError } from './atomicFile.js';
-import { vanillaIndex } from './vanillaCache.js';
+import { prepareEntries, vanillaIndex } from './vanillaCache.js';
 import type { BlockDef } from '../api/blocks.js';
 import { toBlockDto, updateDefinition } from './blockDto.js';
 
@@ -74,8 +74,25 @@ function parseCatalogue(xml: string, typeIds: Map<string, number>, strictCustom:
   return BlockConfig.fromXml(xml, typeIds);
 }
 
+function baseDigest(root: string, xml: Buffer, properties: Buffer) {
+  return createHash('sha256').update(JSON.stringify([root, xml.length, properties.length]))
+    .update(xml).update(properties).digest('hex');
+}
+
+type Prepared = { digest: string; entries: Awaited<ReturnType<typeof prepareEntries>> };
+
+/** Read the source again after asynchronous preparation so concurrent changes take precedence. */
+export async function startupCatalogue(selectedRoot: string) {
+  const root = fs.realpathSync(selectedRoot);
+  const xml = fs.readFileSync(path.join(root, 'data/config/BlockConfig.xml'));
+  const properties = fs.readFileSync(path.join(root, 'data/config/BlockTypes.properties'));
+  const digest = baseDigest(root, xml, properties);
+  const entries = await prepareEntries(xml, BlockConfig._parseBlockTypes(properties.toString()), digest);
+  return getCatalogue(root, false, { digest, entries });
+}
+
 /** Reuse unchanged snapshots for reads. Writes always recheck the full source bytes. */
-export function getCatalogue(selectedRoot: string, verifyBytes = false): Catalogue {
+export function getCatalogue(selectedRoot: string, verifyBytes = false, prepared?: Prepared): Catalogue {
   const root = fs.realpathSync(selectedRoot);
   const vanillaPath = path.join(root, 'data/config/BlockConfig.xml');
   const mappingPath = path.join(root, 'data/config/BlockTypes.properties');
@@ -88,9 +105,9 @@ export function getCatalogue(selectedRoot: string, verifyBytes = false): Catalog
   const customXml = optionalXml(customPath);
   if (!base || base.root !== root || !xml.equals(base.xml) || !properties.equals(base.properties)) {
     const typeIds = BlockConfig._parseBlockTypes(properties.toString());
-    const digest = createHash('sha256').update(JSON.stringify([root, xml.length, properties.length]))
-      .update(xml).update(properties).digest('hex');
-    const vanilla = vanillaIndex(xml, typeIds, digest, source => parseCatalogue(source, typeIds, false));
+    const digest = baseDigest(root, xml, properties);
+    const vanilla = vanillaIndex(xml, typeIds, digest, source => parseCatalogue(source, typeIds, false),
+      prepared?.digest === digest ? prepared.entries : undefined);
     base = { root, xml, properties, digest, vanilla, typeIds };
   }
   const { vanilla, typeIds, digest } = base;

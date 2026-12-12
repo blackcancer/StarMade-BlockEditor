@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { BlockConfig } from 'starmade-decoder';
-import { XMLParser } from 'fast-xml-parser';
+import { ranges, parallelEntries } from './parallelBlocks.js';
 import { toBlockDto } from './blockDto.js';
 import type { BlockDef } from '../api/blocks.js';
 
@@ -35,30 +35,19 @@ function write(digest: string, entries: Entry[]): void {
   }
 }
 
-/** Collect original character offsets without rebuilding XML from normalized fields. */
-function ranges(xml: string): Map<string, [number, number]> {
-  const parser = new XMLParser({ captureMetaData: true, ignoreAttributes: false, stopNodes: ['*.Block'] });
-  const symbol = XMLParser.getMetaDataSymbol() as symbol;
-  const result = new Map<string, [number, number]>();
-  function visit(value: unknown): void {
-    if (!value || typeof value !== 'object') return;
-    const node = value as Record<string, unknown>;
-    if (typeof node['@_type'] === 'string' && typeof node['@_name'] === 'string') {
-      const { startIndex, endIndex } = Reflect.get(node, symbol);
-      result.set(node['@_type'], [startIndex, endIndex]);
-      return;
-    }
-    Object.values(node).forEach(visit);
-  }
-  visit(parser.parse(xml));
-  return result;
+/** Prepare large first loads without delaying cache hits or changing the synchronous edit path. */
+export async function prepareEntries(bytes: Buffer, typeIds: Map<string, number>, digest: string) {
+  const restored = read(digest);
+  if (restored || bytes.length < 1_000_000) return restored;
+  const entries = await parallelEntries(bytes.toString(), typeIds);
+  if (entries) write(digest, entries);
+  return entries;
 }
 
 /** Load immutable display data and rehydrate editable models only from their original XML. */
-export function vanillaIndex(bytes: Buffer, typeIds: Map<string, number>, digest: string, decode: (xml: string) => BlockConfig) {
+export function vanillaIndex(bytes: Buffer, typeIds: Map<string, number>, digest: string, decode: (xml: string) => BlockConfig, restored = read(digest)) {
   let text: string | undefined;
   const source = () => text ??= bytes.toString();
-  const restored = read(digest);
   let models: BlockConfig | undefined;
   const rows = new Map<number, BlockDef>();
   const offsets = new Map<number, [number, number]>();

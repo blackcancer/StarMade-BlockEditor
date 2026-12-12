@@ -15,7 +15,7 @@ if (process.argv[2] === '--sample') {
     await new Promise(resolve => server.once('listening', resolve));
     const url = 'http://127.0.0.1:' + server.address().port + '/api/blocks';
     const start = performance.now();
-    const { count } = warmBlockCache();
+    const { count } = await warmBlockCache();
     const loaded = performance.now();
     const result = await fetch(url);
     assert.equal(result.status, 200);
@@ -51,6 +51,8 @@ if (process.argv[2] === '--sample') {
     for (let i = 0; i < 5; i++) {
       fs.rmSync(path.join(cwd, '.blockeditor-vanilla.cache'), { force: true });
       if (process.env.BASELINE_SCRIPT) references.push(run(path.resolve(process.env.BASELINE_SCRIPT)));
+      // The reference build may itself create a compatible index.
+      fs.rmSync(path.join(cwd, '.blockeditor-vanilla.cache'), { force: true });
       builds.push(run(process.argv[1]));
       restarts.push(run(process.argv[1]));
     }

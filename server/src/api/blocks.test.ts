@@ -1,9 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import request from 'supertest';
+import * as catalog from '../services/blockCatalog.js';
 import { blocksRouter, collectExtraProperties, parseEffectArmor, serializeEffectArmor, warmBlockCache, getBlockIconIds } from './blocks.js';
 
 describe('block API XML helpers', () => {
@@ -249,8 +250,38 @@ describe('blocks API routes', () => {
     await request(app).get('/blocks').expect(500).expect(res => expect(res.body.error).toContain('SMToolConfig.json not found'));
   });
 
-  it('warms Decoder models and exposes sorted unique valid icons', () => {
-    expect(warmBlockCache()).toEqual({ dir: game, count: 2 });
+  it('prepares an installation selected after launch only once', async () => {
+    const load = vi.spyOn(catalog, 'startupCatalogue');
+    try {
+      await request(app).get('/blocks').expect(200);
+      await request(app).get('/blocks').expect(200);
+      expect(load).toHaveBeenCalledOnce();
+      expect(load).toHaveBeenCalledWith(game);
+    } finally { load.mockRestore(); }
+  });
+
+  it('shares in-flight startup and retries a failed warmup using the current source', async () => {
+    let fail!: (error: Error) => void;
+    const pending = new Promise<catalog.Catalogue>((_, reject) => { fail = reject; });
+    const load = vi.spyOn(catalog, 'startupCatalogue').mockReturnValueOnce(pending);
+    let result!: Promise<unknown>;
+    const entered = new Promise<void>(resolve => {
+      const probe = express();
+      probe.use((_req, _res, next) => { next(); resolve(); });
+      probe.use(app);
+      result = request(probe).get('/blocks').expect(200).then(response => response.body);
+    });
+    function start() { return expect(warmBlockCache()).rejects.toThrow('interrupted'); }
+    const first = start(), second = start();
+    await entered;
+    expect(load).toHaveBeenCalledOnce();
+    fail(new Error('interrupted'));
+    await Promise.all([first, second]);
+    expect(await result).toHaveLength(2);
+    load.mockRestore();
+  });
+  it('warms Decoder models and exposes sorted unique valid icons', async () => {
+    expect(await warmBlockCache()).toEqual({ dir: game, count: 2 });
     expect(getBlockIconIds()).toEqual([5, 6]);
     fs.appendFileSync(path.join(game, 'data/config/BlockTypes.properties'), 'BAD=3\nFRACTION=4\n');
     fs.writeFileSync(path.join(game, 'data/config/BlockConfig.xml'), '<Config><Block type="BAD" name="Bad" icon="-1"/><Block type="FRACTION" name="Fraction" icon="1.5"/></Config>');

@@ -80,6 +80,26 @@ describe('persistent vanilla index', () => {
     parse.mockImplementationOnce(() => { throw new Error('incomplete fragment'); });
     expect(next.blocks.get(2)?.name).toBe('Other');
   });
+  it('persists complete batches, skips workers on a hit and retries an inconsistent source', async () => {
+    const parallel = await import('./parallelBlocks.js');
+    const { prepareEntries } = await import('./vanillaCache.js');
+    const { startupCatalogue } = await import('./blockCatalog.js');
+    const padded = source + ' '.repeat(1_000_000);
+    const ids = new Map([['A', 1]]);
+    const entries = await parallel.parallelEntries(source, ids, 2, async input => parallel.decodeBatch(input));
+    const load = vi.spyOn(parallel, 'parallelEntries').mockResolvedValue(entries);
+    fs.writeFileSync(xml, padded);
+    const first = await startupCatalogue(game);
+    expect(first.rows.get(1)?.hp).toBe(100);
+    expect(fs.existsSync('.blockeditor-vanilla.cache')).toBe(true);
+    await startupCatalogue(game);
+    expect(load).toHaveBeenCalledOnce();
+    load.mockResolvedValueOnce(undefined);
+    expect(await prepareEntries(Buffer.from(padded), ids, 'miss')).toBeUndefined();
+    fs.writeFileSync(xml, padded.replace('100', '110'));
+    load.mockImplementationOnce(async () => { fs.writeFileSync(xml, source.replace('100', '230')); return entries; });
+    expect((await startupCatalogue(game)).rows.get(1)?.hp).toBe(230);
+  });
   it('keeps edits working with an unwritable cache', () => {
     fs.mkdirSync('.blockeditor-vanilla.cache');
     const first = getCatalogue(game);

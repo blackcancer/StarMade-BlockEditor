@@ -11,14 +11,16 @@ npm run build --workspace=server
 STARMADE_DIR=/path/to/StarMade node scripts/benchmark-startup.mjs
 ```
 
-For the comparison, copy this script into the scripts directory of a built `8d5e1e9` checkout and set `BASELINE_SCRIPT` to that copy's absolute path. The benchmark alternates the reference, cache creation and cached restart in fresh Node processes on the same disposable installation. It verifies the SHA-256 of every complete JSON response including revisions. Only vanilla XML and type mappings are copied.
+For the comparison, copy this script into the scripts directory of a built `a92a90a` checkout and set `BASELINE_SCRIPT` to that copy's absolute path. The script runs both versions with the disk cache removed before each first load. Each optimized run is followed by a restart with its cache intact. It verifies the SHA-256 of every complete JSON response including revisions. Only vanilla XML and type mappings are copied.
 
-| Measurement | Reference | First build | Cached restart | Restart speedup |
+| Measurement | Previous first load | Parallel first load | Time saved | Cached restart |
 | --- | ---: | ---: | ---: | ---: |
-| Catalogue loading | 2,731.56 ms | 3,413.15 ms | 74.84 ms | 36.50× |
-| Through first complete HTTP list | 3,365.38 ms | 3,591.08 ms | 263.81 ms | 12.76× |
+| Catalogue loading | 4,726 ms | 3,576 ms | 24.3% | 138 ms |
+| Through first complete HTTP list | 5,053 ms | 3,779 ms | 25.2% | 490 ms |
 
-Building the index added 226 ms to the first complete response. The restart saved 3.10 seconds. All 15 responses matched. Cache creation includes the projection of all rows, which the reference deferred until the first request.
+All 15 responses matched. This comparison ran under substantial concurrent host load. Compare columns within the same run. The earlier, lighter-load comparison against `8d5e1e9` is preserved in the report at `a92a90a`.
+
+The compiled server uses up to four temporary Node workers for vanilla XML of at least 1,000,000 bytes on hosts with two or more available CPUs. The editor validates the complete XML before dispatch, uses parser offsets to separate definitions and checks for missing or duplicate identities. Each worker calls the unchanged Decoder API. The server verifies source bytes again before using the results. Requests for the catalogue wait for the active load. Small inputs, unsupported layouts, single-core hosts and failed jobs use full serial decoding. The parallel path temporarily uses additional memory for worker runtimes and XML slices.
 
 Times are medians of five samples per scenario with 1,516 blocks on Linux and Node 22.16.0. The timer starts immediately before catalogue loading. The second row includes loading, the first loopback HTTP request, decompression and JSON parsing. Neither row measures process launch or browser painting. The OS file cache may already be warm.
 
@@ -88,7 +90,7 @@ This measures avoided render calls. GPU energy use and hardware frame rates were
 
 ## Verification
 
-`npm run release:check` includes the exact per-file coverage gate for all 48 production sources. The tooling suite has 6 tests, the server has 161 and the client has 284. The following counts cover runtime files changed across the optimization passes.
+`npm run release:check` includes the exact per-file coverage gate for all 50 production sources. The tooling suite has 6 tests, the server has 175 and the client has 284. The following counts cover runtime files changed across the optimization passes.
 
 | File | Lines | Branches |
 | --- | ---: | ---: |
@@ -99,9 +101,12 @@ This measures avoided render calls. GPU energy use and hardware frame rates were
 | `client/src/components/layout/propertyControls.tsx` | 26/26 | 19/19 |
 | `client/src/components/sidebar/BlockList.tsx` | 40/40 | 41/41 |
 | `client/src/hooks/useApi.ts` | 106/106 | 116/116 |
-| `server/src/api/blocks.ts` | 86/86 | 38/38 |
-| `server/src/services/blockCatalog.ts` | 90/90 | 87/87 |
-| `server/src/services/vanillaCache.ts` | 55/55 | 26/26 |
+| `server/src/index.ts` | 10/10 | 7/7 |
+| `server/src/services/blockWorker.ts` | 1/1 | 0/0 |
+| `server/src/services/parallelBlocks.ts` | 33/33 | 25/25 |
+| `server/src/api/blocks.ts` | 94/94 | 40/40 |
+| `server/src/services/blockCatalog.ts` | 97/97 | 89/89 |
+| `server/src/services/vanillaCache.ts` | 47/47 | 25/25 |
 | `server/src/services/blockDto.ts` | 104/104 | 172/172 |
 
 Chromium passed the desktop recipe and the French and English mobile layouts at 390 × 844. Checks included all six Display orientations, icon generation and restoration, conflict recovery and custom XML persistence. The source fingerprint was unchanged. No page errors or failed requests were recorded.
