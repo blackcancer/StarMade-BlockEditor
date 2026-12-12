@@ -76,8 +76,10 @@ export function toBlockDto(block: BlockDefinition, isCustom: boolean, revision: 
     if (advancedNumbers.has(key) && typeof value === 'string') extraProperties[key] = Number(value);
   }
   const core = Object.fromEntries(Object.entries(fields).map(([editor, decoder]) => [editor, block[decoder]])) as Pick<BlockDef, keyof typeof fields>;
-  return structuredClone({ ...core, id: block.id, door: block.metadata.door, effectArmor: parseEffectArmor(node.EffectArmor),
-    extraProperties, isCustom, revision }) as BlockDef;
+  // Decoder already detaches the XML tree. Only arrays copied from the model need cloning.
+  return { ...core, textureId: [...core.textureId], slabIds: [...core.slabIds], styleIds: [...core.styleIds],
+    lightSourceColor: [...core.lightSourceColor], id: block.id, door: block.metadata.door,
+    effectArmor: parseEffectArmor(node.EffectArmor), extraProperties, isCustom, revision };
 }
 
 /** Rejects malformed XML-shaped input before the XML builder or Decoder sees it. */

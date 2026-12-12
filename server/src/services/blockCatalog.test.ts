@@ -5,6 +5,7 @@ import path from 'node:path';
 import { getCatalogue, mutateCatalogue } from './blockCatalog.js';
 
 describe('Decoder catalogue persistence', () => {
+  const cwd = process.cwd();
   let root: string;
   let vanilla: string;
   let mapping: string;
@@ -12,6 +13,9 @@ describe('Decoder catalogue persistence', () => {
   const vanillaXml = '<Config><Element><General><Block type="HULL" name="Hull" icon="2" textureId="1"><Hitpoints unit="keep">100</Hitpoints><Unknown><Value> 001 </Value></Unknown></Block></General></Element></Config>';
   beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'blockeditor-catalog-'));
+    const editor = path.join(root, 'editor');
+    fs.mkdirSync(editor);
+    process.chdir(editor);
     fs.mkdirSync(path.join(root, 'data/config'), { recursive: true });
     vanilla = path.join(root, 'data/config/BlockConfig.xml');
     mapping = path.join(root, 'data/config/BlockTypes.properties');
@@ -19,7 +23,7 @@ describe('Decoder catalogue persistence', () => {
     fs.writeFileSync(vanilla, vanillaXml);
     fs.writeFileSync(mapping, 'HULL=1\n');
   });
-  afterEach(() => { vi.restoreAllMocks(); fs.rmSync(root, { recursive: true, force: true }); });
+  afterEach(() => { vi.restoreAllMocks(); process.chdir(cwd); fs.rmSync(root, { recursive: true, force: true }); });
 
   it('loads a vanilla-only installation without creating custom folders and caches immutable models', () => {
     const first = getCatalogue(root);

@@ -116,6 +116,7 @@ Configuration API. Validates StarMade directories, lists texture packs, and pers
 
 - `server/src/api/blocks.ts` defines the `BlockDef` contract and routes. The list supports conditional reads and caches one JSON buffer per live snapshot.
 - `server/src/services/blockCatalog.ts` tracks source identity, shares immutable vanilla definitions across custom changes and checks source bytes before writes.
+- `server/src/services/vanillaCache.ts` caches vanilla display data and XML offsets in the editor working directory. Bump the schema when changing Decoder, XML parser behavior or projected fields.
 - `server/src/services/blockDto.ts` uses Decoder's public `toXmlNode()` export for advanced fields and validates edits.
 
 See [catalogue benchmarks](PERFORMANCE.md) for reproduction steps and cache limits.

@@ -22,6 +22,8 @@ PORT=8003 ./start.sh --rebuild
 
 On Windows: `set PORT=8003`, then `start.bat --rebuild`. The server listens on the local interface. Settings are stored in `SMToolConfig.json` in the working directory.
 
+BlockEditor keeps one disposable `.blockeditor-vanilla.cache` beside the settings file to speed up restarts. It contains installation-derived data. Keep it local and out of release archives. You may delete it with the editor stopped. The editor rebuilds it after changes to the vanilla XML or type mappings. Custom definitions always come from the selected installation.
+
 The installation must contain `data/config/BlockConfig.xml` and `BlockTypes.properties`. Custom files are not required on first launch. Windows paths are recognized under WSL.
 
 ## Phones and tablets

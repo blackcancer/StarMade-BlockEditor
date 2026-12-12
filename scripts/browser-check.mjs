@@ -6,6 +6,7 @@
  * the disposable game and loopback server are removed in finally, even on failure.
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -61,6 +62,10 @@ try {
   fs.writeFileSync(path.join(workspace, 'SMToolConfig.json'), JSON.stringify({ starmadeDir: game, worldDir: 'world0', atlasSize: 64, texturePack: 'Default' }));
   process.chdir(workspace);
   process.env.EDITOR_FIXED_STARMADE_DIR = game;
+  // Populate the disposable cache in a separate process before exercising real edits.
+  const sample = JSON.parse(execFileSync(process.execPath, [path.join(repo, 'scripts/benchmark-startup.mjs'), '--sample'],
+    { encoding: 'utf8' }));
+  assert(fs.existsSync(path.join(workspace, '.blockeditor-vanilla.cache')), 'Expected a vanilla cache after startup');
   const { createApp } = await import(pathToFileURL(path.join(repo, 'server/dist/app.js')).href);
   const app = createApp({ production: true, clientDir: path.join(repo, 'client/dist'), publicOrigin: '', accessToken: '' });
   server = await new Promise((resolve, reject) => {
@@ -108,6 +113,8 @@ try {
   const catalogResponse = await api.get(`${origin}/api/blocks`);
   assert.equal(catalogResponse.status(), 200); assert.match(catalogResponse.headers().etag, /^"[a-f0-9]{64}"$/);
   const initial = await catalogResponse.json(); assert(initial.length > 0);
+  assert.equal(createHash('sha256').update(JSON.stringify(initial)).digest('hex'), sample.hash);
+  check('identical full catalogue after server restart');
   const vanilla = initial.find(block => !block.isCustom && !block.isDeprecated && block.blockStyle === 0 && !block.extraProperties.LodShape && block.icon >= 0);
   assert(vanilla, 'A vanilla cube is needed for the override recipe.');
   check('configuration, fixed installation guard and catalogue', { blocks: initial.length });

@@ -7,7 +7,6 @@ import { configFilePath, loadConfig } from './config.js';
 import { resolveStarmadeRoot } from '../utils/path.js';
 import { getCatalogue, mutateCatalogue, CatalogueError, type Catalogue } from '../services/blockCatalog.js';
 import { FileConflictError } from '../services/atomicFile.js';
-import { toBlockDto } from '../services/blockDto.js';
 export { collectExtraProperties, parseEffectArmor, serializeEffectArmor } from '../services/blockDto.js';
 
 /** Complete detached block definition returned to the editor. */
@@ -163,9 +162,9 @@ function configuredRoot(): string {
 
 /** Returns a JSON-safe definition with its custom provenance. */
 function dto(catalogue: Catalogue, id: number): BlockDef {
-  const block = catalogue.blocks.get(id);
+  const block = catalogue.rows.get(id);
   if (!block) throw new CatalogueError(404, 'Block not found.');
-  return toBlockDto(block, catalogue.custom.getById(id) !== undefined, catalogue.revision);
+  return { ...block, revision: catalogue.revision };
 }
 
 /** Recovery keeps the draft intact until the user explicitly discards it. */
@@ -205,7 +204,7 @@ export function warmBlockCache(): { dir: string; count: number } {
 
 /** Returns unique valid icon identifiers used by the current catalogue. */
 export function getBlockIconIds(): number[] {
-  return [...new Set([...getCatalogue(configuredRoot()).blocks.values()].map(block => block.icon)
+  return [...new Set([...getCatalogue(configuredRoot()).rows.values()].map(block => block.icon)
     .filter(icon => Number.isInteger(icon) && icon >= 0))].sort((left, right) => left - right);
 }
 
@@ -216,18 +215,11 @@ export const blocksRouter = Router();
 const compress = promisify(gzip);
 const compressed = new WeakMap<Catalogue, Promise<Buffer>>();
 const lists = new WeakMap<Catalogue, Buffer>();
-const projections = new WeakMap<object, BlockDef>();
 function listBytes(catalogue: Catalogue): Buffer {
   const previous = lists.get(catalogue);
   if (previous) return previous;
-  const rows = [...catalogue.blocks.values()].sort((a, b) => a.id - b.id).map(block => {
-    let row = projections.get(block);
-    if (!row) {
-      row = dto(catalogue, block.id);
-      projections.set(block, row);
-    }
-    return { ...row, revision: catalogue.revision };
-  });
+  const rows = [...catalogue.rows.values()].sort((a, b) => a.id - b.id)
+    .map(row => ({ ...row, revision: catalogue.revision }));
   const bytes = Buffer.from(JSON.stringify(rows));
   lists.set(catalogue, bytes);
   return bytes;

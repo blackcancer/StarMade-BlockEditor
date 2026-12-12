@@ -5,7 +5,9 @@ import { createHash } from 'node:crypto';
 import { BlockConfig, BlockDefinition } from 'starmade-decoder';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { atomicWriteFile, FileConflictError } from './atomicFile.js';
-import { updateDefinition } from './blockDto.js';
+import { vanillaIndex } from './vanillaCache.js';
+import type { BlockDef } from '../api/blocks.js';
+import { toBlockDto, updateDefinition } from './blockDto.js';
 
 /** Expected API failure with a status safe to expose to the local editor. */
 export class CatalogueError extends Error {
@@ -16,9 +18,10 @@ export class CatalogueError extends Error {
 export interface Catalogue {
   readonly root: string;
   readonly revision: string;
-  readonly vanilla: BlockConfig;
+  readonly vanilla: ReturnType<typeof vanillaIndex>;
   readonly custom: BlockConfig;
-  readonly blocks: ReadonlyMap<number, BlockDefinition>;
+  readonly rows: ReadonlyMap<number, BlockDef>;
+  readonly blocks: Pick<ReadonlyMap<number, BlockDefinition>, 'has' | 'get' | 'size' | 'keys'>;
   readonly typeIds: ReadonlyMap<string, number>;
   readonly changes?: { since: string; ids: number[] };
   readonly customRevision: string | null;
@@ -31,7 +34,7 @@ export type CatalogueMutation = { kind: 'create'; patch: unknown }
 // Retain only the last installation. The vanilla model is immutable and independent
 // of custom edits. Keep source bytes to recheck both inputs on every write.
 let base: { root: string; xml: Buffer; properties: Buffer; digest: string;
-  vanilla: BlockConfig; typeIds: Map<string, number> } | undefined;
+  vanilla: ReturnType<typeof vanillaIndex>; typeIds: Map<string, number> } | undefined;
 let cached: Catalogue | undefined;
 let lastStamp = '';
 
@@ -85,9 +88,9 @@ export function getCatalogue(selectedRoot: string, verifyBytes = false): Catalog
   const customXml = optionalXml(customPath);
   if (!base || base.root !== root || !xml.equals(base.xml) || !properties.equals(base.properties)) {
     const typeIds = BlockConfig._parseBlockTypes(properties.toString());
-    const vanilla = parseCatalogue(xml.toString(), typeIds, false);
     const digest = createHash('sha256').update(JSON.stringify([root, xml.length, properties.length]))
       .update(xml).update(properties).digest('hex');
+    const vanilla = vanillaIndex(xml, typeIds, digest, source => parseCatalogue(source, typeIds, false));
     base = { root, xml, properties, digest, vanilla, typeIds };
   }
   const { vanilla, typeIds, digest } = base;
@@ -98,14 +101,21 @@ export function getCatalogue(selectedRoot: string, verifyBytes = false): Catalog
     return cached;
   }
   const custom = customXml === null ? BlockConfig.fromBlocks([]) : parseCatalogue(customXml, typeIds, true);
-  const blocks = new Map([...vanilla, ...custom].map(block => [block.id, block]));
+  const rows = new Map(vanilla.rows);
+  for (const block of custom) rows.set(block.id, toBlockDto(block, true, ''));
+  const blocks = {
+    size: rows.size,
+    keys: () => rows.keys(),
+    has: (id: number) => rows.has(id),
+    get: (id: number) => custom.getById(id) ?? vanilla.getById(id),
+  };
   // The same immutable base guarantees that only old or new custom IDs can differ.
   // Keep the IDs alone so previous snapshots can be collected immediately.
   const changes = cached?.vanilla === vanilla ? {
     since: '"' + cached.revision + '"',
     ids: [...new Set([...cached.custom, ...custom].map(block => block.id))],
   } : undefined;
-  cached = { root, revision, vanilla, custom, blocks, typeIds, customRevision, changes };
+  cached = { root, revision, vanilla, custom, rows, blocks, typeIds, customRevision, changes };
   lastStamp = fingerprint;
   return cached;
 }

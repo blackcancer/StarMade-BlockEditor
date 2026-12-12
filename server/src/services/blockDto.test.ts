@@ -22,6 +22,9 @@ describe('Decoder to editor contract', () => {
         ResourceInjection: 17, InRecipe: false, ChamberRoot: 12, ChamberChildren: '{13, 14}',
         Consistence: { Item: { '#text': 'HULL', '@_count': '2', '@_vendor': 'nested' } },
         Extension: { '#text': '  001  ', '@_note': 'x' }, '@_vendor': 'keep' } });
+    expect(dto.slabIds).not.toBe(source.slabIds);
+    expect(dto.styleIds).not.toBe(source.styleIds);
+    expect(dto.lightSourceColor).not.toBe(source.lightSourceColor);
     dto.textureId[0] = 99;
     (dto.extraProperties.Extension as Record<string, unknown>)['#text'] = 'changed';
     expect(source.textureIds[0]).toBe(1);
