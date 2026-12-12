@@ -14,6 +14,7 @@ import type { Translations } from './en.js';
 
 const ja: Translations = {
   manual: {
+    contents: "目次", previous: "前へ", next: "次へ",
     "all": "すべての項目",
     "workflows": "操作ガイド",
     "commands": "コマンド",

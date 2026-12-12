@@ -1,5 +1,5 @@
 /** @fileoverview Searchable in-app workflows with non-destructive ribbon navigation. */
-import {useRef, useState} from 'react';
+import {useLayoutEffect, useRef, useState} from 'react';
 import {helpIndex, type CommandInfo} from './helpIndex.js';
 import {useBlockStore} from '../../store/blockStore.js';
 import {useLocale, useT} from '../../i18n/index.js';
@@ -9,10 +9,10 @@ function normalize(text:string){
 }
 
 /** Data shared by the help dialog and ribbon. */
-export type ManualProps={tabs:string[];jump:(index:number)=>void;commands:CommandInfo[]};
+export type ManualProps={context:string;tabs:string[];jump:(index:number)=>void;commands:CommandInfo[]};
 
 /** Match localized instructions and command names without changing the open block. */
-export function Manual({tabs,jump,commands}:ManualProps){
+export function Manual({tabs,jump,commands,context}:ManualProps){
   const t=useT(), h=t.manual, r=t.ribbon;
   const {locale}=useLocale();
   const captions:Record<string,[string,string]>={
@@ -40,45 +40,68 @@ export function Manual({tabs,jump,commands}:ManualProps){
   }
   const [query,search]=useState('');
   const input=useRef<HTMLInputElement>(null);
-  const results=useRef<HTMLDivElement>(null);
-  const [category,choose]=useState('all');
+  const reader=useRef<HTMLDivElement>(null);
+  const current=useRef<HTMLButtonElement>(null);
+  const [expanded,expand]=useState(false);
   const extra=useBlockStore(state=>state.draft?.extraProperties);
   const topics=helpIndex(t,commands,Object.keys(extra??{}));
-  const categories=['all','workflows','commands','fields','errors'] as const;
+  const categories=['workflows','commands','fields','errors'] as const;
+  const [selected,select]=useState(()=>topics.findIndex(topic=>topic.icon===context));
   const words=normalize(query.trim()).split(/\s+/);
-  const matches=topics.filter(({title,tab,steps,category:group,icon})=>{
-    if(category!=='all' && group!==category) return false;
-    const labels=group==='workflows' ? captions[icon] : [];
+  const matches=topics.map((topic,id)=>({...topic,id})).filter(({title,tab,steps,category,icon})=>{
+    const labels=category==='workflows' ? captions[icon] : [];
     const text=normalize([title,tabs[tab],...steps,...labels].join(' '));
     return words.every(word=>text.includes(word));
   });
-  function filter(value:string){
-    search(value);
-    results.current!.scrollTop=0;
+  const position=Math.max(0,matches.findIndex(topic=>topic.id===selected));
+  const active=matches[position];
+  useLayoutEffect(()=>{
+    reader.current!.scrollTop=0;
+    current.current?.scrollIntoView?.({block:'nearest'});
+  },[active?.id,expanded,query]);
+  function visit(id:number){
+    select(id);
+    expand(false);
+    reader.current!.scrollTop=0;
   }
   return <>
     <div className="manual-search">
-      <select aria-label={h.all} value={category} onChange={event=>{
-        choose(event.target.value); results.current!.scrollTop=0;
-      }}>
-        {categories.map(id=><option key={id} value={id}>{h[id]}</option>)}
-      </select>
-      <input ref={input} type="search" aria-label={h.search} placeholder={r.search}
-        value={query} onChange={event=>filter(event.target.value)}/>
+      <button className="manual-toggle" aria-controls="help-index" aria-expanded={expanded}
+        onClick={()=>expand(!expanded)}>{h.contents}</button>
+      <input ref={input} type="search" aria-label={h.search} placeholder={r.search} value={query}
+        onChange={event=>search(event.target.value)}/>
       <button aria-label={h.clear} title={h.clear} disabled={!query} onClick={()=>{
-        filter(''); input.current!.focus();
+        search(''); input.current!.focus();
       }}><img src="/tools/close.svg" alt=""/></button>
       <span role="status">{matches.length ? matches.length+' / '+topics.length : h.none}</span>
     </div>
-    <div className="manual-cards" ref={results}>
-      {matches.map(({icon,title,tab,steps,category:group},i)=>
-        <article key={i} data-group={group}>
-          <h3><img src={'/tools/'+(icon==='advanced'?'properties':icon)+'.svg'} alt=""/>{title}</h3>
-          {group==='workflows' && screenshot(icon)}
-          <ol>{steps.map((step,n)=><li key={n}>{step}</li>)}</ol>
-          {group==='workflows' && icon==='camera' && screenshot('mobile')}
-          {group!=='fields' && <button onClick={()=>jump(tab)}>{h.open} · {tabs[tab]}</button>}
-        </article>)}
+    <div className="manual-body" data-expanded={expanded}>
+      <nav id="help-index" aria-label={h.contents}>
+        {categories.map(category=>{
+          const pages=matches.filter(topic=>topic.category===category);
+          return pages.length>0 && <section key={category} data-section={category}>
+            <h4>{h[category]} <small>{pages.length}</small></h4>
+            {pages.map(page=><button key={page.id} ref={page===active?current:null}
+              aria-current={page===active?'page':undefined} onClick={()=>visit(page.id)}>
+              {category==='commands' && <small>{tabs[page.tab]} · </small>}{page.title}
+            </button>)}
+          </section>;
+        })}
+      </nav>
+      <div className="manual-reader" ref={reader} tabIndex={0}>
+        {active && <article data-group={active.category}>
+          <div className="manual-trail">{h[active.category]} · {position+1} / {matches.length}</div>
+          <h3><img src={'/tools/'+(active.icon==='advanced'?'properties':active.icon)+'.svg'} alt=""/>{active.title}</h3>
+          {active.category==='workflows' && screenshot(active.icon)}
+          <ol>{active.steps.map((step,n)=><li key={n}>{step}</li>)}</ol>
+          {active.category==='workflows' && active.icon==='camera' && screenshot('mobile')}
+          {active.category!=='fields' && <button onClick={()=>jump(active.tab)}>{h.open} · {tabs[active.tab]}</button>}
+        </article>}
+      </div>
+      {active && <div className="manual-pager">
+        <button aria-label={h.previous} disabled={!position} onClick={()=>visit(matches[position-1].id)}>‹ {h.previous}</button>
+        <button aria-label={h.next} disabled={position===matches.length-1} onClick={()=>visit(matches[position+1].id)}>{h.next} ›</button>
+      </div>}
     </div>
   </>;
 }

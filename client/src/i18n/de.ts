@@ -11,6 +11,7 @@ import type { Translations } from './en.js';
 
 const de: Translations = {
   manual: {
+    contents: "Inhalt", previous: "Zurück", next: "Weiter",
     "all": "Alle Themen",
     "workflows": "Anleitungen",
     "commands": "Befehle",

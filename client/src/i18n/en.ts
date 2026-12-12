@@ -12,6 +12,7 @@
 
 const en = {
   manual: {
+    contents: "Contents", previous: "Previous", next: "Next",
     "all": "All topics",
     "workflows": "Workflows",
     "commands": "Commands",

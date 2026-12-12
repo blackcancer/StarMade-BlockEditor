@@ -209,8 +209,13 @@ try {
   const manual=page.locator('dialog.ribbon-help');
   await manual.waitFor();
   const helpSearch=manual.getByRole('searchbox');
-  await manual.getByRole('combobox').selectOption('workflows');
-  assert.equal(await manual.getByRole('article').count(),26);
+  const chapters=manual.locator('[data-section=workflows] button');
+  assert.equal(await chapters.count(),26);
+  assert.equal(await manual.locator('[data-section]').count(),4);
+  await manual.locator('.manual-pager button').last().click();
+  assert.equal(await chapters.nth(1).getAttribute('aria-current'),'page');
+  await manual.locator('.manual-pager button').first().click();
+  assert.equal(await chapters.first().getAttribute('aria-current'),'page');
   await manual.locator('figure img').first().evaluate(img=>img.decode());
   await manual.screenshot({path:path.join(receipt,'guide-desktop.png')});
   await helpSearch.fill('png orthographic');
@@ -222,24 +227,38 @@ try {
   await manual.waitFor();
   await page.keyboard.press('Escape');
   await tabs.nth(0).click();
-  check('eight ribbon tabs, keyboard, folding, focus, layout, camera and F1');
+  await page.locator('#catalog-search').press('F1');
+  await manual.waitFor();
+  assert.equal(await chapters.nth(1).getAttribute('aria-current'),'page');
+  await page.keyboard.press('Escape');
+  check('eight ribbon tabs, keyboard, folding, focus, layout, camera and contextual F1');
   for(const locale of ['fr','de','es','ru','ja','en']){
     await page.locator('.header-settings summary').click();
     await page.locator('.app-header select').filter({ has: page.locator('option[value="ja"]') }).selectOption(locale);
     await page.locator('.header-settings summary').click();
     await page.keyboard.press('F1');
     await manual.waitFor();
-    assert.equal(await manual.locator('figure').count(),27);
-    assert.equal(await manual.locator('figcaption span').count(),54);
-    const images=await manual.locator('figure img').evaluateAll(async images=>Promise.all(images.map(async img=>{
-      img.loading='eager';
-      await img.decode();
-      return {url:img.getAttribute('src'),width:img.naturalWidth};
-    })));
+    const images=[];
+    assert.equal(await chapters.count(),26);
+    for(let i=0;i<26;i++){
+      await chapters.nth(i).evaluate(button=>button.click());
+      await page.waitForFunction(index=>document.querySelectorAll('[data-section=workflows] button')[index].getAttribute('aria-current')==='page',i);
+      assert.equal(await manual.locator('figcaption span').count(),2*await manual.locator('figure').count());
+      images.push(...await manual.locator('figure img').evaluateAll(async images=>Promise.all(images.map(async img=>{
+        img.loading='eager';
+        await img.decode();
+        return {url:img.getAttribute('src'),width:img.naturalWidth};
+      }))));
+    }
+    assert.equal(images.length,27);
     assert(images.every(image=>image.url.startsWith('/help/'+locale+'/') && image.width>0));
     assert.equal(new Set(images.map(image=>image.url)).size,27);
     await page.setViewportSize({width:320,height:568});
-    assert(await manual.locator('.manual-cards').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await manual.locator('.manual-toggle').click();
+    assert(await manual.locator('#help-index').isVisible());
+    await chapters.first().click();
+    assert(await manual.locator('#help-index').isHidden());
+    assert(await manual.locator('.manual-reader').evaluate(el=>el.scrollWidth<=el.clientWidth));
     await manual.screenshot({path:path.join(receipt,'guide-compact-'+locale+'.png')});
     await page.keyboard.press('Escape');
     await page.setViewportSize({width:1600,height:1100});
@@ -443,11 +462,13 @@ try {
     await manual.waitFor();
     for(const [width,height] of [[320,568],[740,360],[390,844]]){
       await page.setViewportSize({width,height});
-      assert(await manual.evaluate(dialog=>[dialog,dialog.querySelector('.manual-cards')].every(el=>el.scrollWidth<=el.clientWidth && el.clientHeight>90)));
+      assert(await manual.evaluate(dialog=>[dialog,dialog.querySelector('.manual-reader')].every(el=>el.scrollWidth<=el.clientWidth && el.clientHeight>90)));
     }
     await manual.locator('figure img').first().evaluate(img=>img.decode());
     await manual.screenshot({path:path.join(receipt,'guide-'+locale+'.png')});
-    await manual.getByRole('combobox').selectOption('workflows');
+    await manual.locator('.manual-toggle').click();
+    await chapters.nth(3).click();
+    assert.equal(await chapters.nth(3).getAttribute('aria-current'),'page');
     await helpSearch.fill(locale==='fr'?'icone orthographique':'ICON ORTHOGRAPHIC');
     assert.equal(await manual.getByRole('article').count(),1);
     await manual.locator('article button').click();

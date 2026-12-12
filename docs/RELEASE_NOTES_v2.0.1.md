@@ -2,6 +2,7 @@
 
 Open **Help → User guide** or press **F1** to explore 26 practical guides, a command index, a field reference and troubleshooting in English, French, German, Spanish, Russian or Japanese.
 
+- Navigate by section or use Previous and Next to read search results. On phones, use Contents to switch between the chapter list and the reader.
 - Follow numbered captions on localized screenshots. Select a screenshot to enlarge it. Explore examples of collision, signal inputs, light emission and production while learning the related controls.
 - Learn how to edit a block, inspect shared textures, create an orthographic icon and recover drafts.
 - Search for several words together. For example, try `PNG orthographic` in English or `icone orthographique` in French.

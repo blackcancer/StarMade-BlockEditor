@@ -129,10 +129,17 @@ it('searches the guide and opens a ribbon tab without running a command',()=>{
   fireEvent.click(screen.getByTitle('Collapse ribbon'));
   fireEvent.keyDown(window,{key:'F1'});
   const guide=within(screen.getByRole('dialog',{name:'User guide'}));
-  expect(guide.getAllByRole('article').filter(el=>el.dataset.group==='workflows')).toHaveLength(26);
+  expect(screen.getByRole('dialog').querySelectorAll('[data-section=workflows] button')).toHaveLength(26);
   const input=guide.getByRole('searchbox',{name:'Search help'});
   const search=(value:string)=>fireEvent.change(input,{target:{value}});
-  fireEvent.change(guide.getByRole('combobox'),{target:{value:'workflows'}});
+  expect(guide.getByRole('navigation',{name:'Contents'})).toBeTruthy();
+  expect(guide.getAllByRole('article')).toHaveLength(1);
+  expect(guide.getByRole('heading',{name:'Quick start'})).toBeTruthy();
+  expect((guide.getByLabelText('Previous') as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(guide.getByLabelText('Next'));
+  expect(guide.getByRole('heading',{name:'Blocks'})).toBeTruthy();
+  fireEvent.click(guide.getByLabelText('Previous'));
+  fireEvent.click(guide.getByRole('button',{name:'Icons'}));
   search('  OrThOgRaPhIc  ');
   expect(guide.getAllByRole('article')).toHaveLength(1);
   expect(guide.getByRole('heading',{name:'Icons'})).toBeTruthy();
@@ -140,7 +147,7 @@ it('searches the guide and opens a ribbon tab without running a command',()=>{
   expect(guide.getByRole('status').textContent).toContain('No results');
   fireEvent.click(guide.getByRole('button',{name:'Clear search'}));
   expect(document.activeElement).toBe(input);
-  expect(guide.getAllByRole('article').filter(el=>el.dataset.group==='workflows')).toHaveLength(26);
+  expect(screen.getByRole('dialog').querySelectorAll('[data-section=workflows] button')).toHaveLength(26);
   search('style:3');
   fireEvent.click(guide.getByRole('button',{name:'Open tab · Blocks'}));
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -159,31 +166,55 @@ it('indexes every ribbon command, game examples, property and diagnostic',()=>{
   fireEvent.keyDown(window,{key:'F1'});
   const guide=within(screen.getByRole('dialog'));
   const search=guide.getByRole('searchbox');
-  const filter=guide.getByRole('combobox');
-  const choose=(value:string)=>fireEvent.change(filter,{target:{value}});
-  choose('commands');
-  expect(guide.getAllByRole('article')).toHaveLength(document.querySelectorAll('.quick-config input').length);
-  for(const entry of guide.getAllByRole('article')){
-    expect(entry.querySelector('li:last-child')!.textContent!.trim().length).toBeGreaterThan(0);
+  const dialog=screen.getByRole('dialog');
+  const entries=(key:string)=>Array.from(dialog.querySelectorAll('[data-section='+key+'] button'));
+  const article=()=>guide.getByRole('article');
+  expect(entries('commands')).toHaveLength(document.querySelectorAll('.quick-config input').length);
+  for(const entry of entries('commands')){
+    fireEvent.click(entry);
+    expect(article().querySelector('li:last-child')!.textContent!.trim().length).toBeGreaterThan(0);
   }
-  choose('fields');
-  const text=screen.getByRole('dialog').textContent!;
+  const text=entries('fields').map(entry=>{
+    fireEvent.click(entry);
+    return dialog.querySelector('article')!.textContent;
+  }).join(' ');
   for(const key of ['CustomKey','hp','textureId','lightSourceColor','computerReference','BlockResourceType','ChamberChildren','LodShape','InventoryGroup','CollisionDefault','InRecipe']) expect(text).toContain(key);
   for(const key of [...Object.keys(draft),...EXTRA_PROPERTY_GROUPS.flatMap(g=>g.keys)]) expect(text).toContain(key);
-  choose('errors');
-  expect(guide.getAllByRole('article')).toHaveLength(2);
-  choose('workflows');
-  const figures=guide.getAllByRole('figure');
-  expect(figures).toHaveLength(27);
-  for(const figure of figures){
-    expect(figure.querySelector('img')!.src).toContain('/help/en/');
-    expect(figure.querySelectorAll('figcaption span')).toHaveLength(2);
-  }
-  expect(guide.getAllByText(/GLASS_WEDGE/)[0]).toBeTruthy();
-  expect(guide.getByText(/ACTIVATION_MODULE/)).toBeTruthy();
-  expect(guide.getByText(/128 MiB/)).toBeTruthy();
-  choose('all');
-  expect(guide.getAllByRole('article').length).toBeGreaterThan(60);
+  expect(entries('errors')).toHaveLength(2);
+  fireEvent.click(entries('errors')[1]);
+  expect((guide.getByLabelText('Next') as HTMLButtonElement).disabled).toBe(true);
+  const pictures=new Set<string>();
+  const articles=entries('workflows').map(entry=>{
+    fireEvent.click(entry);
+    for(const figure of dialog.querySelectorAll('figure')){
+      const url=figure.querySelector('img')!.src;
+      expect(url).toContain('/help/en/');
+      pictures.add(url);
+      expect(figure.querySelectorAll('figcaption span')).toHaveLength(2);
+    }
+    return dialog.querySelector('article')!.textContent;
+  }).join(' ');
+  expect(pictures.size).toBe(27);
+  for(const word of ['GLASS_WEDGE','ACTIVATION_MODULE','128 MiB']) expect(articles).toContain(word);
+  expect(dialog.querySelectorAll('[data-section] button').length).toBeGreaterThan(60);
   fireEvent.change(search,{target:{value:'factorybaketime'}});
-  expect(guide.getByText('FactoryBakeTime')).toBeTruthy();
+  expect(within(article()).getByText('FactoryBakeTime')).toBeTruthy();
+  expect(dialog.querySelectorAll('[aria-current=page]')).toHaveLength(1);
+});
+
+it('opens the focused control chapter with F1 and switches between contents and reader',()=>{
+  setup();
+  const opener=document.getElementById('catalog-search')!;
+  opener.focus();
+  fireEvent.keyDown(opener,{key:'F1'});
+  const guide=within(screen.getByRole('dialog'));
+  expect(guide.getByRole('heading',{name:'Blocks'})).toBeTruthy();
+  const toggle=guide.getByRole('button',{name:'Contents'});
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  fireEvent.click(guide.getByRole('button',{name:'Properties'}));
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(guide.getByRole('heading',{name:'Properties'})).toBeTruthy();
+  fireEvent.click(guide.getByText('Close'));
+  expect(document.activeElement).toBe(opener);
 });

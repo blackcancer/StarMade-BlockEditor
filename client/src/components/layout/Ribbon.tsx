@@ -57,12 +57,26 @@ export function Ribbon({compact,wide,panel,preview,reload}:Props) {
   const fold=short?setTemporary:persist;
   const [section,open]=useState<Section>();
   const [help,guide]=useState<Help>();
+  const [context,setContext]=useState('manual');
   const [atlas,setAtlas]=useState<'import'|'slots'>();
   const [projectFocus,setProjectFocus]=useState('');
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
       if(e.key==='F1' && !document.querySelector('dialog[open]')){
         e.preventDefault();
+        const contexts=[
+          ['.icon-field,.resource-actions,[data-tool=generate]','generate'],
+          ['.face-selector,[data-tool=faces]','faces'],
+          ['.active-preview-row,[data-tool=light]','light'],
+          ['.viewer-column,[data-tool=camera]','camera'],
+          ['.recovery,.recovery-toggle','recovery'],
+          ['.sidebar,#catalog-search,#catalog-filters','search'],
+          ['#props-links','references'],['#props-craft','group'],['#props-advanced','advanced'],
+          ['.properties,#panel-properties','properties'],['.header-settings','tune'],
+          ['.quick-config','pin'],['.workshop-open','diagnostics']
+        ];
+        const focused=document.activeElement!;
+        setContext(contexts.find(([selector])=>focused.closest(selector))?.[1]??'manual');
         guide('manual');
       }
     };
@@ -146,7 +160,7 @@ export function Ribbon({compact,wide,panel,preview,reload}:Props) {
       [projects,button('migration',t.project.migration,()=>project('project-import'))]
     ]},
     {label:t.project.help,groups:[
-      [button('manual',r.manual,()=>guide('manual'),false,'F1'),button('keys',r.keys,()=>guide('keys'))],
+      [button('manual',r.manual,()=>{setContext('manual');guide('manual')},false,'F1'),button('keys',r.keys,()=>guide('keys'))],
       [button('about',r.about,()=>guide('about'))]
     ]}
   ];
@@ -184,7 +198,7 @@ export function Ribbon({compact,wide,panel,preview,reload}:Props) {
       {!collapsed && tabs[tab].groups.map((group,i)=><div className="ribbon-group" key={i}>{group}</div>)}
     </div>
     {section && <Session initial={section} reload={reload} close={()=>open(undefined)}/>}
-    {help && <Guide page={help} close={()=>guide(undefined)} tabs={tabs.map(tab=>tab.label)}
+    {help && <Guide context={context} page={help} close={()=>guide(undefined)} tabs={tabs.map(tab=>tab.label)}
       commands={commands.map(({item,tab,id})=>({id,tab,label:item.props.children[1],hint:item.props.title}))}
       jump={index=>{
       flushSync(()=>{guide(undefined);activate(index)});
