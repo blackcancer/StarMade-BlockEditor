@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>be-rib-pick.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M3 4 L21 4 L21 20 L3 20 Z M3 17 L10 10 L15 15 L18 12 L21 15 M17 8 C17 8.55 16.55 9 16 9 C15.45 9 15 8.55 15 8 C15 7.45 15.45 7 16 7 C16.55 7 17 7.45 17 8" fill="none" stroke="#51d6b5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

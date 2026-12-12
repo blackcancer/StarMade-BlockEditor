@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>be-rib-references.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M9 3 L15 3 L15 8 L9 8 Z M12 8 L12 12 M5 16 L5 12 L19 12 L19 16 M2 16 L8 16 L8 21 L2 21 Z M16 16 L22 16 L22 21 L16 21" fill="none" stroke="#51d6b5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

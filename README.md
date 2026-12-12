@@ -30,6 +30,12 @@ The installation must contain `data/config/BlockConfig.xml` and `BlockTypes.prop
 
 On narrow screens, the **Blocks**, **Preview** and **Properties** tabs provide access to the three panels. Your draft is preserved when switching panels. The preview supports touch controls, and settings remain accessible in the header. Image pickers scroll within their own dialogs.
 
+## Command ribbon
+
+Choose **File** for projects, ZIP exchange, saving, recovery and reloading. **Edit** covers draft history, duplication, deletion and bulk edits. **Blocks** includes search, filters, favorites and comparison. **Textures** opens the atlas and face controls. **Icons** groups selection, generation, import, restoration and ZIP export. **View** controls the camera, orientation, lighting and preview layout. **Tools** includes diagnostics, references and migration. **Help** includes the guide, shortcuts and version information.
+
+Use the arrow keys while a ribbon tab has focus. Press F1 for the guide. The chevron collapses the commands and remembers the setting locally. Choose a tab to expand them again. On phones, swipe the tabs and commands horizontally. Commands switch to the relevant panel when needed. In landscape, scroll the Properties panel to reach its fields and save controls.
+
 ## Workspace
 
 Use ★ to favorite the selected block and ★≡ to filter by favorites for the current installation. The arrows revisit recent selections. Combine search words with numeric comparisons such as `mass>0.5 style:3 texture:6`. Supported fields are `id`, `icon`, `texture`, `style`, `price`, `mass` and `hp`. Use `:` for equality. Drag desktop dividers or focus one and press an arrow key. Double-click to reset its width.

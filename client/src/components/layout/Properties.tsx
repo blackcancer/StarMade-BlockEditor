@@ -16,6 +16,7 @@
  * @version 1.0.0
  */
 
+import { Action } from '../layout/command.js';
 import React from 'react';
 import { useBlockStore, type BlockDef } from '../../store/blockStore.js';
 import { useCreateBlock, useSaveBlock, useDeleteBlock } from '../../hooks/useApi.js';
@@ -146,11 +147,11 @@ export function Properties() {
           {draft.isDeprecated && <span className="badge badge-deprecated">{t.properties.badgeDeprecated}</span>}
         </div>
         <div className="quick-tools">
-          <button disabled={!undo} title={t.tools.undo} onClick={() => travel(-1)}>↶</button>
-          <button disabled={!redo} title={t.tools.redo} onClick={() => travel(1)}>↷</button>
-          <button disabled={saving || isDirty} onClick={() => {
+          <Action command="undo" disabled={!undo} title={t.tools.undo} onClick={() => travel(-1)}>↶</Action>
+          <Action command="redo" disabled={!redo} title={t.tools.redo} onClick={() => travel(1)}>↷</Action>
+          <Action command="duplicate" disabled={saving || isDirty} onClick={() => {
             if (window.confirm(t.tools.confirm)) void duplicate(draft.id);
-          }}>{t.tools.duplicate}</button>
+          }}>{t.tools.duplicate}</Action>
         </div>
         <div className="properties-id">
           {draft.isCustom ? t.properties.subtitleCustom : t.properties.subtitleVanilla}
@@ -413,7 +414,7 @@ export function Properties() {
         )}
 
         {draft.isCustom && (
-          <button
+          <Action command="delete"
             className="btn-delete"
             disabled={saving}
             title={t.properties.deleteTooltip(draft.name)}
@@ -422,7 +423,7 @@ export function Properties() {
             }}
           >
             {t.properties.delete}
-          </button>
+          </Action>
         )}
         <button
           className="btn-revert"
@@ -431,13 +432,13 @@ export function Properties() {
         >
           {t.properties.revert}
         </button>
-        <button
+        <Action command="save"
           className="btn-save"
           disabled={!isDirty || saving}
           onClick={save}
         >
           {t.properties.save}
-        </button>
+        </Action>
       </div>
 
     </aside>

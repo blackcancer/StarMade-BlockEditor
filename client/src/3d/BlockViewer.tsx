@@ -41,6 +41,12 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
   const [ready, setReady] = useState(false);
   const [nativePreview, setNativePreview] = useState<NativePreview | null>(null);
   const [renderer, setRenderer] = useState<WebGLRenderer | null>(null);
+  const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
+  useEffect(()=>{
+    const reset = () => controls.current?.reset();
+    window.addEventListener('be-reset-camera',reset);
+    return ()=>window.removeEventListener('be-reset-camera',reset);
+  },[]);
   const redraw = useRef<() => void>();
   const rendererCleanup = useRef<(() => void) | undefined>();
   const onReady = useCallback((preview: NativePreview) => { setNativePreview(preview); setReady(true); }, []);
@@ -109,7 +115,7 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
             {block && assets && <BlockMesh block={block} assets={assets} orientation={orientation} isActive={active}
               highlightFace={highlightFace} onError={setRenderError} onReady={onReady} />}
             <Grid args={[12, 12]} position={[0, -0.5, 0]} cellColor="#1e2d45" sectionColor="#2a4060" fadeDistance={12} />
-            <OrbitControls enableDamping dampingFactor={0.08} minDistance={1} maxDistance={32} />
+            <OrbitControls ref={controls} enableDamping dampingFactor={0.08} minDistance={1} maxDistance={32} />
           </Canvas>
         </RenderBoundary>
       )}

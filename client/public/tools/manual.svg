@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>be-rib-manual.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M12 6 C8.67 4 5.33 3.67 2 5 L2 19 C5.33 17.67 8.67 18 12 20 C15.33 18 18.67 17.67 22 19 L22 5 C18.67 3.67 15.33 4 12 6 L12 20" fill="none" stroke="#65bcff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

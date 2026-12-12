@@ -21,7 +21,9 @@
  * @version 1.0.0
  */
 
+import { CommandProvider, Action } from './components/layout/command.js';
 import React, { useEffect } from 'react';
+import { Ribbon } from './components/layout/Ribbon.js';
 import { Workshop } from './components/layout/Workshop.js';
 import { Divider } from './components/layout/Divider.js';
 import { Sidebar }      from './components/sidebar/BlockList.js';
@@ -161,16 +163,13 @@ function Header({ compact }: { compact: boolean }) {
         ))}
       </select>
       {isValid && <Workshop reload={reload}/>}
-      <button className="btn-secondary" onClick={reload} title={t.app.reloadTooltip}>
-        {t.app.reload}
-      </button>
       </div>
       </details>
-      <button className="btn-primary" onClick={() => {
+      <Action command="new" className="btn-primary" onClick={() => {
         if (!isDirty || window.confirm(t.sidebar.discardConfirm)) void createBlock();
       }} title={t.app.newBlockTooltip}>
         {t.app.newBlock}
-      </button>
+      </Action>
     </header>
   );
 }
@@ -186,7 +185,7 @@ function Header({ compact }: { compact: boolean }) {
 export function App() {
   const t = useT();
   const { saveConfig } = useConfig();
-  useBlocks();
+
 
   const isValid = useConfigStore(s => s.isValid);
   const error = useBlockStore(s => s.error);
@@ -195,6 +194,8 @@ export function App() {
   const active = useBlockStore(s => s.selectedBlock);
   const directory = useConfigStore(s => s.starmadeDir);
   const compact = useCompactLayout();
+  const [wide,setWide] = React.useState(false);
+  const {reload} = useBlocks();
   const [panel, setPanel] = React.useState<WorkspacePanel>('blocks');
   const previewPanel = React.useRef<HTMLDivElement>(null);
   const focusPreview = React.useRef(false);
@@ -207,7 +208,7 @@ export function App() {
     'aria-hidden': compact && panel !== name,
     role: compact ? 'tabpanel' : undefined,
     'aria-labelledby': compact ? `tab-${name}` : undefined,
-    tabIndex: compact ? 0 : undefined,
+    tabIndex: compact ? 0 : -1,
   });
 
   useEffect(() => {
@@ -218,10 +219,14 @@ export function App() {
   }, [isDirty]);
 
   return (
-    <div className="app-root">
+    <CommandProvider><div className="app-root">
       <Header compact={compact} />
+      {isValid && <Ribbon compact={compact} wide={wide} panel={name=>{
+        setWide(false);
+        setPanel(name);
+      }} preview={()=>{setPanel('preview');setWide(!compact && !wide)}} reload={reload}/>}
       {isValid && error && <ErrorMessage error={error} />}
-      <div className="app-body">
+      <div className={wide && !compact ? "app-body wide" : "app-body"}>
         <div className="workspace-panel panel-blocks" {...panelAttributes('blocks')}><Sidebar key={directory} onBlockOpen={openBlock} /></div>
         {!compact && <Divider side="blocks" />}
         <div ref={previewPanel} className="workspace-panel panel-preview" {...panelAttributes('preview')}><ViewerColumn visible={!compact || panel === 'preview'} /></div>
@@ -241,6 +246,6 @@ export function App() {
           if (!isDirty || window.confirm(t.sidebar.discardConfirm)) void saveConfig({ starmadeDir: dir });
         }} />
       )}
-    </div>
+    </div></CommandProvider>
   );
 }

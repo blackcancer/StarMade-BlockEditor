@@ -75,7 +75,7 @@ export function Projects({reload,switchTo}:Props){
       <button disabled={blocked||!path.trim()||path===directory} onClick={()=>switchTo(path.trim())}>{p.profile} →</button>
       {(['name','author','version','requires'] as const).map(field=><label key={field}>
         {field==='name'?t.field.name.label:p[field]}
-        <input value={meta[field]} onChange={e=>setMeta({...meta,[field]:e.target.value})}/>
+        <input id={"project-"+field} value={meta[field]} onChange={e=>setMeta({...meta,[field]:e.target.value})}/>
       </label>)}
       <button disabled={blocked||!meta.name.trim()} onClick={()=>void run(()=>snapshot(false))}>{p.save}</button>
       <button disabled={blocked||!meta.name.trim()} onClick={()=>void run(()=>snapshot(true))}>{p.export}</button>
@@ -92,7 +92,7 @@ export function Projects({reload,switchTo}:Props){
     </fieldset>
     <fieldset disabled={busy}>
       <legend>{p.migration}</legend>
-      <label>{p.import}<input type="file" accept=".xml,.zip" onChange={e=>{
+      <label>{p.import}<input id="project-import" type="file" accept=".xml,.zip" onChange={e=>{
         const file=e.target.files![0];e.target.value='';
         if(file) {
           setSource(undefined);

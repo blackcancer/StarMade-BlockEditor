@@ -5,6 +5,7 @@
  * Selection highlights the corresponding native surface while the atlas picker is open.
  */
 
+import { Action } from '../layout/command.js';
 import React, { useState } from 'react';
 import { useBlockStore } from '../../store/blockStore.js';
 import { AtlasPicker } from './AtlasPicker.js';
@@ -63,9 +64,9 @@ export function FaceSelector() {
     <>
       <div className="face-selector">
         <div className="face-selector-label" title={t.graphics.hint}>{t.faceSelector.label}
-          <button className="btn-secondary" onClick={()=>{setAll(true);setHighlightFace(0)}}>{t.graphics.all}</button>
+          <Action command="all" className="btn-secondary" onClick={()=>{setAll(true);setHighlightFace(0)}}>{t.graphics.all}</Action>
         </div>
-        <div className="face-selector-grid">
+        <div className="face-selector-grid" id="texture-faces" tabIndex={-1}>
           {FACE_KEYS.map((key, i) => {
             const label = t.face[key as FaceKey];
             return (
@@ -81,9 +82,9 @@ export function FaceSelector() {
           })}
         </div>
         <div className="face-import-row">
-          <button type="button" className="btn-secondary" onClick={() => setAtlasManagerOpen(true)}>
+          <Action command="atlas" type="button" className="btn-secondary" onClick={() => setAtlasManagerOpen(true)}>
             {t.faceSelector.manageatlas}
-          </button>
+          </Action>
         </div>
         <div className="face-selector-hint">
           {t.faceSelector.hint}

@@ -7,6 +7,7 @@
  * @version 1.0.0
  */
 
+import { Action } from '../layout/command.js';
 import React, { useEffect } from 'react';
 import { BlockViewer } from '../../3d/BlockViewer.js';
 import { FaceSelector } from '../editor/FaceSelector.js';
@@ -73,14 +74,14 @@ export function ViewerColumn({ visible = true }: { visible?: boolean }) {
                 <option key={i} value={i}>{t.viewer.orientOption(i)}</option>
               ))}
             </select>
-            <button
+            <Action command="previous"
               onClick={() => setOrientation((orientation - 1 + maxOrient) % maxOrient)}
               title={t.viewer.prevOrientation}
-            >◀</button>
-            <button
+            >◀</Action>
+            <Action command="next"
               onClick={() => setOrientation((orientation + 1) % maxOrient)}
               title={t.viewer.nextOrientation}
-            >▶</button>
+            >▶</Action>
           </div>
 
           {/* Active state preview toggle — single button replacing checkbox+button duo.
@@ -88,7 +89,7 @@ export function ViewerColumn({ visible = true }: { visible?: boolean }) {
               canActivate alone does NOT have a texture state change. */}
           {showActiveStatePreview && (
             <div className="orientation-row active-preview-row">
-              <button
+              <Action command="light" aria-pressed={previewActive}
                 type="button"
                 className={`btn-toggle ${previewActive ? 'active' : ''}`}
                 title={t.viewer.activePreviewTooltip}
@@ -100,7 +101,7 @@ export function ViewerColumn({ visible = true }: { visible?: boolean }) {
                 }
                 {': '}
                 <strong>{previewActive ? t.viewer.previewOn : t.viewer.previewOff}</strong>
-              </button>
+              </Action>
             </div>
           )}
         </>

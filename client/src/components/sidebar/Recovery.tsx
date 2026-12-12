@@ -1,4 +1,5 @@
 /** @fileoverview Installation-local recovery and explicit, field-level draft reconciliation. */
+import { Action } from '../layout/command.js';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n/index.js';
 import { useBlockStore, type BlockDef } from '../../store/blockStore.js';
@@ -78,9 +79,9 @@ export function Recovery({directory, reload}: {directory:string; reload:()=>void
   const ids = Object.keys(shelf).map(Number);
   const diff = base && draft && base.id === draft.id ? changes(base,draft) : [];
   return <>
-    <button className="btn-secondary recovery-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>
+    <Action command="recovery" className="btn-secondary recovery-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>
       {t.title}{ids.length > 0 && <span> ({ids.length})</span>}
-    </button>
+    </Action>
     {error && <div role="alert">{t.error}</div>}
     {open && <section className="recovery">
       <strong>{t.drafts}</strong>

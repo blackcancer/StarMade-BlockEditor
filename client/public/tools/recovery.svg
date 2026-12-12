@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>be-rib-recovery.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M3 4 L3 10 L9 10 M3 10 C3.95 5.96 7.54 3.09 11.7 3.06 C15.85 3.03 19.49 5.85 20.49 9.88 C21.5 13.91 19.62 18.1 15.94 20.03 C12.26 21.96 7.74 21.12 5 18 M12 7 L12 12 L16 14" fill="none" stroke="#65bcff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

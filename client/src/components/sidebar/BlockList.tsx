@@ -22,6 +22,7 @@
  * @version 1.0.0
  */
 
+import { Action } from '../layout/command.js';
 import { Recovery } from './Recovery.js';
 import { useBlocks } from '../../hooks/useApi.js';
 import { usePreference } from '../../hooks/usePreference.js';
@@ -164,7 +165,7 @@ export function Sidebar({ onBlockOpen }: { onBlockOpen?: () => void }) {
       <div className="sidebar-search">
         <input
           type="text"
-          placeholder={t.sidebar.searchPlaceholder}
+          id="catalog-search" placeholder={t.sidebar.searchPlaceholder}
           value={filter.search}
           onChange={e => setFilter({ search: e.target.value })}
         />
@@ -173,19 +174,19 @@ export function Sidebar({ onBlockOpen }: { onBlockOpen?: () => void }) {
       <div className="quick-tools">
         <button title={t.tools.back} disabled={!previous} onClick={() => handleSelect(previous!, -1)}>←</button>
         <button title={t.tools.forward} disabled={!next} onClick={() => handleSelect(next!, 1)}>→</button>
-        <button title={t.tools.favorite} disabled={!selectedBlock} aria-pressed={favorites.has(selectedBlock?.id!)}
+        <Action command="favorite" title={t.tools.favorite} disabled={!selectedBlock} aria-pressed={favorites.has(selectedBlock?.id!)}
           onClick={() => {
             const ids = new Set(favorites);
             if (!ids.delete(selectedBlock!.id)) ids.add(selectedBlock!.id);
             save([...ids].join(','));
-          }}>★</button>
-        <button title={t.tools.only} aria-pressed={only} onClick={() => setOnly(!only)}>★≡</button>
+          }}>★</Action>
+        <Action command="only" title={t.tools.only} aria-pressed={only} onClick={() => setOnly(!only)}>★≡</Action>
         <details><summary aria-label={t.tools.syntax}>?</summary>
           <div>{t.tools.syntax}<br/><code>style:3 mass&gt;0.5 hp&lt;100 texture:6 price:100 icon:1 id:1</code></div>
         </details>
       </div>
       {/* Filters */}
-      <div className="sidebar-filters">
+      <div className="sidebar-filters" id="catalog-filters" tabIndex={-1}>
         <label>
           <input type="checkbox" checked={filter.showVanilla}    onChange={e => setFilter({ showVanilla: e.target.checked })} />
           {t.sidebar.filterVanilla(vanillaCount)}

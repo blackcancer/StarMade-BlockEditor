@@ -32,15 +32,20 @@ export function Workshop({reload}:Props) {
   </>;
 }
 
-function Session({reload,close}:Props & {close:()=>void}){
+/** Workshop section to open directly from a ribbon command. */
+export type Section = 'diagnostics'|'bulk'|'compare'|'project'|'references';
+
+/** Use the same dialog from the header and from individual ribbon shortcuts. */
+export function Session({reload,close,initial='diagnostics'}:Props & {close:()=>void;initial?:Section}){
   const dialog=useModal();
   const {saveConfig}=useConfig(false);
   const t=useT();
   const w=t.workbench;
   const {blocks,catalogRevision,isDirty,saving}=useBlockStore();
   const [query,search]=useState('');
-  const [mode,setMode]=useState<'diagnostics'|'bulk'|'compare'|'project'>('diagnostics');
-  const [ids,setIds]=useState<number[]>([]);
+  const [mode,setMode]=useState<Section>(initial==='references'?'diagnostics':initial);
+  const [ids,setIds]=useState<number[]>(()=>initial==='references'
+    ? blocks.filter(b=>b.slabIds.length || b.styleIds.length || b.computerReference).map(b=>b.id) : []);
   const [field,setField]=useState<Field>('hp');
   const [value,setValue]=useState('');
   const [op,setOp]=useState('=');

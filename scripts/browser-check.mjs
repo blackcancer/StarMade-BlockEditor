@@ -152,6 +152,30 @@ try {
   await select(vanilla);
   assert.equal(await nameInput().inputValue(), vanilla.name);
   check('search and block selection', { id: vanilla.id });
+  const ribbon=page.locator('.ribbon');
+  const tabs=ribbon.getByRole('radio');
+  const tool=name=>ribbon.locator('[data-tool="'+name+'"]');
+  assert.equal(await tabs.count(),8);
+  await tabs.nth(0).press('ArrowRight');
+  assert(await tabs.nth(1).isChecked());
+  assert(await tool('duplicate').isEnabled());
+  await ribbon.locator('.ribbon-fold').click();
+  assert(await ribbon.locator('#ribbon-bar').isHidden());
+  await tabs.nth(2).click();
+  await tool('search').click();
+  assert(await page.locator('#catalog-search').evaluate(el=>el===document.activeElement));
+  await tabs.nth(5).click();
+  await tool('layout').click();
+  assert(await page.locator('.sidebar').isHidden());
+  await tool('layout').click();
+  assert(await page.locator('.sidebar').isVisible());
+  await tool('camera').click();
+  await tabs.nth(7).click();
+  await page.keyboard.press('F1');
+  await page.locator('dialog.ribbon-help').waitFor();
+  await page.keyboard.press('Escape');
+  await tabs.nth(0).click();
+  check('eight ribbon tabs, keyboard, folding, focus, layout, camera and F1');
 
   await page.getByTitle('Favorite', { exact: true }).click();
   await page.getByTitle('Favorites only').click();
@@ -342,6 +366,12 @@ try {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'The mobile viewport must not scroll horizontally.');
     for (const label of [words.blocks, words.preview, words.properties]) assert.equal(await page.getByRole('tab', { name: label, exact: true }).count(), 1);
 
+    await tabs.nth(6).click();
+    await tool('project').click();
+    await page.locator('dialog.workshop .projects').waitFor();
+    await page.keyboard.press('Escape');
+    await tabs.first().click();
+    assert(await ribbon.evaluate(el=>el.scrollWidth<=el.clientWidth));
     // Create from the initial Blocks panel, then open Properties directly. The
     // native capture must also work before the user has opened the Preview tab.
     const mobileCreated = await waitMutation('POST', '/api/blocks', () => page.getByRole('button', { name: words.create, exact: true }).click(), 201);
@@ -363,6 +393,24 @@ try {
     await iconDialog.getByRole('button', { name: words.close, exact: true }).click();
     assert.equal(await iconOpener.evaluate(element => element === document.activeElement), true);
 
+    await tabs.nth(3).click();
+    await tool('slots').click();
+    await page.locator('dialog .atlas-tile-import-details[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await tabs.nth(4).click();
+    await tool('pick').click();
+    await page.getByRole('dialog',{name:words.icons,exact:true}).waitFor();
+    await page.keyboard.press('Escape');
+    await tabs.first().click();
+    await page.setViewportSize({width:844,height:390});
+    await nameInput().scrollIntoViewIfNeeded();
+    assert(await page.locator('.properties').evaluate(panel => {
+      const field = panel.querySelector('.properties-body input').getBoundingClientRect();
+      const bounds = panel.getBoundingClientRect();
+      return field.top >= bounds.top && field.bottom <= bounds.bottom && panel.scrollHeight > panel.clientHeight;
+    }), 'Landscape properties must scroll to expose the full field.');
+    await page.setViewportSize({width:390,height:844});
+    check('mobile ribbon projects, texture slots and icon selector',{locale});
     await page.getByRole('tab', { name: words.preview, exact: true }).click();
     await page.getByRole('button', { name: words.manage, exact: true }).click();
     const atlasDialog = page.getByRole('dialog', { name: words.atlas, exact: true });

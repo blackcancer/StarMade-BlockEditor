@@ -13,7 +13,14 @@ vi.mock('@react-three/fiber', () => ({
     return <div data-testid="canvas" data-frameloop={frameloop}>{children}</div>;
   },
 }));
-vi.mock('@react-three/drei', () => ({ Grid: () => <div />, OrbitControls: () => <div /> }));
+const reset=vi.hoisted(()=>vi.fn());
+vi.mock('@react-three/drei', async () => {
+  const {forwardRef,useImperativeHandle}=await import('react');
+  return {Grid:()=> <div/>,OrbitControls:forwardRef((_props,ref)=>{
+    useImperativeHandle(ref,()=>({reset}));
+    return <div/>;
+  })};
+});
 vi.mock('./BlockMesh.js', () => ({ BlockMesh: ({ block, isActive, onReady, onError }: any) => {
   useEffect(() => { if (state.meshError) onError(state.meshError); else onReady(state.preview); }, [onReady, onError]);
   return <div data-testid="block-mesh">{block.name}:{String(isActive)}</div>;
@@ -35,6 +42,14 @@ beforeEach(() => {
 afterEach(() => { cleanup(); useI18nStore.getState().setLocale('en'); vi.restoreAllMocks(); });
 
 describe('native viewport loading and diagnostics', () => {
+  it('resets the orbit camera only while the viewer is mounted',()=>{
+    const view=render(<BlockViewer/>);
+    window.dispatchEvent(new Event('be-reset-camera'));
+    expect(reset).toHaveBeenCalledOnce();
+    view.unmount();
+    window.dispatchEvent(new Event('be-reset-camera'));
+    expect(reset).toHaveBeenCalledOnce();
+  });
   it('does not request assets without a selected block and valid installation', () => {
     render(<BlockViewer />); expect(state.load).not.toHaveBeenCalled();
     expect(screen.queryByRole('alert')).toBeNull();

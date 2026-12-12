@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>be-rib-light.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M9 17 C9 15.67 8.33 14.33 7 13 C4.31 10.25 4.34 5.85 7.07 3.13 C9.8 0.42 14.2 0.42 16.93 3.13 C19.66 5.85 19.69 10.25 17 13 C15.67 14.33 15 15.67 15 17 Z M10 21 L14 21 M12 17 L12 11" fill="none" stroke="#ffc36e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

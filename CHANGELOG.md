@@ -9,6 +9,9 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Adapt the NPC Creator 3.0 ribbon to BlockEditor with eight localized tabs, 34 new VectorCraft SVGs, keyboard navigation, F1 help and a persistent collapse setting.
+- Add touch navigation between ribbon commands and editor panels, scrollable landscape properties and a desktop preview mode with camera reset.
+
 ## [2.0.0] — Local development
 
 - Add named local projects, ZIP exchange, XML merge previews, ID reassignment, dependency notices and independent custom atlas imports.

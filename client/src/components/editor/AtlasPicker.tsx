@@ -49,6 +49,7 @@ import { localizeMessage, technicalDetail } from '../../i18n/messages.js';
 const DISPLAY_TILE = 48; // px per tile in the picker grid
 
 interface AtlasPickerProps {
+  start?: 'import'|'slots';
   /** Currently selected tile ID. */
   selectedTileId: number;
   /** Called when the user clicks a tile. If omitted, picker only manages the custom atlas. */
@@ -68,7 +69,7 @@ interface AtlasPickerProps {
  * @returns Atlas picker or manager overlay.
  */
 
-export function AtlasPicker({ selectedTileId, onSelect, onClose }: AtlasPickerProps) {
+export function AtlasPicker({ start, selectedTileId, onSelect, onClose }: AtlasPickerProps) {
   const t           = useT();
   const [error, setError] = useState<string | null>(null);
   const detail = error && technicalDetail(error, t);
@@ -220,7 +221,7 @@ export function AtlasPicker({ selectedTileId, onSelect, onClose }: AtlasPickerPr
         </div>}
         <div className="atlas-picker-header">
           <span>{onSelect ? t.atlasPicker.titlePick : t.atlasPicker.titleManager}</span>
-          <button autoFocus onClick={onClose} aria-label={t.atlasPicker.closeLabel}>{t.atlasPicker.close}</button>
+          <button autoFocus={!start} onClick={onClose} aria-label={t.atlasPicker.closeLabel}>{t.atlasPicker.close}</button>
         </div>
         <div className="atlas-picker-canvas-wrap">
           <canvas
@@ -275,7 +276,7 @@ export function AtlasPicker({ selectedTileId, onSelect, onClose }: AtlasPickerPr
                 <option value="diffuse">{t.atlasPicker.mapDiffuse}</option>
                 <option value="normal">{t.atlasPicker.mapNormal}</option>
               </select>
-              <button type="button" className="btn-secondary" disabled={importing} onClick={() => fileInputRef.current?.click()}>
+              <button type="button" className="btn-secondary" disabled={importing} autoFocus={start==="import"} onClick={() => fileInputRef.current?.click()}>
                 {importing ? t.atlasPicker.importing : t.atlasPicker.importFull}
               </button>
               <input
@@ -285,7 +286,7 @@ export function AtlasPicker({ selectedTileId, onSelect, onClose }: AtlasPickerPr
                 style={{ display: 'none' }}
                 onChange={e => importCustomAtlas(e.target.files?.[0] ?? null)}
               />
-              <details className="atlas-tile-import-details">
+              <details className="atlas-tile-import-details" open={start==="slots"}>
                 <summary>{t.atlasPicker.advancedSummary}</summary>
                 <button className="btn-secondary" disabled={free===undefined} onClick={()=>setCustomSlot(free!)}>{t.graphics.unused}</button>
                 {users && <span>{t.graphics.shared} · {users}</span>}
@@ -295,7 +296,7 @@ export function AtlasPicker({ selectedTileId, onSelect, onClose }: AtlasPickerPr
                     type="number"
                     min={0}
                     max={PAGE_TILES - 1}
-                    value={customSlot}
+                    autoFocus={start==="slots"} value={customSlot}
 
                     onChange={e => setCustomSlot(Math.max(0, Math.min(PAGE_TILES - 1, +e.target.value || 0)))}
                   />

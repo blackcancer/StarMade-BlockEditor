@@ -1,4 +1,5 @@
 /** @fileoverview Cancellable ZIP download of saved custom block icons. */
+import { Action } from '../layout/command.js';
 import {useEffect, useState} from 'react';
 import {useBlockStore} from '../../store/blockStore.js';
 import {useConfigStore} from '../../store/configStore.js';
@@ -34,9 +35,9 @@ export function BatchDownload(){
     finally {setJob(undefined);}
   }
   return <>
-    <button className="btn-secondary" disabled={!custom.length} onClick={()=>void start()}>
+    <Action command="batch" className="btn-secondary" disabled={!custom.length} onClick={()=>void start()}>
       {job ? t.properties.cancelGeneratedIcon+' '+done+'/'+custom.length : t.graphics.batch}
-    </button>
+    </Action>
     {error && <span role="alert">{t.graphics.failed}</span>}
   </>;
 }

@@ -186,6 +186,19 @@ describe('App', () => {
     confirm.mockRestore();
   });
 
+  it('expands and restores the viewport without unmounting side panels',async()=>{
+    configured();render(<App/>);await act(async()=>{});
+    fireEvent.click(screen.getByText('View'));
+    fireEvent.click(screen.getByText('Preview only'));
+    expect(document.querySelector('.app-body.wide')).toBeTruthy();
+    expect(screen.getByTestId('properties')).toBeTruthy();
+    fireEvent.click(screen.getByText('Show panels'));
+    expect(document.querySelector('.app-body.wide')).toBeNull();
+    fireEvent.click(screen.getByText('Preview only'));
+    fireEvent.click(screen.getByText('Reset camera'));
+    expect(document.querySelector('.app-body.wide')).toBeNull();
+  });
+
   it('shows all panels on desktop and focuses the preview only in compact navigation', async () => {
     configured(); render(<App />); await act(async () => {});
     expect(screen.queryByRole('tablist')).toBeNull();
@@ -208,6 +221,9 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Open preview'));
     expect(screen.getByRole('tabpanel', { name: 'Preview' })).toBe(document.activeElement);
     expect(screen.getByTestId('viewer')).toBe(viewer);
+    fireEvent.click(screen.getByText('View'));
+    fireEvent.click(screen.getByRole('button',{name:'Preview'}));
+    expect(viewer.closest('[hidden]')).toBeNull();
     expect(useBlockStore.getState().draft).toBe(draft);
   });
 });

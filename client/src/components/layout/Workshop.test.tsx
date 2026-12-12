@@ -63,3 +63,10 @@ it('handles native dialog cancellation',()=>{
   fireEvent(screen.getByRole('dialog'),new Event('cancel'));
   expect(screen.queryByRole('dialog')).toBeNull();
 });
+it('opens reference diagnostics with referring blocks selected',async()=>{
+  cleanup();
+  useBlockStore.setState({blocks:[first,{...second,styleIds:[]},{...second,id:3,styleIds:[],computerReference:1}]});
+  const {Session}=await import('./Workshop.js');
+  render(<Session reload={reload} close={vi.fn()} initial="references"/>);
+  expect(screen.getAllByRole('checkbox').map(el=>(el as HTMLInputElement).checked)).toEqual([true,false,true]);
+});

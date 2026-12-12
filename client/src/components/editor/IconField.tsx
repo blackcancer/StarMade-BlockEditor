@@ -1,4 +1,5 @@
 /** @fileoverview Icon selection edits the draft; importing/restoring a slot writes its backed-up image immediately. */
+import { Action } from '../layout/command.js';
 import { useEffect, useRef, useState } from 'react';
 import { useBlockStore } from '../../store/blockStore.js';
 import { useConfigStore } from '../../store/configStore.js';
@@ -77,10 +78,10 @@ export function IconField({ icon, onChange }: { icon: number; onChange: (icon: n
     <div className="icon-field">
       <button type="button" className="icon-preview" onClick={() => setPicker(true)} title={t.properties.pickIconTooltip}><img src={`/api/textures/icon/${icon}?v=${revision}`} alt="" /></button>
       <input type="number" min={0} value={icon} onChange={event => onChange(+event.target.value)} />
-      <button type="button" className="btn-secondary" onClick={() => setPicker(true)}>{t.properties.pickIcon}</button>
-      <button type="button" className="btn-secondary" disabled={busy || generating} onClick={() => input.current!.click()}>{busy ? t.properties.importingIcon : t.properties.importIcon}</button>
-      <button type="button" className="btn-secondary" disabled={busy || generating || !canRestore} onClick={() => void write()}>{t.properties.restoreIcon}</button>
-      <button type="button" className="btn-secondary" disabled={!capture || busy || generating} onClick={() => void generate()}>{generating ? t.properties.generatingIcon : t.properties.generateIcon}</button>
+      <Action command="pick" type="button" className="btn-secondary" onClick={() => setPicker(true)}>{t.properties.pickIcon}</Action>
+      <Action command="import" type="button" className="btn-secondary" disabled={busy || generating} onClick={() => input.current!.click()}>{busy ? t.properties.importingIcon : t.properties.importIcon}</Action>
+      <Action command="restore" type="button" className="btn-secondary" disabled={busy || generating || !canRestore} onClick={() => void write()}>{t.properties.restoreIcon}</Action>
+      <Action command="generate" type="button" className="btn-secondary" disabled={!capture || busy || generating} onClick={() => void generate()}>{generating ? t.properties.generatingIcon : t.properties.generateIcon}</Action>
       <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" style={{ display: 'none' }} onChange={event => {
         const file = event.target.files?.[0]; event.target.value = ''; if (file) void write(file);
       }} />
