@@ -10,6 +10,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 - Update StarMade-Decoder from 2.0.0 to 2.5.0 using the verified upstream release archive and refresh its XML dependencies.
+- Update the affected image, HTTP, build and test dependencies to resolve the advisories reported by npm audit.
 
 ## [1.1.3] — 2026-09-23
 
