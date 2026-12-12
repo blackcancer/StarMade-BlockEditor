@@ -293,6 +293,12 @@ blocksRouter.put('/:id', (request, response) => {
     etag(response, catalogue).json(dto(catalogue, id));
   } catch (error) { failure(response, error); }
 });
+blocksRouter.post('/batch', (request, response) => {
+  try {
+    const catalogue = mutateCatalogue(configuredRoot(),precondition(request),{kind:'batch', rows:request.body});
+    etag(response,catalogue).json({ok:true});
+  } catch (error) { failure(response,error); }
+});
 blocksRouter.post(['/', '/:id/duplicate'], (request, response) => {
   try {
     const expected = precondition(request);

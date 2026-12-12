@@ -22,6 +22,7 @@
  */
 
 import React, { useEffect } from 'react';
+import { Workshop } from './components/layout/Workshop.js';
 import { Divider } from './components/layout/Divider.js';
 import { Sidebar }      from './components/sidebar/BlockList.js';
 import { ViewerColumn } from './components/layout/Viewer.js';
@@ -159,6 +160,7 @@ function Header({ compact }: { compact: boolean }) {
           <option key={code} value={code}>{entry.label}</option>
         ))}
       </select>
+      {isValid && <Workshop reload={reload}/>}
       <button className="btn-secondary" onClick={reload} title={t.app.reloadTooltip}>
         {t.app.reload}
       </button>

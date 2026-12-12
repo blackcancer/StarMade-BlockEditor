@@ -45,6 +45,23 @@ const es: Translations = {
     "failed": "Error al exportar iconos",
     "hint": "Doble clic en una cara para editar su textura"
   },
+  workbench: {
+    "title": "Taller",
+    "diagnostics": "Diagnóstico",
+    "compare": "Comparar",
+    "bulk": "Edición por lotes",
+    "export": "Exportar CSV",
+    "missing": "Referencia ausente",
+    "invalid": "Textura no válida",
+    "apply": "Aplicar",
+    "confirm": "¿Guardar los cambios en las definiciones personalizadas?",
+    "search": "Filtrar bloques",
+    "value": "Valor",
+    "change": "Cambio (%)",
+    "all": "Seleccionar resultados",
+    "failed": "Error. Recarga el catálogo y comprueba los valores.",
+    "dependencies": "Referencias"
+  },
   mobile: {"navigation": "Paneles del editor", "blocks": "Bloques", "preview": "Vista previa", "properties": "Propiedades"},
   extraLabel: {
     MainCombinationController: "Controlador principal de combinación",
@@ -120,7 +137,7 @@ const es: Translations = {
   app: {
     settings: "Ajustes",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.4.0',
+    subtitle: 'v1.5.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ No hay directorio StarMade configurado',
     blockCount: (n: number) => `${n} bloque${n === 1 ? '' : 's'}`,

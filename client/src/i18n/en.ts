@@ -46,6 +46,23 @@ const en = {
     "failed": "Icon export failed",
     "hint": "Double-click a face to edit its texture"
   },
+  workbench: {
+    "title": "Workshop",
+    "diagnostics": "Diagnostics",
+    "compare": "Compare",
+    "bulk": "Batch edit",
+    "export": "Export CSV",
+    "missing": "Missing reference",
+    "invalid": "Invalid texture",
+    "apply": "Apply",
+    "confirm": "Write these changes to custom definitions?",
+    "search": "Filter blocks",
+    "value": "Value",
+    "change": "Change (%)",
+    "all": "Select visible",
+    "failed": "Operation failed. Reload the catalogue and check values.",
+    "dependencies": "References"
+  },
   mobile: {"navigation": "Editor panels", "blocks": "Blocks", "preview": "Preview", "properties": "Properties"},
   extraLabel: {
     MainCombinationController: "Main combination controller",
@@ -121,7 +138,7 @@ const en = {
   app: {
     settings: "Settings",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.4.0',
+    subtitle: 'v1.5.0',
     /** Shown in the header path indicator when the directory is valid. */
     dirValid: (name: string) => `✓ ${name}`,
     /** Shown in the header path indicator when no directory is configured. */

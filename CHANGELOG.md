@@ -9,6 +9,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] — Local development
+
+- Add Workshop with reference and texture checks, a difference table, CSV export and previewed bulk numeric edits committed in one guarded write.
+
 ## [1.4.0] — Local development
 
 - Double-click an encoded face to edit its texture, apply a tile to all faces and inspect shared references before overwriting images.

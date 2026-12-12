@@ -1,4 +1,4 @@
-# StarMade Block Editor 1.4.0
+# StarMade Block Editor 1.5.0
 
 A StarMade block editor using **StarMade-Decoder 2.5.0** for definitions and **StarMade-3D 1.4.0** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
 
@@ -43,6 +43,10 @@ Vanilla definitions remain intact: **Save to Custom** creates or updates an over
 Each write backs up the previous bytes (`.backup-*`) and replaces the file by renaming a local temporary file. A catalogue revision protects against concurrent changes. Open **Recovery** below the block list to review changes, compare a selected block to vanilla, recover local drafts or restore an entire custom XML backup. Drafts are stored per installation in browser storage when available. They stay local to the browser profile and may contain private content. Revert clears the current draft. Navigation retains a recovery copy. After a conflict, reload and use **Restore · Draft** to apply your changed fields over the current definition. Review the differences and choose the saved value for any field before saving. Nested fields are compared as a unit. Switching blocks or installations and closing the page protect unsaved drafts.
 
 Importing a texture or icon writes an image immediately, independently of saving the block definition. An icon may be shared by several blocks. **Restore original icon** restores only the selected slot from its original backup.
+
+## Workshop
+
+Open **Workshop** from the header settings. Filter by ID, XML type or name. Select two saved blocks to compare differing fields, or export the selection as CSV (all rows if empty). Diagnostics check explicit style, slab and computer references and reserved or out-of-range tile IDs. They do not inspect image pixels or simulate the game. Batch edit previews fixed values or percentage changes for HP, mass, volume, price and armor. HP and prices are rounded. Confirming writes the complete selection to the custom file in one revision-checked operation, including overrides for selected vanilla blocks.
 
 ## Image workflows
 

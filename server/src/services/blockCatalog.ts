@@ -29,6 +29,7 @@ export interface Catalogue {
 
 /** A mutation applies against the whole source catalogue revision. */
 export type CatalogueMutation = { kind: 'create'; patch: unknown; source?: number }
+  | { kind: 'batch'; rows: unknown }
   | { kind: 'update'; id: number; patch: unknown } | { kind: 'delete'; id: number };
 
 // Retain only the last installation. The vanilla model is immutable and independent
@@ -188,7 +189,17 @@ export function mutateCatalogue(root: string, expectedRevision: string, mutation
   const current = getCatalogue(root, true);
   if (current.revision !== expectedRevision) throw new FileConflictError();
   const custom = new Map([...current.custom].map(block => [block.id, block]));
-  if (mutation.kind === 'delete') {
+  if (mutation.kind === 'batch') {
+    if (!Array.isArray(mutation.rows) || !mutation.rows.length) throw new TypeError('Invalid batch');
+    const seen = new Set<number>();
+    for (const patch of mutation.rows) {
+      if (!Number.isInteger(patch?.id) || seen.has(patch.id)) throw new TypeError('Invalid block ID');
+      const original = current.blocks.get(patch.id);
+      if (!original) throw new CatalogueError(404, 'Block not found.');
+      seen.add(patch.id);
+      custom.set(patch.id, persistedIdentity(updateDefinition(original,patch), current.typeIds));
+    }
+  } else if (mutation.kind === 'delete') {
     if (!current.blocks.has(mutation.id)) throw new CatalogueError(404, 'Block not found.');
     if (!custom.has(mutation.id)) throw new CatalogueError(403, 'Cannot delete a vanilla block.');
     custom.delete(mutation.id);

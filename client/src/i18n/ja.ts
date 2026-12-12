@@ -48,6 +48,23 @@ const ja: Translations = {
     "failed": "アイコンの出力に失敗しました",
     "hint": "面をダブルクリックしてテクスチャを編集"
   },
+  workbench: {
+    "title": "ワークショップ",
+    "diagnostics": "診断",
+    "compare": "比較",
+    "bulk": "一括編集",
+    "export": "CSVを出力",
+    "missing": "参照先なし",
+    "invalid": "無効なテクスチャ",
+    "apply": "適用",
+    "confirm": "カスタム定義に変更を書き込みますか？",
+    "search": "ブロック絞り込み",
+    "value": "値",
+    "change": "変化率 (%)",
+    "all": "結果を選択",
+    "failed": "エラー。カタログを再読み込みして値を確認してください。",
+    "dependencies": "参照"
+  },
   mobile: {"navigation": "エディターのパネル", "blocks": "ブロック", "preview": "プレビュー", "properties": "プロパティ"},
   extraLabel: {
     MainCombinationController: "主組み合わせコントローラー",
@@ -123,7 +140,7 @@ const ja: Translations = {
   app: {
     settings: "設定",
     title:    '⚙ StarMade ブロックエディター',
-    subtitle: 'v1.4.0',
+    subtitle: 'v1.5.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ StarMade ディレクトリが未設定',
     blockCount: (n: number) => `${n} 個のブロック`,

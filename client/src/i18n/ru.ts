@@ -45,6 +45,23 @@ const ru: Translations = {
     "failed": "Ошибка экспорта значков",
     "hint": "Двойной щелчок по грани для выбора текстуры"
   },
+  workbench: {
+    "title": "Мастерская",
+    "diagnostics": "Диагностика",
+    "compare": "Сравнить",
+    "bulk": "Групповая правка",
+    "export": "Экспорт CSV",
+    "missing": "Ссылка отсутствует",
+    "invalid": "Неверная текстура",
+    "apply": "Применить",
+    "confirm": "Сохранить изменения в пользовательских определениях?",
+    "search": "Фильтр блоков",
+    "value": "Значение",
+    "change": "Изменение (%)",
+    "all": "Выбрать результаты",
+    "failed": "Ошибка. Перезагрузите каталог и проверьте значения.",
+    "dependencies": "Ссылки"
+  },
   mobile: {"navigation": "Разделы редактора", "blocks": "Блоки", "preview": "Просмотр", "properties": "Свойства"},
   extraLabel: {
     MainCombinationController: "Основной контроллер комбинации",
@@ -120,7 +137,7 @@ const ru: Translations = {
   app: {
     settings: "Настройки",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.4.0',
+    subtitle: 'v1.5.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Директория StarMade не настроена',
     blockCount: (n: number) => {

@@ -39,6 +39,21 @@ describe('blocks API routes', () => {
   let game: string;
   let app: express.Express;
 
+  it('validates a batch before committing all rows under one revision', async()=>{
+    const initial=await revision();
+    const batch=(data:unknown)=>request(app).post('/blocks/batch').set('If-Match',initial).send(data as object);
+    await batch({}).expect(400);
+    await batch([]).expect(400);
+    await batch([null]).expect(400);
+    await batch([{id:1},{id:1}]).expect(400);
+    await batch([{id:555}]).expect(404);
+    await batch([{id:1,hp:70},{id:2,hp:-1}]).expect(400);
+    expect(await revision()).toBe(initial);
+    const rows=[{id:1,hp:70},{id:2,hp:80}];
+    await batch(rows).expect(200);
+    expect((await request(app).get('/blocks')).body.map((row:{hp:number})=>row.hp)).toEqual([70,80]);
+    await batch(rows).expect(409);
+  });
   it('compares vanilla definitions and restores only verified local XML backups', async () => {
     const tag = await revision();
     const list = () => request(app).get('/blocks/backups');

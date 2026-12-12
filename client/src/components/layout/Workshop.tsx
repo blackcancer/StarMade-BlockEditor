@@ -1,0 +1,122 @@
+/** @fileoverview Catalogue diagnostics, comparisons, CSV and atomic numeric edits. */
+import {useState} from 'react';
+import {useT} from '../../i18n/index.js';
+import {useBlockStore,type BlockDef} from '../../store/blockStore.js';
+import {useModal} from '../../hooks/useModal.js';
+import {download} from '../editor/BatchDownload.js';
+
+const fields = ['hp','mass','volume','price','armor'] as const;
+type Field = typeof fields[number];
+type Props = {reload:()=>void};
+const columns = ['id','name','xmlTypeName','icon',...fields,'blockStyle','isCustom'] as const;
+
+/** Quote strings and neutralize spreadsheet formulas, including leading control characters. */
+export function csv(rows:BlockDef[]) {
+  return [columns.join(','),...rows.map(row=>columns.map(key=>{
+    const value=String(row[key]);
+    const safe=/^[\s=+@-]/.test(value) ? "'"+value : value;
+    return '"'+safe.replaceAll('"','""')+'"';
+  }).join(','))].join('\r\n');
+}
+
+/** Mount a fresh selection for each workshop session. */
+export function Workshop({reload}:Props) {
+  const [open,setOpen]=useState(false);
+  const t=useT();
+  return <>
+    <button className="btn-secondary" onClick={()=>setOpen(true)}>{t.workbench.title}</button>
+    {open && <Session reload={reload} close={()=>setOpen(false)}/>}
+  </>;
+}
+
+function Session({reload,close}:Props & {close:()=>void}){
+  const dialog=useModal();
+  const t=useT();
+  const w=t.workbench;
+  const {blocks,catalogRevision,isDirty,saving}=useBlockStore();
+  const [query,search]=useState('');
+  const [mode,setMode]=useState<'diagnostics'|'bulk'|'compare'>('diagnostics');
+  const [ids,setIds]=useState<number[]>([]);
+  const [field,setField]=useState<Field>('hp');
+  const [value,setValue]=useState('');
+  const [op,setOp]=useState('=');
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState(false);
+  const selected=new Set(ids);
+  const known=new Set(blocks.map(b=>b.id));
+  const visible=blocks.filter(b=>(b.id+' '+b.name+' '+b.xmlTypeName).toLowerCase().includes(query.toLowerCase()));
+  const rows=blocks.filter(b=>selected.has(b.id));
+  const pair=rows.slice(0,2);
+  const issues=blocks.flatMap(b=>{
+    const missing=[...b.slabIds,...b.styleIds,b.computerReference].filter(id=>id>0 && !known.has(id));
+    const invalid=b.textureId.filter(id=>id<0 || id>=1024 && id<1792 || id>2047);
+    const list=[];
+    if (missing.length) list.push(b.id+' · '+w.missing+' · '+missing.join(', '));
+    if (invalid.length) list.push(b.id+' · '+w.invalid+' · '+invalid.join(', '));
+    return list;
+  });
+  const updates=rows.map(b=>{
+    const next=op==='=' ? Number(value) : b[field]*(1+Number(value)/100);
+    return {id:b.id,[field]:field==='price'||field==='hp' ? Math.round(next) : next};
+  });
+  async function apply(){
+    if(!window.confirm(w.confirm)) return;
+    setBusy(true);
+    try {
+      const result=await fetch('/api/blocks/batch',{method:'POST',
+        headers:{'If-Match':catalogRevision!,'Content-Type':'application/json'},body:JSON.stringify(updates)});
+      if(!result.ok) throw Error();
+      reload();close();
+    } catch {setError(true);setBusy(false);}
+  }
+  return <dialog className="workshop" ref={dialog} onCancel={close} aria-label={w.title}>
+    <div className="workshop-bar">
+      <strong>{w.title} · {rows.length}</strong>
+      <button onClick={close}>{t.iconPicker.closeLabel}</button>
+    </div>
+    <div className="workshop-bar">
+      {(['diagnostics','compare','bulk'] as const).map(key=>
+        <button key={key} aria-pressed={mode===key} onClick={()=>setMode(key)}>{w[key]}</button>)}
+      <button onClick={()=>download(new Blob([csv(rows.length?rows:blocks)],{type:'text/csv;charset=utf-8'}),'blocks.csv')}>{w.export}</button>
+    </div>
+    <div className="workshop-columns">
+      <div>
+        <input placeholder={w.search} value={query} onChange={e=>search(e.target.value)}/>
+        <button onClick={()=>setIds(visible.map(b=>b.id))}>{w.all}</button>
+        <div className="workshop-list">
+          {visible.map(b=><label key={b.id}>
+            <input type="checkbox" checked={selected.has(b.id)} onChange={e=>
+              setIds(e.target.checked?[...ids,b.id]:ids.filter(id=>id!==b.id))}/>
+            {b.id} · {b.name}
+          </label>)}
+        </div>
+      </div>
+      <div className="workshop-list">
+        {mode==='diagnostics' && <>
+          <strong>{w.diagnostics} · {issues.length}</strong>
+          {issues.map(text=><p key={text}>{text}</p>)}
+          {rows.map(b=><p key={b.id}>{b.id} · {w.dependencies} → {[...b.slabIds,...b.styleIds,b.computerReference].filter(Boolean).join(', ')}</p>)}
+        </>}
+        {mode==='compare' && <>
+          <strong>{w.compare} · {pair.length}/2</strong>
+          {pair.length===2 && <table><tbody>{Object.keys(pair[0]).map(k=>{
+            const values=pair.map(b=>JSON.stringify(b[k as keyof BlockDef]));
+            return values[0]!==values[1] && <tr key={k}><th>{k}</th><td>{values[0]}</td><td>{values[1]}</td></tr>;
+          })}</tbody></table>}
+        </>}
+        {mode==='bulk' && <>
+          <select aria-label={w.bulk} value={field} onChange={e=>setField(e.target.value as Field)}>
+            {fields.map(k=><option key={k} value={k}>{t.field[k].label}</option>)}
+          </select>
+          <select aria-label={w.change} value={op} onChange={e=>setOp(e.target.value)}>
+            <option value="=">{w.value}</option><option value="%">{w.change}</option>
+          </select>
+          <input type="number" step="any" aria-label={w.value} value={value} onChange={e=>setValue(e.target.value)}/>
+          <button disabled={busy||saving||isDirty||!rows.length||!value||updates.some(u=>u[field]<0)} onClick={()=>void apply()}>{w.apply}</button>
+          {error && <p role="alert">{w.failed}</p>}
+          {rows.map((b,i)=><p key={b.id}>{b.id} · {b[field]} → {updates[i][field]}</p>)}
+        </>}
+      </div>
+    </div>
+  </dialog>;
+}

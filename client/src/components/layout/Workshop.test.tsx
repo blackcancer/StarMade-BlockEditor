@@ -1,0 +1,57 @@
+import {cleanup,render,fireEvent,screen,waitFor} from '@testing-library/react';
+import {beforeEach,afterEach,it,expect,vi} from 'vitest';
+import {useBlockStore,type BlockDef} from '../../store/blockStore.js';
+import {Workshop, csv} from './Workshop.js';
+import {download} from '../editor/BatchDownload.js';
+vi.mock('../editor/BatchDownload.js',()=>({download:vi.fn()}));
+const first={id:1,name:'=Danger,"',xmlTypeName:'AAA',hp:30,textureId:[1024],mass:1,slabIds:[3],styleIds:[2],computerReference:0} as BlockDef;
+const second={...first,id:2,hp:20,name:'Two',textureId:[3],slabIds:[]};
+const reload=vi.fn();
+const click=(text:string)=>fireEvent.click(screen.getByText(text));
+beforeEach(()=>{
+  vi.clearAllMocks();
+  Object.assign(HTMLDialogElement.prototype,{showModal(this:HTMLDialogElement){this.open=true},close(this:HTMLDialogElement){this.open=false}});
+  useBlockStore.setState({blocks:[first,second],isDirty:false,saving:false,catalogRevision:'"v"'});
+  vi.stubGlobal('fetch',vi.fn());
+  vi.spyOn(window,'confirm').mockReturnValue(true);
+  render(<Workshop reload={reload}/>);
+  click('Workshop');
+});
+afterEach(()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals()});
+it('reports broken links, compares rows and quotes CSV cells',()=>{
+  expect(screen.getByText(/Missing reference/)).toBeTruthy();
+  expect(screen.getByText(/Invalid texture/)).toBeTruthy();
+  click('Select visible');
+  click('Compare');
+  expect(screen.getByText('30')).toBeTruthy();
+  expect(csv([first,second])).toContain(`"'=Danger,"""`);
+  click('Export CSV');
+  expect(download).toHaveBeenCalledOnce();
+  click('Diagnostics');
+  click('Close');
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+it('previews absolute or percentage edits and guards the exact revision',async()=>{
+  fireEvent.change(screen.getByPlaceholderText('Filter blocks'),{target:{value:'two'}});
+  const box=screen.getByRole('checkbox');
+  fireEvent.click(box);fireEvent.click(box);fireEvent.click(box);
+  click('Batch edit');
+  const input=screen.getByRole('spinbutton');
+  fireEvent.change(input,{target:{value:'10'}});
+  expect(screen.getByText(/20 → 10/)).toBeTruthy();
+  fireEvent.change(screen.getAllByRole('combobox')[0],{target:{value:'mass'}});
+  fireEvent.change(screen.getAllByRole('combobox')[1],{target:{value:'%'}});
+  expect(screen.getByText(/1 → 1.1/)).toBeTruthy();
+  vi.mocked(window.confirm).mockReturnValueOnce(false);
+  click('Apply'); expect(fetch).not.toHaveBeenCalled();
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(null,{status:409})).mockResolvedValueOnce(new Response());
+  click('Apply'); await screen.findByRole('alert');
+  click('Apply'); await waitFor(()=>expect(reload).toHaveBeenCalledOnce());
+  expect(fetch).toHaveBeenCalledWith('/api/blocks/batch',expect.objectContaining({body:'[{"id":2,"mass":1.1}]'}));
+});
+it('handles native dialog cancellation',()=>{
+  click('Export CSV');
+  expect(download).toHaveBeenCalledOnce();
+  fireEvent(screen.getByRole('dialog'),new Event('cancel'));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

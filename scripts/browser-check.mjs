@@ -188,6 +188,17 @@ try {
   assert.equal(metadata.width,64);
   assert.equal(metadata.height,64);
   check('native custom icon batch download');
+  await page.getByText('Workshop',{exact:true}).click();
+  const workshop=page.locator('dialog.workshop');
+  await workshop.getByPlaceholder('Filter blocks').fill(created.name);
+  await workshop.locator('input[type=checkbox]').first().check();
+  await workshop.getByText('Batch edit').click();
+  await workshop.getByRole('spinbutton').fill('37');
+  await waitMutation('POST','/api/blocks/batch',()=>workshop.getByText('Apply',{exact:true}).click());
+  const edited=await readBlock(created.id);
+  assert.equal(edited.hp,37);
+  Object.assign(created,edited);
+  check('workshop batch edit and refreshed revision');
   const nested = { '@_keep': 'yes', Item: [{ '@_id': 'first', '#text': '001' }, { '@_id': 'second', Child: 'nested' }] };
   const seeded = await api.put(`${origin}/api/blocks/${created.id}`, { headers: { 'If-Match': `"${created.revision}"` }, data: { ...created, extraProperties: { ...created.extraProperties, BrowserRecipe: nested } } });
   assert.equal(seeded.status(), 200, await seeded.text());
