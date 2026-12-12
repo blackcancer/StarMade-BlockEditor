@@ -7,7 +7,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [2.0.0] — Pending publication
+## [2.0.0] — 2026-12-12
 
 ### Interface
 
