@@ -88,7 +88,7 @@ export function Projects({reload,switchTo}:Props){
           })}>XML ↓</button>
         </div>)}
       </div>
-      {missing.length>0 && <p className="project-warning">⚠ {missing.join(', ')}</p>}
+      {missing.length>0 && <p className="project-warning"><img alt="" src="/tools/warning.svg"/> {missing.join(', ')}</p>}
     </fieldset>
     <fieldset disabled={busy}>
       <legend>{p.migration}</legend>

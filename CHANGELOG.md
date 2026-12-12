@@ -9,6 +9,12 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Add three display densities, text sizing, a settings drawer, pinned commands, a BlockEditor logo and local VectorCraft control icons.
+- Organize properties into seven searchable sections with local folding preferences, draft highlights, per-property restoration and optional vanilla comparison.
+- Add catalogue grid and category modes, numeric IDs, search highlights, removable filters and a context menu.
+- Add an interactive camera cube, background and floor controls, full screen, a warning counter and six texture previews with native surface highlighting.
+- Adapt the header, ribbon, property navigation and save controls to phone widths, landscape and changes in the visual viewport.
+
 - Adapt the NPC Creator 3.0 ribbon to BlockEditor with eight localized tabs, 34 new VectorCraft SVGs, keyboard navigation, F1 help and a persistent collapse setting.
 - Add touch navigation between ribbon commands and editor panels, scrollable landscape properties and a desktop preview mode with camera reset.
 

@@ -74,6 +74,52 @@ function seed(draft: BlockDef, blocks: BlockDef[] = [draft, block({ id: 2, name:
 }
 
 describe('Properties', () => {
+  it('searches, jumps, remembers sections and restores individual values',async()=>{
+    seed(block({extraProperties:{Factory:1,InventoryGroup:'Hull'}}));
+    const {unmount}=render(<Properties/>);
+    fireEvent.click(screen.getByTitle('Compare with vanilla'));
+    fireEvent.click(screen.getByTitle('Compare with vanilla'));
+    act(()=>{window.dispatchEvent(new Event('be-show-icons'))});
+    const search=screen.getByLabelText('Find property');
+    fireEvent.change(search,{target:{value:'XYZZZ'}});
+    expect(screen.getByText(/XYZZZ/)).toBeTruthy();
+    fireEvent.change(search,{target:{value:'mass'}});
+    expect(document.querySelector('#props-general')?.hasAttribute('hidden')).toBe(true);
+    fireEvent.change(screen.getByLabelText('Go to section'),{target:{value:'physics'}});
+    expect((search as HTMLInputElement).value).toBe('');
+    fireEvent.change(screen.getByLabelText('Go to section'),{target:{value:'appearance'}});
+    fireEvent.click(screen.getByText('Physics',{selector:'button'}));
+    unmount();render(<Properties/>);
+    expect(screen.getByText('Physics',{selector:'button'}).getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(screen.getByText('Physics',{selector:'button'}));
+    act(()=>useBlockStore.getState().updateDraft({mass:5,hp:3,extraProperties:{Factory:2,Other:'x'}}));
+    expect(document.getElementById('props-physics')?.dataset.changed).toContain('mass');
+    fireEvent.click(screen.getByTitle('Saved · mass'));
+    expect(useBlockStore.getState().draft).toMatchObject({mass:1,hp:3});
+    fireEvent.click(screen.getByTitle('Saved · Other'));
+    fireEvent.click(screen.getByTitle('Saved · InventoryGroup'));
+    expect(useBlockStore.getState().draft?.extraProperties).toEqual({Factory:2,InventoryGroup:'Hull'});
+    fireEvent.click(screen.getByTitle('Saved · Factory'));
+    fireEvent.click(screen.getByTitle('Saved · hp'));
+    expect(useBlockStore.getState().isDirty).toBe(false);
+  });
+  it('compares a custom override to vanilla without saving',async()=>{
+    seed(block({isCustom:true}));
+    const request=vi.spyOn(globalThis,'fetch')
+      .mockResolvedValueOnce(Response.json(block({mass:7})))
+      .mockResolvedValueOnce(Response.json(null))
+      .mockResolvedValueOnce(new Response('',{status:500}));
+    render(<Properties/>);
+    const compare=()=>fireEvent.click(screen.getByTitle('Compare with vanilla'));
+    compare();
+    fireEvent.click(await screen.findByTitle('Vanilla · mass'));
+    expect(useBlockStore.getState().draft?.mass).toBe(7);
+    compare();compare();
+    expect(await screen.findByText('No vanilla counterpart')).toBeTruthy();
+    compare();compare();
+    expect(await screen.findByText('Recovery unavailable')).toBeTruthy();
+    request.mockRestore();
+  });
   it('guards duplication and routes shortcuts outside dialogs and native undo fields', () => {
     useBlockStore.getState().selectBlock(block());
     render(<Properties />);
@@ -134,7 +180,7 @@ describe('Properties', () => {
     fireEvent.change(screen.getByDisplayValue('desc'), { target: { value: 'better desc' } });
     fireEvent.change(screen.getAllByDisplayValue('10')[1], { target: { value: '20' } });
     fireEvent.change(screen.getByDisplayValue('0.2'), { target: { value: '0.5' } });
-    fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: '1' } });
+    fireEvent.change(document.querySelector('[data-prop=blockStyle] select')!, { target: { value: '1' } });
     fireEvent.click(screen.getByText('Activation texture').closest('label')!.querySelector('input')!);
     fireEvent.click(screen.getByText('edit-extra'));
 
@@ -226,7 +272,7 @@ describe('Properties', () => {
     seed(block(), [block(), block({ id: 2, name: 'ALT -- Variant', xmlTypeName: 'ALT' }), block({ id: 3, name: 'BETA -- Style', xmlTypeName: 'BETA' })]);
     render(<Properties />);
 
-    const numberInputs = document.querySelectorAll('input[type="number"]');
+    const numberInputs = ['icon','hp','mass','volume','price','lodShapeFromFar'].map(key=>document.querySelector('[data-prop='+key+'] input[type=number]')!);
     fireEvent.change(numberInputs[0], { target: { value: '11' } });
     fireEvent.change(numberInputs[2], { target: { value: '2.5' } });
     fireEvent.change(numberInputs[3], { target: { value: '3.5' } });
@@ -234,7 +280,7 @@ describe('Properties', () => {
     fireEvent.change(document.querySelectorAll('.effect-armor-grid input')[0], { target: { value: '0.3' } });
     fireEvent.change(numberInputs[numberInputs.length - 1], { target: { value: '9' } });
 
-    const selects = screen.getAllByRole('combobox');
+    const selects = ['blockStyle','slab','individualSides','computerReference'].map(key=>document.querySelector('[data-prop='+key+'] select')!);
     fireEvent.change(selects[1], { target: { value: '2' } });
     fireEvent.change(selects[2], { target: { value: '3' } });
     fireEvent.change(selects[3], { target: { value: '2' } });
@@ -281,13 +327,13 @@ describe('Properties', () => {
     useBlockStore.setState({ isDirty: true, draft: { ...original, name: 'Changed' } });
     render(<Properties />);
 
-    fireEvent.click(screen.getByText('💾 Save to Custom'));
+    fireEvent.click(screen.getByText('Save to Custom'));
     expect(mocks.save).toHaveBeenCalled();
 
-    fireEvent.click(screen.getByText('↩ Revert'));
+    fireEvent.click(screen.getByText('Revert'));
     expect(useBlockStore.getState().draft?.name).toBe('Custom Hull');
 
-    fireEvent.click(screen.getByText('🗑 Delete'));
+    fireEvent.click(screen.getByText('Delete'));
     expect(window.confirm).toHaveBeenCalled();
     expect(mocks.deleteBlock).toHaveBeenCalledWith(expect.objectContaining({ name: 'Custom Hull' }));
   });
@@ -299,7 +345,7 @@ describe('Properties', () => {
     render(<Properties />);
 
     expect(screen.getByText('save failed')).toBeTruthy();
-    fireEvent.click(screen.getByText('🗑 Delete'));
+    fireEvent.click(screen.getByText('Delete'));
     expect(mocks.deleteBlock).not.toHaveBeenCalled();
   });
   it('updates and removes both variant lists through their controls', () => {

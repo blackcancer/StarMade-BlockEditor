@@ -13,7 +13,8 @@ import { useConfigStore } from '../store/configStore.js';
 import { useT } from '../i18n/index.js';
 import { localizeMessage, localizeWarning, technicalDetail } from '../i18n/messages.js';
 import { captureNativeIcon } from './captureIcon.js';
-import type { NativePreview } from './nativePreview.js';
+import {usePreference} from '../hooks/usePreference.js';
+import { inspectSurface, type NativePreview } from './nativePreview.js';
 
 class RenderBoundary extends Component<{ children: ReactNode; onError(message: string): void }, { failed: boolean }> {
   state = { failed: false };
@@ -41,6 +42,23 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
   const [ready, setReady] = useState(false);
   const [nativePreview, setNativePreview] = useState<NativePreview | null>(null);
   const [renderer, setRenderer] = useState<WebGLRenderer | null>(null);
+  const inspect=useBlockStore(s=>s.inspectFace);
+  const [grid,showGrid]=usePreference('be.grid','on');
+  const [color,setColor]=usePreference('be.background','#0d1117');
+  const backgrounds=['#0d1117','#546679','#cbd6e4','#46314b'];
+  const viewer=useRef<HTMLDivElement>(null);
+  const cube=useRef<HTMLDivElement>(null);
+  const [expanded,expand]=useState(false);
+  useEffect(()=>{
+    const close=(e:KeyboardEvent)=>{if(e.key==='Escape') expand(false)};
+    window.addEventListener('keydown',close);
+    return ()=>window.removeEventListener('keydown',close);
+  },[]);
+  async function fullscreen(){
+    if(document.fullscreenElement) return document.exitFullscreen();
+    if(expanded || !viewer.current!.requestFullscreen) return expand(!expanded);
+    try{await viewer.current!.requestFullscreen()}catch{expand(true)}
+  }
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
   useEffect(()=>{
     const reset = () => controls.current?.reset();
@@ -48,6 +66,33 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
     return ()=>window.removeEventListener('be-reset-camera',reset);
   },[]);
   const redraw = useRef<() => void>();
+  useEffect(()=>{
+    if(inspect<0 || !nativePreview || highlightFace>=0) return;
+    const release=inspectSurface(nativePreview.object,inspect);
+    redraw.current!();
+    return ()=>{release?.();redraw.current!()};
+  },[nativePreview,inspect,highlightFace]);
+  useEffect(()=>{
+    const faceSheets=new Map<number,string>();
+    if(assets) for(const entry of assets.manifest.layers) faceSheets.set(entry.layer,entry.url);
+    useBlockStore.setState({faceSheets});
+  },[assets]);
+  const syncCube=()=>{
+    if(!controls.current) return;
+    const {x,y,z,w}=controls.current.object.quaternion;
+    cube.current!.style.transform='rotate3d('+[-x,y,-z].join(',')+','+2*Math.acos(Math.min(1,Math.max(-1,w)))+'rad)';
+  };
+  function align(i:number){
+    const orbit=controls.current!;
+    const p=orbit.object.position;
+    const radius=p.distanceTo(orbit.target);
+    if(i===3) showGrid('off');
+    orbit.target.set(0,0,0);
+    const [x,y,z]=[[0,0,1],[0,0,-1],[0,1,0],[0,-1,0],[1,0,0],[-1,0,0]][i];
+    p.set(x,y,z).multiplyScalar(radius);
+    orbit.update();
+    syncCube();
+  }
   const rendererCleanup = useRef<(() => void) | undefined>();
   const onReady = useCallback((preview: NativePreview) => { setNativePreview(preview); setReady(true); }, []);
   const block = useMemo(() => config ? blockDefinitionFromConfig(config) : null, [config]);
@@ -101,7 +146,21 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
     return () => useBlockStore.setState({ captureIcon: null });
   }, [ready, nativePreview, renderer, error]);
   return (
-    <div data-renderer="starmade-3d" style={{ position: 'relative', width: '100%', height: '100%', background: '#0d1117' }}>
+    <div ref={viewer} data-renderer="starmade-3d" className={expanded?'viewport expanded':'viewport'} style={{background:color}}>
+      <div className="camera-strip">
+        <button title={t.ribbon.camera} disabled={!!error} onClick={()=>controls.current!.reset()}><img src="/tools/camera.svg" alt=""/></button>
+        <button title={t.ribbon.floor} aria-pressed={grid==='on'} onClick={()=>showGrid(grid==='on'?'off':'on')}><img src="/tools/grid.svg" alt=""/></button>
+        <button title={t.ribbon.backdrop} onClick={()=>setColor(backgrounds[(backgrounds.indexOf(color)+1)%backgrounds.length])}><span style={{background:color}}/></button>
+        <button title={t.ribbon.fullscreen} onClick={fullscreen}><img src="/tools/full.svg" alt=""/></button>
+      </div>
+      <div className="axis-widget" role="group" aria-label={t.ribbon.axis}>
+        <div ref={cube} className="axis-cube">
+          {(['front','back','top','bottom','right','left'] as const).map((key,i)=>
+            <button key={key} disabled={!!error} title={t.ribbon.axis+' · '+t.face[key]} onClick={()=>align(i)}>
+              {['+Z','−Z','+Y','−Y','+X','−X'][i]}
+            </button>)}
+        </div>
+      </div>
       {error ? <div role="alert" className="viewer-render-message"><span>{t.viewer.nativeError(localizeMessage(error, t))}</span>
         {detail && <details><summary>{t.errors.technicalDetails}</summary><pre>{detail}</pre></details>}
         <button type="button" onClick={() => window.dispatchEvent(new Event('atlas-imported'))}>{t.app.reload}</button></div> : (
@@ -109,18 +168,18 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
           <Canvas frameloop={!visible ? 'never' : continuous ? 'always' : 'demand'} camera={{ position: [2.2, 1.7, 2.2], fov: 50, near: 0.1, far: 200 }} shadows gl={{ antialias: true, alpha: true }} onCreated={onCreated}>
             <ambientLight intensity={0.35} />
             <directionalLight position={[3.4, 4.4, 2.4]} intensity={1.5} castShadow />
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.501, 0]} receiveShadow>
+            {grid==='on' && <><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.501, 0]} receiveShadow>
               <planeGeometry args={[12, 12]} /><meshStandardMaterial color="#2d3a4d" roughness={0.9} />
             </mesh>
+            <Grid args={[12, 12]} position={[0, -0.5, 0]} cellColor="#1e2d45" sectionColor="#2a4060" fadeDistance={12} /></>}
             {block && assets && <BlockMesh block={block} assets={assets} orientation={orientation} isActive={active}
               highlightFace={highlightFace} onError={setRenderError} onReady={onReady} />}
-            <Grid args={[12, 12]} position={[0, -0.5, 0]} cellColor="#1e2d45" sectionColor="#2a4060" fadeDistance={12} />
-            <OrbitControls ref={controls} enableDamping dampingFactor={0.08} minDistance={1} maxDistance={32} />
+            <OrbitControls ref={controls} onChange={syncCube} enableDamping dampingFactor={0.08} minDistance={1} maxDistance={32} />
           </Canvas>
         </RenderBoundary>
       )}
       {!error && valid && block && !ready && <div role="status" className="viewer-render-message">{t.viewer.nativeLoading}</div>}
-      {!error && assets && assets.manifest.warnings.length > 0 && <div role="status" className="viewer-render-message">{t.viewer.nativeWarnings(assets.manifest.warnings.map(warning => localizeWarning(warning, t)).join(' '))}</div>}
+      {!error && assets && assets.manifest.warnings.length > 0 && <details className="preview-notice" role="status"><summary aria-label={t.workbench.diagnostics}><img src="/tools/warning.svg" alt=""/> {assets.manifest.warnings.length}</summary><div>{t.viewer.nativeWarnings(assets.manifest.warnings.map(warning => localizeWarning(warning, t)).join(' '))}</div></details>}
     </div>
   );
 }

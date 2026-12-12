@@ -50,13 +50,45 @@ const custom = block({ id: 1, name: 'CUSTOM_BLOCK: My Custom', xmlTypeName: 'CUS
 const deprecated = block({ id: 3, name: '', xmlTypeName: 'OLD_BLOCK', isDeprecated: true, blockStyle: 2 });
 
 describe('Sidebar', () => {
+  it('groups tiles, highlights search, clears chips and acts on the context target',()=>{
+    localStorage.clear();
+    Object.assign(HTMLDialogElement.prototype,{showModal(this:HTMLDialogElement){this.open=true},close(this:HTMLDialogElement){this.open=false}});
+    useBlockStore.setState({blocks:[vanilla,{...custom,extraProperties:{InventoryGroup:'Logic'}}],selectedBlock:vanilla,isDirty:true});
+    render(<Sidebar/>);
+    fireEvent.click(screen.getByTitle('Grid'));
+    fireEvent.click(screen.getByTitle('Category'));
+    expect(screen.getByText('Logic')).toBeTruthy();
+    expect(screen.getByText('Draft')).toBeTruthy();
+    fireEvent.contextMenu(screen.getByText('My Custom'));
+    fireEvent.click(screen.getByRole('menuitem',{name:'Favorite'}));
+    fireEvent.contextMenu(screen.getByText('My Custom'));
+    fireEvent.click(screen.getByRole('menuitem',{name:'Favorite'}));
+    fireEvent.contextMenu(screen.getByText('My Custom'));
+    fireEvent.keyDown(screen.getByRole('menu'),{key:'Enter'});
+    fireEvent.keyDown(screen.getByRole('menu'),{key:'Escape'});
+    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.contextMenu(screen.getByText('Metal mesh'));
+    fireEvent.click(screen.getByRole('menuitem',{name:'Preview'}));
+    fireEvent.change(screen.getByPlaceholderText('Search block…'),{target:{value:'metal mesh'}});
+    expect(document.querySelectorAll('mark')).toHaveLength(2);
+    fireEvent.click(screen.getByTitle('metal'));
+    fireEvent.click(screen.getByTitle('mesh'));
+    fireEvent.click(screen.getByTitle('Favorites only'));
+    fireEvent.click(screen.getByLabelText('Clear · Favorites only'));
+    fireEvent.click(screen.getByLabelText(/Vanilla/));
+    fireEvent.click(document.querySelector('.filter-chips button')!);
+    fireEvent.contextMenu(screen.getByText('My Custom'));
+    fireEvent.click(screen.getByRole('menuitem',{name:'Close'}));
+    fireEvent.click(screen.getByTitle('List'));
+    fireEvent.click(screen.getByTitle('Category'));
+  });
   it('combines numeric filters with text and supports favorites and guarded navigation', () => {
     localStorage.clear();
     render(<Sidebar />);
-    const search = (value: string) => fireEvent.change(screen.getByPlaceholderText('🔍 Search block…'), {target:{value}});
+    const search = (value: string) => fireEvent.change(screen.getByPlaceholderText('Search block…'), {target:{value}});
     search('custom style:3 mass>0 hp<11 texture:6 price:100 icon:1 id:1');
     expect(screen.queryByText('Metal mesh')).toBeNull();
-    fireEvent.click(screen.getByText('My Custom'));
+    fireEvent.click(screen.getByText('Custom',{selector:'mark'}));
     fireEvent.click(screen.getByTitle('Favorite'));
     search('');
     fireEvent.click(screen.getByText('Metal mesh'));
@@ -95,24 +127,24 @@ describe('Sidebar', () => {
     expect(screen.getByText('Metal mesh')).toBeTruthy();
     expect(screen.queryByText('OLD_BLOCK')).toBeNull();
     expect(screen.getByText('Vanilla: 2 · Custom: 1')).toBeTruthy();
-    expect(screen.getByText('★ Custom')).toBeTruthy();
+    expect(screen.getByText('Custom')).toBeTruthy();
   });
 
   it('filters by search, custom/vanilla/deprecated toggles and shows empty state', () => {
     render(<Sidebar />);
 
-    fireEvent.change(screen.getByPlaceholderText('🔍 Search block…'), { target: { value: 'metal' } });
-    expect(screen.getByText('Metal mesh')).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText('Search block…'), { target: { value: 'metal' } });
+    expect(screen.getByText('Metal',{selector:'mark'}).parentElement?.textContent).toBe('Metal mesh');
     expect(screen.queryByText('My Custom')).toBeNull();
 
     fireEvent.click(screen.getByLabelText(/Vanilla/));
     expect(screen.getByText('No blocks match your search.')).toBeTruthy();
 
     fireEvent.click(screen.getByLabelText(/Vanilla/));
-    fireEvent.change(screen.getByPlaceholderText('🔍 Search block…'), { target: { value: 'old' } });
+    fireEvent.change(screen.getByPlaceholderText('Search block…'), { target: { value: 'old' } });
     fireEvent.click(screen.getByLabelText('Deprecated'));
-    expect(screen.getByText('Old Block')).toBeTruthy();
-    expect(screen.getByText('⚠ Deprecated')).toBeTruthy();
+    expect(screen.getByRole('button',{name:/Old Block/})).toBeTruthy();
+    expect(screen.getByText('Deprecated',{selector:'.badge-deprecated'}).querySelector('img')?.src).toContain('warning.svg');
   });
 
   it('selects a clicked block and displays loading/error status', () => {
@@ -127,16 +159,16 @@ describe('Sidebar', () => {
 
   it('hides images on error and toggles custom filter', () => {
     const { container } = render(<Sidebar />);
-    const img = container.querySelector('img')!;
+    const img = container.querySelector<HTMLImageElement>('.block-card-icon img')!;
     // Trigger onError — handler sets style.display = 'none'
     fireEvent.error(img);
     expect(img.style.display).toBe('none');
 
     // Toggle custom checkbox
-    fireEvent.click(screen.getByLabelText(/Custom/));
+    fireEvent.click(screen.getByRole('checkbox',{name:/Custom/}));
     expect(useBlockStore.getState().filter.showCustom).toBe(false);
     expect(screen.queryByText('My Custom')).toBeNull();
-    fireEvent.click(screen.getByLabelText(/Custom/));
+    fireEvent.click(screen.getByRole('checkbox',{name:/Custom/}));
     expect(useBlockStore.getState().filter.showCustom).toBe(true);
   });
 
@@ -162,7 +194,7 @@ describe('Sidebar', () => {
     confirm.mockReturnValue(true); fireEvent.click(screen.getByText('My Custom')); expect(useBlockStore.getState().selectedBlock?.id).toBe(1); expect(useBlockStore.getState().isDirty).toBe(false);
   });
   it('finds blocks by numeric identifier even when its name and type do not match', () => {
-    render(<Sidebar />); fireEvent.change(screen.getByPlaceholderText('🔍 Search block…'), { target: { value: '2' } });
+    render(<Sidebar />); fireEvent.change(screen.getByPlaceholderText('Search block…'), { target: { value: '2' } });
     expect(screen.getByText('Metal mesh')).toBeTruthy(); expect(screen.queryByText('My Custom')).toBeNull();
   });
 

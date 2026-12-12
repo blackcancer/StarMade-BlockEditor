@@ -21,6 +21,7 @@
  * @version 1.0.0
  */
 
+import { usePreference } from "./hooks/usePreference.js";
 import { CommandProvider, Action } from './components/layout/command.js';
 import React, { useEffect } from 'react';
 import { Ribbon } from './components/layout/Ribbon.js';
@@ -80,7 +81,7 @@ function ConfigDialog({ onSave, error }: { onSave: (dir: string) => void; error:
  *
  * @component
  */
-function Header({ compact }: { compact: boolean }) {
+function Header({compact, density, scale}: {compact:boolean; density:ReturnType<typeof usePreference>; scale:ReturnType<typeof usePreference>}) {
   const t = useT();
   const { locale, setLocale } = useLocale();
 
@@ -111,8 +112,8 @@ function Header({ compact }: { compact: boolean }) {
 
   return (
     <header className="app-header">
-      <div className="app-brand">
-        <span className="app-title">{t.app.title}</span>
+      <img className="brand-icon" src="/tools/brand.svg" alt=""/><div className="app-brand">
+        <span className="app-title">{compact?"BlockEditor":t.app.title}</span>
         <span className="app-subtitle">{t.app.subtitle}</span>
       </div>
       <div className="app-path" title={starmadeDir}>
@@ -122,12 +123,13 @@ function Header({ compact }: { compact: boolean }) {
         }
       </div>
       <div className="spacer" />
-      <details className="header-settings" open={!compact}>
-      <summary>{t.app.settings}</summary>
+      <div className="app-stats">{blocks.length > 0 && t.app.blockCount(blocks.length)}</div>
+      <details className="header-settings" onKeyDown={e=>{if(e.key==='Escape') e.currentTarget.open=false}}>
+      <summary aria-label={t.app.settings}><img alt="" src="/tools/tune.svg"/><span>{t.app.settings}</span></summary>
       <div className="header-controls">
       {isValid && (
         <>
-          <select
+          <label>{t.app.textureResolution}<select
             className="header-select"
             value={atlasSize}
             onChange={e => saveConfig({ atlasSize: +e.target.value, texturePack: 'Default' })}
@@ -136,22 +138,29 @@ function Header({ compact }: { compact: boolean }) {
             <option value={64}>64</option>
             <option value={128}>128</option>
             <option value={256}>256</option>
-          </select>
-          <select
+          </select></label>
+          <label>{t.app.texturePack}<select
             className="header-select"
             value={texturePack}
             onChange={e => saveConfig({ texturePack: e.target.value })}
             title={t.app.texturePack}
           >
             {packs.map(pack => <option key={pack.name} value={pack.name}>{pack.name}</option>)}
-          </select>
+          </select></label>
         </>
       )}
-      <div className="app-stats">
-        {blocks.length > 0 && t.app.blockCount(blocks.length)}
-      </div>
+      <label>{t.ribbon.density}
+        <select value={density[0]} onChange={e=>density[1](e.target.value)}>
+          {(['compact','normal','roomy'] as const).map(d=><option key={d} value={d}>{t.ribbon[d]}</option>)}
+        </select>
+      </label>
+      <label>{t.ribbon.scale}
+        <select value={scale[0]} onChange={e=>scale[1](e.target.value)}>
+          {[16,17,18,19,20].map(n=><option key={n} value={n}>{n} px</option>)}
+        </select>
+      </label>
       {/* Language selector */}
-      <select
+      <label>{t.app.language}<select
         className="header-select"
         value={locale}
         onChange={e => setLocale(e.target.value)}
@@ -161,14 +170,14 @@ function Header({ compact }: { compact: boolean }) {
         {Object.entries(LOCALES).map(([code, entry]) => (
           <option key={code} value={code}>{entry.label}</option>
         ))}
-      </select>
-      {isValid && <Workshop reload={reload}/>}
+      </select></label>
       </div>
       </details>
-      <Action command="new" className="btn-primary" onClick={() => {
+      {isValid && <Workshop reload={reload}/>}
+      <Action command="new" className="btn-primary" aria-label={t.app.newBlock} onClick={() => {
         if (!isDirty || window.confirm(t.sidebar.discardConfirm)) void createBlock();
       }} title={t.app.newBlockTooltip}>
-        {t.app.newBlock}
+        <img alt="" src="/tools/new.svg"/><span>{t.app.newBlock}</span>
       </Action>
     </header>
   );
@@ -194,6 +203,30 @@ export function App() {
   const active = useBlockStore(s => s.selectedBlock);
   const directory = useConfigStore(s => s.starmadeDir);
   const compact = useCompactLayout();
+  const root=React.useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const viewport=window.visualViewport;
+    if(!viewport) return;
+    const element=root.current!;
+    const size=()=>{
+      element.style.height=viewport.height+'px';
+      element.style.top=viewport.offsetTop+'px';
+      element.classList.toggle('keyboard',viewport.height<window.innerHeight-110);
+    };
+    size();
+    viewport.addEventListener('resize',size);
+    viewport.addEventListener('scroll',size);
+    return ()=>{
+      viewport.removeEventListener('resize',size);
+      viewport.removeEventListener('scroll',size);
+    };
+  },[]);
+  const density=usePreference('be.density','normal');
+  const scale=usePreference('be.scale','17');
+  useEffect(()=>{
+    document.documentElement.style.fontSize=scale[0]+'px';
+    return ()=>{document.documentElement.style.fontSize=''};
+  },[scale[0]]);
   const [wide,setWide] = React.useState(false);
   const {reload} = useBlocks();
   const [panel, setPanel] = React.useState<WorkspacePanel>('blocks');
@@ -219,8 +252,8 @@ export function App() {
   }, [isDirty]);
 
   return (
-    <CommandProvider><div className="app-root">
-      <Header compact={compact} />
+    <CommandProvider><div ref={root} className="app-root" data-density={density[0]}>
+      <Header density={density} scale={scale} compact={compact} />
       {isValid && <Ribbon compact={compact} wide={wide} panel={name=>{
         setWide(false);
         setPanel(name);
@@ -238,7 +271,7 @@ export function App() {
         <span>{t.mobile.blocks} · {count}</span>
         {active && <span>#{active.id} · {active.xmlTypeName}</span>}
         {active && <span className={isDirty?'changed':''}>{isDirty?t.recovery.local:t.project.status}</span>}
-        {error && <span className="changed">⚠ {t.workbench.diagnostics}</span>}
+        {error && <span className="changed"><img alt="" src="/tools/warning.svg"/> {t.workbench.diagnostics}</span>}
       </footer>}
       {compact && <MobileNavigation panel={panel} onChange={setPanel} />}
       {!isValid && (

@@ -101,7 +101,7 @@ describe('IconPicker', () => {
     render(<IconPicker selectedIconId={0} onSelect={vi.fn()} onClose={onClose} />);
     fireEvent.click(screen.getByText('Build Icons'));
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText('✕'));
+    fireEvent.click(screen.getByRole('button',{name:'Close'}));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

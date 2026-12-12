@@ -27,7 +27,7 @@ export function Workshop({reload}:Props) {
   const [open,setOpen]=useState(false);
   const t=useT();
   return <>
-    <button className="btn-secondary workshop-open" onClick={()=>setOpen(true)}><img alt="" src="/tools/workshop.svg"/>{t.workbench.title}</button>
+    <button aria-label={t.workbench.title} className="btn-secondary workshop-open" onClick={()=>setOpen(true)}><img alt="" src="/tools/workshop.svg"/><span>{t.workbench.title}</span></button>
     {open && createPortal(<Session reload={reload} close={()=>setOpen(false)}/>,document.body)}
   </>;
 }

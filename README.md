@@ -30,17 +30,27 @@ The installation must contain `data/config/BlockConfig.xml` and `BlockTypes.prop
 
 On narrow screens, the **Blocks**, **Preview** and **Properties** tabs provide access to the three panels. Your draft is preserved when switching panels. The preview supports touch controls, and settings remain accessible in the header. Image pickers scroll within their own dialogs.
 
+Open the sliders menu for language, texture settings, density and text size. On a short mobile screen the ribbon starts folded. Tap a tab to show the commands. This temporary choice leaves the portrait setting intact. The Properties footer scrolls with the form on short screens so the keyboard can leave room for editing.
+
 ## Command ribbon
 
 Choose **File** for projects, ZIP exchange, saving, recovery and reloading. **Edit** covers draft history, duplication, deletion and bulk edits. **Blocks** includes search, filters, favorites and comparison. **Textures** opens the atlas and face controls. **Icons** groups selection, generation, import, restoration and ZIP export. **View** controls the camera, orientation, lighting and preview layout. **Tools** includes diagnostics, references and migration. **Help** includes the guide, shortcuts and version information.
 
 Use the arrow keys while a ribbon tab has focus. Press F1 for the guide. The chevron collapses the commands and remembers the setting locally. Choose a tab to expand them again. On phones, swipe the tabs and commands horizontally. Commands switch to the relevant panel when needed. In landscape, scroll the Properties panel to reach its fields and save controls.
 
+Use the pin to select commands for quick access across tabs. Double-click a tab to collapse the commands. Density, text size, pins, catalogue layout, folded sections and viewer preferences use browser storage when available.
+
 ## Workspace
 
-Use ★ to favorite the selected block and ★≡ to filter by favorites for the current installation. The arrows revisit recent selections. Combine search words with numeric comparisons such as `mass>0.5 style:3 texture:6`. Supported fields are `id`, `icon`, `texture`, `style`, `price`, `mass` and `hp`. Use `:` for equality. Drag desktop dividers or focus one and press an arrow key. Double-click to reset its width.
+Use the star to favorite a block and the starred list to filter by favorites for the current installation. Right-click a card to preview it or change its favorite status. Switch between list and grid, group by inventory category (shape if unspecified), and remove individual filters using the chips above the results. The arrows revisit recent selections. Combine search words with numeric comparisons such as `mass>0.5 style:3 texture:6`. Supported fields are `id`, `icon`, `texture`, `style`, `price`, `mass` and `hp`. Use `:` for equality. Drag desktop dividers or focus one and press an arrow key. Double-click to reset its width.
 
 Duplicate writes an independent copy of the saved definition. It retains all resource references. Save or revert your draft first. Use Ctrl/Cmd+S to save, Ctrl/Cmd+Z to undo and Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z to redo. Text fields keep native undo. History covers the last 100 draft edits and resets on selection or save. It does not undo file or image operations.
+
+## Property navigation
+
+Use the section selector to jump to General, Appearance, Physics, Gameplay, Crafting, Relations or Advanced. Search narrows the visible sections by translated label or XML key. Expand or collapse sections using their headings. The property groups present depend on the block.
+
+Changed sections show a restore button for each changed property. The button displays the saved value. Use the comparison button beside the section selector to include original values for vanilla overrides. Restoring a value edits only the draft. Arrays and nested XML properties are restored as a unit. Image writes are separate and require the dedicated image restore controls.
 
 ## Editing and saving
 
@@ -60,11 +70,13 @@ Import a BlockEditor ZIP or custom XML. Preview changes under the current instal
 
 ## Workshop
 
-Open **Workshop** from the header settings. Filter by ID, XML type or name. Select two saved blocks to compare differing fields, or export the selection as CSV (all rows if empty). Diagnostics check explicit style, slab and computer references and reserved or out-of-range tile IDs. They do not inspect image pixels or simulate the game. Batch edit previews fixed values or percentage changes for HP, mass, volume, price and armor. HP and prices are rounded. Confirming writes the complete selection to the custom file in one revision-checked operation, including overrides for selected vanilla blocks.
+Open **Workshop** from the header. On phones, use the cube button beside the settings sliders. Filter by ID, XML type or name. Select two saved blocks to compare differing fields, or export the selection as CSV (all rows if empty). Diagnostics check explicit style, slab and computer references and reserved or out-of-range tile IDs. They do not inspect image pixels or simulate the game. Batch edit previews fixed values or percentage changes for HP, mass, volume, price and armor. HP and prices are rounded. Confirming writes the complete selection to the custom file in one revision-checked operation, including overrides for selected vanilla blocks.
 
 ## Image workflows
 
-Double-click an encoded face in the preview to edit its texture, or use **All faces**. LOD models use the face controls. The custom tile importer and icon panel suggest slots without known catalogue references. Check the image before writing. Unreferenced slots can still contain artwork, including references outside this catalogue. PNG links download the generated preview. **Custom icons (ZIP)** renders saved custom blocks in orientation zero and their active state, without writing to game files.
+The floating camera controls reset the view, toggle the floor, cycle through four backgrounds and enter full screen. The orientation cube follows the camera. Click an axis to view that side without rotating the block. The bottom view switches off the floor to keep the underside visible. Open the warning counter for asset diagnostics.
+
+The six texture previews use the native texture sheets and current block orientation. Hover or focus a tile to outline the corresponding surface of an encoded shape. Double-click an encoded face in the preview to edit its texture, or use **All faces**. LOD models use the face controls. The custom tile importer and icon panel suggest slots without known catalogue references. Check the image before writing. Unreferenced slots can still contain artwork, including references outside this catalogue. PNG links download the generated preview. **Custom icons (ZIP)** renders saved custom blocks in orientation zero and their active state, without writing to game files.
 
 ## Rendering and icon generation
 

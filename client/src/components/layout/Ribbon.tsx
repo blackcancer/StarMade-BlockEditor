@@ -42,9 +42,22 @@ function Guide({page,close}:{page:Help;close:()=>void}) {
 export function Ribbon({compact,wide,panel,preview,reload}:Props) {
   const t=useT(), r=t.ribbon;
   const targets=useCommands();
+  const [pins,setPins]=usePreference('be.quick','');
   const [tab,select]=useState(0);
-  const [stored,fold]=usePreference('be.ribbon.folded','0');
-  const collapsed=stored==='1';
+  const [stored,persist]=usePreference('be.ribbon.folded','0');
+  const [landscape,setLandscape]=useState(window.innerHeight<=500);
+  const [temporary,setTemporary]=useState('1');
+  useEffect(()=>{
+    const resize=()=>{
+      setLandscape(window.innerHeight<=500);
+      setTemporary('1');
+    };
+    window.addEventListener('resize',resize);
+    return ()=>window.removeEventListener('resize',resize);
+  },[]);
+  const short=compact && landscape;
+  const collapsed=(short?temporary:stored)==='1';
+  const fold=short?setTemporary:persist;
   const [section,open]=useState<Section>();
   const [help,guide]=useState<Help>();
   const [atlas,setAtlas]=useState<'import'|'slots'>();
@@ -72,13 +85,19 @@ export function Ribbon({compact,wide,panel,preview,reload}:Props) {
     document.getElementById(id)!.focus();
   }
   function button(icon:string,label:string,run:()=>void,disabled=false,tip=label,pressed?:React.AriaAttributes['aria-pressed']){
-    return <button type="button" key={icon} data-tool={icon} title={tip} disabled={disabled}
+    return <button type="button" key={icon} data-tool={icon} title={tip} data-hint={tip} disabled={disabled}
       aria-pressed={pressed} onClick={run}><img src={'/tools/'+icon+'.svg'} alt=""/>{label}</button>;
   }
   function action(key:keyof typeof targets,label:string,destination?:WorkspacePanel,tip=label){
     const target=targets[key];
     return button(key,label,()=>{
-      if(destination) { reveal(destination); target!.button.focus(); }
+      if(destination) {
+        reveal(destination);
+        if(['pick','generate','import','restore','batch'].includes(key)) {
+          flushSync(()=>window.dispatchEvent(new Event('be-show-icons')));
+        }
+        target!.button.focus();
+      }
       target!.button.click();
     },!target || target.disabled,tip,target?.pressed);
   }
@@ -134,12 +153,30 @@ export function Ribbon({compact,wide,panel,preview,reload}:Props) {
       [button('about',r.about,()=>guide('about'))]
     ]}
   ];
+  const commands=tabs.flatMap(({groups},i)=>groups.flat().map(item=>({
+    item,id:i+'-'+item.key, title:r.quick+' · '+item.props.children[1]
+  })));
+  const pinned=new Set(pins.split(',').filter(Boolean));
   function activate(i:number){select(i);fold('0')}
   return <nav className="ribbon" aria-label={r.title}>
     <div className="ribbon-head">
+      <details className="quick-config">
+        <summary title={r.quick} aria-label={r.quick}><img alt="" src="/tools/pin.svg"/></summary>
+        <div>{commands.map(({id,title,item})=><label key={id}>
+          <input type="checkbox" aria-label={title} checked={pinned.has(id)} onChange={()=>{
+            if(!pinned.delete(id)) pinned.add(id);
+            setPins([...pinned].join(','));
+          }}/>
+          {tabs[Number(id.split('-')[0])].label} · {item.props.children[1]}
+        </label>)}</div>
+      </details>
+      <div className="pinned">{commands.filter(c=>pinned.has(c.id)).map(({id,item,title})=>
+        <button key={id} title={title} aria-label={title} disabled={item.props.disabled} onClick={item.props.onClick}>
+          {item.props.children[0]}
+        </button>)}</div>
       <div className="ribbon-tabs" role="radiogroup" aria-label={r.title}>
         {tabs.map(({label},i)=><label key={i}>
-          <input type="radio" name="ribbon" checked={i===tab} readOnly onClick={()=>activate(i)} aria-controls="ribbon-bar"/>
+          <input type="radio" name="ribbon" checked={i===tab} readOnly onDoubleClick={()=>fold("1")} onClick={()=>activate(i)} aria-controls="ribbon-bar"/>
           {label}
         </label>)}
       </div>

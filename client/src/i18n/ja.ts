@@ -86,6 +86,33 @@ const ja: Translations = {
     "profile": "インストール先"
   },
   ribbon: {
+    grid: "グリッド",
+    list: "リスト",
+    floor: "床グリッド",
+    backdrop: "背景",
+    fullscreen: "全画面",
+    axis: "カメラの向き",
+
+    general: "一般",
+    appearance: "外観",
+    physics: "物理",
+    gameplay: "ゲーム設定",
+    craft: "製作",
+    links: "関連",
+    advanced: "詳細",
+    find: "プロパティを検索",
+    jump: "セクションへ",
+    noBase: "元のブロックなし",
+    category: "カテゴリ",
+    credits: "クレジット",
+
+    density: "表示密度",
+    compact: "コンパクト",
+    normal: "標準",
+    roomy: "ゆったり",
+    scale: "文字サイズ",
+    quick: "クイックアクセス",
+
     "title": "コマンドリボン",
     "file": "ファイル",
     "edit": "編集",
@@ -191,7 +218,7 @@ const ja: Translations = {
   // ── App shell ──────────────────────────────────────────────────────────────
   app: {
     settings: "設定",
-    title:    '⚙ StarMade ブロックエディター',
+    title:    'StarMade ブロックエディター',
     subtitle: 'v2.0.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ StarMade ディレクトリが未設定',
@@ -208,7 +235,7 @@ const ja: Translations = {
   // ── Config dialog ──────────────────────────────────────────────────────────
   config: {
     directoryLabel: "StarMadeのフォルダー",
-    title:       '⚙ StarMade ブロックエディター',
+    title:       'StarMade ブロックエディター',
     description: 'StarMade のインストールディレクトリのパスを設定して開始してください。',
     placeholder: '例: D:/Games/StarMade/StarMade',
     save:        '保存してブロックを読み込む',
@@ -217,7 +244,7 @@ const ja: Translations = {
   // ── Sidebar ────────────────────────────────────────────────────────────────
   sidebar: {
     discardConfirm: "このブロックの未保存の変更を破棄しますか？",
-    searchPlaceholder: '🔍 ブロックを検索…',
+    searchPlaceholder: 'ブロックを検索…',
     filterVanilla:    (n: number) => `バニラ (${n})`,
     filterCustom:     (n: number) => `カスタム (${n})`,
     filterDeprecated: '非推奨',
@@ -306,10 +333,10 @@ const ja: Translations = {
       '⚠ バニラブロック — 変更は customBlockConfig/BlockConfigImport.xml に保存されます。',
     badgeCustom:     'カスタム',
     badgeDeprecated: '非推奨',
-    save:   '💾 カスタムとして保存',
-    revert: '↩ 元に戻す',
-    delete: '🗑 削除',
-    overrideVanilla:        '✏️ バニラを上書き',
+    save:   'カスタムとして保存',
+    revert: '元に戻す',
+    delete: '削除',
+    overrideVanilla:        'バニラを上書き',
     overrideVanillaTooltip: 'このバニラブロックを customBlockConfig/BlockConfigImport.xml に直接書き込み、深いモッディングを可能にします。',
         deleteTooltip: (name: string) =>
       `customBlockConfig/BlockConfigImport.xml からこのブロックを削除`,

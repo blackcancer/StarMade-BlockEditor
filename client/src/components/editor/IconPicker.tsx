@@ -155,7 +155,7 @@ export function IconPicker({ selectedIconId, onSelect, onClose }: IconPickerProp
       <div className="atlas-picker-modal icon-picker-modal" onClick={e => e.stopPropagation()}>
         <div className="atlas-picker-header">
           <span>{t.iconPicker.title}</span>
-          <button autoFocus onClick={onClose} aria-label={t.iconPicker.closeLabel}>{t.iconPicker.close}</button>
+          <button autoFocus onClick={onClose} aria-label={t.iconPicker.closeLabel}><img alt="" src="/tools/close.svg"/></button>
         </div>
         <div className="atlas-picker-canvas-wrap">
           <canvas

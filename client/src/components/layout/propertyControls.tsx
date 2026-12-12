@@ -52,7 +52,7 @@ export function Field({ label, tooltip, children }: { label: string; tooltip?: s
         {/* ⓘ indicator: only shown when a tooltip is provided; screen readers read aria-label */}
         {tooltip && <button type="button" className="field-help-button" aria-label={tooltip} aria-expanded={helpOpen}
           aria-controls={helpId} onClick={() => setHelpOpen(value => !value)}
-          onKeyDown={event => { if (event.key === 'Escape') setHelpOpen(false); }}>ⓘ</button>}
+          onKeyDown={event => { if (event.key === 'Escape') setHelpOpen(false); }}><img alt="" src="/tools/about.svg"/></button>}
       </div>
       {tooltip && <div id={helpId} role="tooltip" className="field-help-content" hidden={!helpOpen}>{tooltip}</div>}
       <div className="field-input">{children}</div>

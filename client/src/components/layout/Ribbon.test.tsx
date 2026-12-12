@@ -17,6 +17,7 @@ function setup(compact=false){
   return render(<CommandProvider>
     <Ribbon compact={compact} panel={panel} reload={vi.fn()} preview={preview} wide={false}/>
     <Action command="save" onClick={save}>Existing save</Action>
+    <Action command="pick">Existing picker</Action>
     <Action command="all">All</Action>
     <Action command="favorite" aria-pressed={true} onClick={favorite}>Existing favorite</Action>
     <input id="catalog-search"/><input id="catalog-filters"/><button id="texture-faces"/><button id="panel-properties"/>
@@ -34,6 +35,7 @@ it('navigates eight tabs, remembers folding and mirrors action state',()=>{
   const bar=screen.getByRole('navigation',{name:'Command ribbon'});
   const tabs=within(bar).getAllByRole('radio');
   expect(tabs).toHaveLength(8);
+  click('Icons'); fireEvent.click(bar.querySelector('[data-tool=pick]')!); click('File');
   click('Save');
   expect(save).toHaveBeenCalledOnce();
   click('Edit');
@@ -89,4 +91,33 @@ it('opens each workspace destination and returns focus to the requested panel',(
   click('Tools');
   for(const name of ['Diagnostics','References','Projects','Migration']) {click(name);click('Dismiss')}
   click('Help');click('User guide');click('Close');click('About');click('Close');
+});
+
+it('pins a command across tabs and folds on double click',()=>{
+  setup();
+  fireEvent.click(screen.getByLabelText('Quick access · Save'));
+  click('Edit');
+  fireEvent.click(screen.getByTitle('Quick access · Save'));
+  expect(save).toHaveBeenCalledOnce();
+  fireEvent.doubleClick(screen.getAllByRole('radio')[1]);
+  expect(screen.queryByText('Duplicate')).toBeNull();
+  click('File');
+  fireEvent.click(screen.getAllByLabelText('Quick access · Save')[0]);
+  expect(screen.queryByTitle('Quick access · Save')).toBeNull();
+});
+
+it('folds temporarily on a short phone screen and restores portrait without a preference change',()=>{
+  const rotate=(height:number)=>{
+    Object.defineProperty(window,'innerHeight',{value:height,configurable:true});
+    fireEvent(window,new Event('resize'));
+  };
+  rotate(390);setup(true);
+  expect(screen.queryByText('Save')).toBeNull();
+  click('File');
+  expect(screen.getByText('Save')).toBeTruthy();
+  fireEvent.click(screen.getByTitle('Collapse ribbon'));
+  fireEvent.click(screen.getByTitle('Expand ribbon'));
+  rotate(844);
+  expect(screen.getByText('Save')).toBeTruthy();
+  expect(localStorage.getItem('be.ribbon.folded')).toBeNull();
 });

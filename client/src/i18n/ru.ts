@@ -83,6 +83,33 @@ const ru: Translations = {
     "profile": "Установка"
   },
   ribbon: {
+    grid: "Сетка",
+    list: "Список",
+    floor: "Сетка пола",
+    backdrop: "Фон",
+    fullscreen: "Во весь экран",
+    axis: "Ориентация камеры",
+
+    general: "Основное",
+    appearance: "Внешний вид",
+    physics: "Физика",
+    gameplay: "Игровые свойства",
+    craft: "Производство",
+    links: "Связи",
+    advanced: "Дополнительно",
+    find: "Найти свойство",
+    jump: "Перейти к разделу",
+    noBase: "Нет оригинала",
+    category: "Категория",
+    credits: "кр.",
+
+    density: "Плотность",
+    compact: "Компактная",
+    normal: "Обычная",
+    roomy: "Просторная",
+    scale: "Размер текста",
+    quick: "Быстрый доступ",
+
     "title": "Лента команд",
     "file": "Файл",
     "edit": "Правка",
@@ -188,7 +215,7 @@ const ru: Translations = {
   // ── App shell ──────────────────────────────────────────────────────────────
   app: {
     settings: "Настройки",
-    title:    '⚙ StarMade Block Editor',
+    title:    'StarMade Block Editor',
     subtitle: 'v2.0.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Директория StarMade не настроена',
@@ -211,7 +238,7 @@ const ru: Translations = {
   // ── Config dialog ──────────────────────────────────────────────────────────
   config: {
     directoryLabel: "Папка StarMade",
-    title:       '⚙ StarMade Block Editor',
+    title:       'StarMade Block Editor',
     description: 'Укажите путь к директории установки StarMade, чтобы начать.',
     placeholder: 'напр. D:/Games/StarMade/StarMade',
     save:        'Сохранить и загрузить блоки',
@@ -220,7 +247,7 @@ const ru: Translations = {
   // ── Sidebar ────────────────────────────────────────────────────────────────
   sidebar: {
     discardConfirm: "Отменить несохранённые изменения этого блока?",
-    searchPlaceholder: '🔍 Поиск блока…',
+    searchPlaceholder: 'Поиск блока…',
     filterVanilla:    (n: number) => `Стандартные (${n})`,
     filterCustom:     (n: number) => `Пользовательские (${n})`,
     filterDeprecated: 'Устаревшие',
@@ -309,10 +336,10 @@ const ru: Translations = {
       '⚠ Стандартный блок — изменения будут сохранены в customBlockConfig/BlockConfigImport.xml.',
     badgeCustom:     'Пользовательский',
     badgeDeprecated: 'Устаревший',
-    save:   '💾 Сохранить как пользовательский',
-    revert: '↩ Отменить',
-    delete: '🗑 Удалить',
-    overrideVanilla:        '✏️ Перезаписать vanilla',
+    save:   'Сохранить как пользовательский',
+    revert: 'Отменить',
+    delete: 'Удалить',
+    overrideVanilla:        'Перезаписать vanilla',
     overrideVanillaTooltip: 'Записать этот vanilla-блок напрямую в customBlockConfig/BlockConfigImport.xml для глубокого моддинга.',
         deleteTooltip: (name: string) =>
       `Удалить этот блок из customBlockConfig/BlockConfigImport.xml`,

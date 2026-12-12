@@ -152,6 +152,27 @@ try {
   await select(vanilla);
   assert.equal(await nameInput().inputValue(), vanilla.name);
   check('search and block selection', { id: vanilla.id });
+  await page.waitForFunction(()=>[...document.querySelectorAll('.face-tile')].filter(el=>el.style.backgroundImage.startsWith('url')).length===6);
+  await page.locator('.face-btn').first().hover();
+  await page.waitForFunction(()=>!!window.__nativePreview().getObjectByName('selected-face'));
+  await page.locator('.camera-strip').hover();
+  await page.waitForFunction(()=>!window.__nativePreview().getObjectByName('selected-face'));
+  await page.getByTitle('Floor grid').click();
+  assert.equal(await page.getByTitle('Floor grid').getAttribute('aria-pressed'),'false');
+  await page.getByTitle('Floor grid').click();
+  await page.locator('.axis-cube button').first().click();
+  await page.waitForFunction(()=>window.__nativeControls.object.position.z>2 && Math.abs(window.__nativeControls.object.position.x)<0.01);
+  await page.locator('.camera-strip button').first().click();
+  await page.locator('.property-nav input').fill('mass');
+  assert(await page.locator('#props-general').isHidden());
+  await page.locator('.property-nav select').selectOption('general');
+  assert(await nameInput().isVisible());
+  await page.locator('.sidebar').getByTitle('Grid',{exact:true}).click();
+  assert(await page.locator('.cards.grid').isVisible());
+  await page.locator('.sidebar').getByTitle('List',{exact:true}).click();
+  await page.locator('.block-card').first().click({button:'right'});
+  await page.getByRole('menuitem',{name:'Close'}).click();
+  check('texture sheets, outline, camera cube, grid, property navigation and catalogue menu');
   const ribbon=page.locator('.ribbon');
   const tabs=ribbon.getByRole('radio');
   const tool=name=>ribbon.locator('[data-tool="'+name+'"]');
@@ -181,7 +202,8 @@ try {
   await page.getByTitle('Favorites only').click();
   await page.locator('.sidebar-search input').fill('id:' + vanilla.id + ' style:' + vanilla.blockStyle);
   assert.equal(await page.locator('.block-card').count(), 1);
-  await page.getByTitle('Favorites only').click();
+  await page.getByTitle('Favorites only',{exact:true}).click();
+  assert.equal(await page.getByLabel('Clear · Favorites only').count(),0);
   const divider = page.getByRole('separator', {name:'Resize Blocks'});
   await divider.press('ArrowRight');
   assert.equal(await divider.getAttribute('aria-valuenow'), '240');
@@ -357,6 +379,7 @@ try {
   };
   for (const [locale, words] of Object.entries(mobileLocales)) {
     await page.setViewportSize({ width: 1600, height: 1100 });
+    await page.locator('.header-settings summary').click();
     await page.locator('.app-header select').filter({ has: page.locator('option[value="ja"]') }).selectOption(locale);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
@@ -403,6 +426,7 @@ try {
     await page.keyboard.press('Escape');
     await tabs.first().click();
     await page.setViewportSize({width:844,height:390});
+    await page.waitForSelector('.ribbon-fold[aria-expanded=false]');
     await nameInput().scrollIntoViewIfNeeded();
     assert(await page.locator('.properties').evaluate(panel => {
       const field = panel.querySelector('.properties-body input').getBoundingClientRect();

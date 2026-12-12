@@ -84,6 +84,33 @@ const en = {
     "profile": "Installation"
   },
   ribbon: {
+    grid: "Grid",
+    list: "List",
+    floor: "Floor grid",
+    backdrop: "Background",
+    fullscreen: "Full screen",
+    axis: "Camera orientation",
+
+    general: "General",
+    appearance: "Appearance",
+    physics: "Physics",
+    gameplay: "Gameplay",
+    craft: "Crafting",
+    links: "Relations",
+    advanced: "Advanced",
+    find: "Find property",
+    jump: "Go to section",
+    noBase: "No vanilla counterpart",
+    category: "Category",
+    credits: "credits",
+
+    density: "Density",
+    compact: "Compact",
+    normal: "Normal",
+    roomy: "Comfortable",
+    scale: "Text size",
+    quick: "Quick access",
+
     "title": "Command ribbon",
     "file": "File",
     "edit": "Edit",
@@ -189,7 +216,7 @@ const en = {
   // ── App shell ──────────────────────────────────────────────────────────────
   app: {
     settings: "Settings",
-    title:    '⚙ StarMade Block Editor',
+    title:    'StarMade Block Editor',
     subtitle: 'v2.0.0',
     /** Shown in the header path indicator when the directory is valid. */
     dirValid: (name: string) => `✓ ${name}`,
@@ -209,7 +236,7 @@ const en = {
   // ── Config dialog (first-run overlay) ──────────────────────────────────────
   config: {
     directoryLabel: "StarMade directory",
-    title:       '⚙ StarMade Block Editor',
+    title:       'StarMade Block Editor',
     description: 'Set the path to your StarMade installation directory to get started.',
     placeholder: 'e.g. D:/Games/StarMade/StarMade',
     save:        'Save & Load Blocks',
@@ -218,7 +245,7 @@ const en = {
   // ── Sidebar ────────────────────────────────────────────────────────────────
   sidebar: {
     discardConfirm: "Discard unsaved changes to this block?",
-    searchPlaceholder: '🔍 Search block…',
+    searchPlaceholder: 'Search block…',
     filterVanilla:   (n: number) => `Vanilla (${n})`,
     filterCustom:    (n: number) => `Custom (${n})`,
     filterDeprecated: 'Deprecated',
@@ -316,11 +343,11 @@ const en = {
     badgeCustom:     'Custom',
     badgeDeprecated: 'Deprecated',
     /** Footer action buttons */
-    save:   '💾 Save to Custom',
-    revert: '↩ Revert',
-    delete: '🗑 Delete',
+    save:   'Save to Custom',
+    revert: 'Revert',
+    delete: 'Delete',
     /** Override vanilla: force-write a vanilla block to custom file */
-    overrideVanilla:        '✏️ Override vanilla',
+    overrideVanilla:        'Override vanilla',
     overrideVanillaTooltip: 'Write this vanilla block directly into customBlockConfig/BlockConfigImport.xml to allow deep modding.',
     deleteTooltip: (name: string) =>
       `Remove this block from customBlockConfig/BlockConfigImport.xml`,

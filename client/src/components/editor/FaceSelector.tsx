@@ -33,6 +33,10 @@ export function FaceSelector() {
   const t              = useT();
   const draft          = useBlockStore(s => s.draft);
   const updateDraft    = useBlockStore(s => s.updateDraft);
+  const sheets=useBlockStore(s=>s.faceSheets);
+  const active=useBlockStore(s=>s.previewActive);
+  const inspect=(inspectFace:number)=>useBlockStore.setState({inspectFace});
+  React.useEffect(()=>()=>inspect(-1),[]);
   const highlightFace  = useBlockStore(s => s.highlightFace);
   const orientation = useBlockStore(s => s.orientation);
   const setHighlightFace = useBlockStore(s => s.setHighlightFace);
@@ -69,13 +73,22 @@ export function FaceSelector() {
         <div className="face-selector-grid" id="texture-faces" tabIndex={-1}>
           {FACE_KEYS.map((key, i) => {
             const label = t.face[key as FaceKey];
+            const tile=selectedTexture(draft,i,orientation,active);
+            const sheet=sheets.get(Math.floor(tile/256));
             return (
               <button
                 key={i}
                 className={`face-btn ${highlightFace === i ? 'active' : ''}`}
                 onClick={() => openPicker(i as FaceIndex)}
+                onMouseEnter={()=>inspect(i)} onMouseLeave={()=>inspect(-1)}
+                onFocus={()=>inspect(i)} onBlur={()=>inspect(-1)}
                 title={label}
               >
+                <span className="face-tile" style={{
+                  backgroundImage:sheet?'url("'+sheet+'")':'none',
+                  backgroundPosition:(tile%16)*100/15+'% '+(Math.floor(tile/16)%16)*100/15+'%'
+                }}/>
+                <span aria-hidden="true" className="face-btn-id">#{tile}</span>
                 <span className="face-btn-label">{label}</span>
               </button>
             );

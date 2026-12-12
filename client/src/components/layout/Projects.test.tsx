@@ -27,7 +27,7 @@ it('stores named snapshots, reports dependencies and requires preview before a m
   click('Export ZIP'); await waitFor(()=>expect(download).toHaveBeenCalledOnce());
   click('XML ↓'); await waitFor(()=>expect(download).toHaveBeenCalledTimes(2));
   click('Test · 1');
-  expect(screen.getByText(/⚠ Other/)).toBeTruthy();
+  expect(screen.getByText(/Other/,{selector:'.project-warning'}).querySelector('img')?.src).toContain('warning.svg');
   input('Migration','copy');click('Preview merge');
   await screen.findByText(/1 → —/);
   vi.mocked(window.confirm).mockReturnValueOnce(false);

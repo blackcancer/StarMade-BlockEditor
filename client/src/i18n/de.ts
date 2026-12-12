@@ -83,6 +83,33 @@ const de: Translations = {
     "profile": "Installation"
   },
   ribbon: {
+    grid: "Raster",
+    list: "Liste",
+    floor: "Bodenraster",
+    backdrop: "Hintergrund",
+    fullscreen: "Vollbild",
+    axis: "Kameraausrichtung",
+
+    general: "Allgemein",
+    appearance: "Aussehen",
+    physics: "Physik",
+    gameplay: "Spielmechanik",
+    craft: "Herstellung",
+    links: "Verknüpfungen",
+    advanced: "Erweitert",
+    find: "Eigenschaft suchen",
+    jump: "Zum Abschnitt",
+    noBase: "Kein Vanilla-Gegenstück",
+    category: "Kategorie",
+    credits: "Credits",
+
+    density: "Dichte",
+    compact: "Kompakt",
+    normal: "Normal",
+    roomy: "Geräumig",
+    scale: "Schriftgröße",
+    quick: "Schnellzugriff",
+
     "title": "Befehlsleiste",
     "file": "Datei",
     "edit": "Bearbeiten",
@@ -188,7 +215,7 @@ const de: Translations = {
   // ── App shell ──────────────────────────────────────────────────────────────
   app: {
     settings: "Einstellungen",
-    title:    '⚙ StarMade Block Editor',
+    title:    'StarMade Block Editor',
     subtitle: 'v2.0.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Kein StarMade-Verzeichnis konfiguriert',
@@ -205,7 +232,7 @@ const de: Translations = {
   // ── Config dialog ──────────────────────────────────────────────────────────
   config: {
     directoryLabel: "StarMade-Verzeichnis",
-    title:       '⚙ StarMade Block Editor',
+    title:       'StarMade Block Editor',
     description: 'Legen Sie den Pfad zu Ihrem StarMade-Installationsverzeichnis fest, um zu beginnen.',
     placeholder: 'z. B. D:/Games/StarMade/StarMade',
     save:        'Speichern & Blöcke laden',
@@ -214,7 +241,7 @@ const de: Translations = {
   // ── Sidebar ────────────────────────────────────────────────────────────────
   sidebar: {
     discardConfirm: "Nicht gespeicherte Änderungen an diesem Block verwerfen?",
-    searchPlaceholder: '🔍 Block suchen…',
+    searchPlaceholder: 'Block suchen…',
     filterVanilla:    (n: number) => `Vanilla (${n})`,
     filterCustom:     (n: number) => `Benutzerdefiniert (${n})`,
     filterDeprecated: 'Veraltet',
@@ -303,10 +330,10 @@ const de: Translations = {
       '⚠ Vanilla-Block — Änderungen werden in customBlockConfig/BlockConfigImport.xml gespeichert.',
     badgeCustom:     'Benutzerdefiniert',
     badgeDeprecated: 'Veraltet',
-    save:   '💾 Als benutzerdefiniert speichern',
-    revert: '↩ Zurücksetzen',
-    delete: '🗑 Löschen',
-    overrideVanilla:        '✏️ Vanilla überschreiben',
+    save:   'Als benutzerdefiniert speichern',
+    revert: 'Zurücksetzen',
+    delete: 'Löschen',
+    overrideVanilla:        'Vanilla überschreiben',
     overrideVanillaTooltip: 'Diesen Vanilla-Block direkt in customBlockConfig/BlockConfigImport.xml schreiben, um tiefes Modding zu ermöglichen.',
         deleteTooltip: (name: string) =>
       `Diesen Block aus customBlockConfig/BlockConfigImport.xml entfernen`,

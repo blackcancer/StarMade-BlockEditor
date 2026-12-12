@@ -561,7 +561,7 @@ function ChambersEditor({ value, blocks, onChange }: {
           onChange={e => updateKey('GeneralChamber', e.target.checked)}
         />
         {t.advanced.generalChamber}{' '}
-        <span className="field-help" aria-label={tooltipForExtraPropertyL10n('GeneralChamber', t)}>ⓘ</span>
+        <span className="field-help" aria-label={tooltipForExtraPropertyL10n('GeneralChamber', t)}><img alt="" src="/tools/about.svg"/></span>
       </label>
 
       {/* ChamberCapacity */}
@@ -683,7 +683,7 @@ function ControllersEditor({ value, blocks, onChange }: {
               onChange={e => updateKey(key, e.target.checked)}
             />
             {labelForExtraPropertyL10n(key, t)}{' '}
-            <span className="field-help" aria-label={tooltipForExtraPropertyL10n(key, t)}>ⓘ</span>
+            <span className="field-help" aria-label={tooltipForExtraPropertyL10n(key, t)}><img alt="" src="/tools/about.svg"/></span>
           </label>
         ))}
       </div>
@@ -759,7 +759,7 @@ function CollisionPhysicalEditor({ value, onChange }: {
             onChange={e => updateKey(key, e.target.checked)}
           />
           {labelForExtraPropertyL10n(key, t)}{' '}
-          <span className="field-help" aria-label={tooltipForExtraPropertyL10n(key, t)}>ⓘ</span>
+          <span className="field-help" aria-label={tooltipForExtraPropertyL10n(key, t)}><img alt="" src="/tools/about.svg"/></span>
         </label>
       ))}
 
@@ -961,7 +961,7 @@ function LogicGameplayEditor({ value, onChange }: {
               onChange={e => updateKey(key, e.target.checked)}
             />
             {labelForExtraPropertyL10n(key, t)}{' '}
-            <span className="field-help" aria-label={tooltipForExtraPropertyL10n(key, t)}>ⓘ</span>
+            <span className="field-help" aria-label={tooltipForExtraPropertyL10n(key, t)}><img alt="" src="/tools/about.svg"/></span>
           </label>
         ))}
       </div>

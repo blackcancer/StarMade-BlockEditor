@@ -42,8 +42,8 @@ export function toRenderBlock(block: BlockDef): BlockDefinition {
 export function orientationCount(style: number): number { return [6, 12, 24, 6, 8, 8, 24][style] ?? 6; }
 
 /** Read the texture of a displayed face using the same orientation mapping as the native renderer. */
-export function selectedTexture(block: BlockDef, face: number, orientation: number): number {
-  return resolveStarMadeBlockTextureId(toRenderBlock(block), face, orientation, true);
+export function selectedTexture(block: BlockDef, face: number, orientation: number, active=true): number {
+  return resolveStarMadeBlockTextureId(toRenderBlock(block), face, orientation, active);
 }
 
 /** Assign a displayed face without conflating native top/bottom with the four shared lateral faces. */

@@ -13,14 +13,18 @@ vi.mock('@react-three/fiber', () => ({
     return <div data-testid="canvas" data-frameloop={frameloop}>{children}</div>;
   },
 }));
+import {Vector3,Quaternion} from 'three';
+const position=new Vector3(3,0,0);
 const reset=vi.hoisted(()=>vi.fn());
 vi.mock('@react-three/drei', async () => {
   const {forwardRef,useImperativeHandle}=await import('react');
-  return {Grid:()=> <div/>,OrbitControls:forwardRef((_props,ref)=>{
-    useImperativeHandle(ref,()=>({reset}));
+  return {Grid:()=> <div/>,OrbitControls:forwardRef((props:{onChange:()=>void},ref)=>{
+    useEffect(()=>()=>{props.onChange()},[]);
+    useImperativeHandle(ref,()=>({reset,object:{position,quaternion:new Quaternion()},target:new Vector3(),update:vi.fn()}));
     return <div/>;
   })};
 });
+vi.mock('./nativePreview.js',()=>({inspectSurface:vi.fn(()=>vi.fn())}));
 vi.mock('./BlockMesh.js', () => ({ BlockMesh: ({ block, isActive, onReady, onError }: any) => {
   useEffect(() => { if (state.meshError) onError(state.meshError); else onReady(state.preview); }, [onReady, onError]);
   return <div data-testid="block-mesh">{block.name}:{String(isActive)}</div>;
@@ -31,7 +35,7 @@ import { BlockViewer } from './BlockViewer.js';
 const block = (patch: Partial<BlockDef> = {}) => ({ id: 1, name: 'Hull', hp: 255, textureId: [1],
   individualSides: 1, blockStyle: 0, slab: 0, slabIds: [], lightSource: false,
   lightSourceColor: [1, 1, 1, 1], extraProperties: {}, ...patch } as BlockDef);
-const bundle = (warnings: string[] = []) => ({ manifest: { revision: '1', warnings }, pack: {}, shaders: {}, dispose: vi.fn() } as unknown as RenderAssets);
+const bundle = (warnings: string[] = []) => ({ manifest: { revision: '1', warnings,layers:[{layer:0,url:'/page.png'}] }, pack: {}, shaders: {}, dispose: vi.fn() } as unknown as RenderAssets);
 beforeEach(() => {
   useI18nStore.getState().setLocale('en');
   state.invalidate.mockReset(); state.load.mockReset(); state.capture.mockReset(); state.webgl = true; state.meshError = null; state.canvasError = false;
@@ -42,6 +46,38 @@ beforeEach(() => {
 afterEach(() => { cleanup(); useI18nStore.getState().setLocale('en'); vi.restoreAllMocks(); });
 
 describe('native viewport loading and diagnostics', () => {
+  it('changes view without rotating the block and supports windowed fullscreen',async()=>{
+    useBlockStore.setState({draft:block()});
+    const {container}=render(<BlockViewer/>);
+    const viewer=container.querySelector<HTMLElement>('[data-renderer]')!;
+    fireEvent.click(screen.getByTitle('Floor grid'));
+    expect(screen.getByTitle('Floor grid').getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByTitle('Floor grid'));
+    fireEvent.click(screen.getByTitle('Background'));
+    expect(viewer.style.background).not.toBe('rgb(13, 17, 23)');
+    fireEvent.click(screen.getByTitle('Reset camera'));reset.mockClear();
+    fireEvent.click(screen.getByTitle('Camera orientation · FRONT'));
+    expect(position.z).toBeCloseTo(3);
+    fireEvent.click(screen.getByTitle('Camera orientation · BOTTOM'));
+    expect(position.y).toBeCloseTo(-3);
+    expect(screen.getByTitle('Floor grid').getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByTitle('Floor grid'));
+    expect(useBlockStore.getState().orientation).toBe(0);
+    fireEvent.click(screen.getByTitle('Full screen'));
+    expect(viewer.classList.contains('expanded')).toBe(true);
+    fireEvent.keyDown(window,{key:'a'});
+    fireEvent.keyDown(window,{key:'Escape'});
+    expect(viewer.classList.contains('expanded')).toBe(false);
+    viewer.requestFullscreen=vi.fn().mockRejectedValue(new Error('unsupported'));
+    fireEvent.click(screen.getByTitle('Full screen'));
+    await waitFor(()=>expect(viewer.classList.contains('expanded')).toBe(true));
+    fireEvent.click(screen.getByTitle('Full screen'));
+    Object.defineProperty(document,'fullscreenElement',{value:viewer,configurable:true});
+    document.exitFullscreen=vi.fn();
+    fireEvent.click(screen.getByTitle('Full screen'));
+    expect(document.exitFullscreen).toHaveBeenCalledOnce();
+    Object.defineProperty(document,'fullscreenElement',{value:null,configurable:true});
+  });
   it('resets the orbit camera only while the viewer is mounted',()=>{
     const view=render(<BlockViewer/>);
     window.dispatchEvent(new Event('be-reset-camera'));
@@ -60,6 +96,9 @@ describe('native viewport loading and diagnostics', () => {
     useConfigStore.setState({ isValid: true }); useBlockStore.setState({ draft: block() });
     const view = render(<BlockViewer />);
     await waitFor(() => expect(screen.getByTestId('block-mesh').textContent).toBe('Hull:true'));
+    act(()=>useBlockStore.setState({inspectFace:2}));
+    act(()=>useBlockStore.setState({inspectFace:-1}));
+    expect(useBlockStore.getState().faceSheets.get(0)).toBe('/page.png');
     expect(screen.getByRole('status').textContent).toContain('Normal material layer 0 is missing.');
     expect(state.load.mock.calls[0][0]).toMatchObject({ size: 64, pack: 'Default', layers: [0] });
     act(() => window.dispatchEvent(new Event('atlas-imported')));

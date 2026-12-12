@@ -34,6 +34,7 @@ function resources(root: Object3D, geometries: Set<BufferGeometry>, materials: S
   });
 }
 
+/* Construct only the outline on hover. The preview keeps its materials and camera. */
 function highlight(geometry: BufferGeometry, face: number): LineSegments {
   const faces = geometry.userData.starMadeShapeFaces as StarMadeEncodedCubeShapeFace[];
   const positions = geometry.getAttribute('position');
@@ -51,6 +52,21 @@ function highlight(geometry: BufferGeometry, face: number): LineSegments {
   const lines = new LineSegments(edges, new LineBasicMaterial({ color: 0xffcc55, depthTest: false }));
   lines.name = 'selected-face'; lines.renderOrder = 10;
   return lines;
+}
+
+/**
+ * Mount a temporary outline on an encoded shape. LOD models do not expose cube faces.
+ */
+export function inspectSurface(root:Group,face:number){
+  const mesh=root.getObjectByName('native-block-mesh');
+  if(!(mesh instanceof Mesh)) return;
+  const outline=highlight(mesh.geometry,face);
+  root.add(outline);
+  return ()=>{
+    outline.removeFromParent();
+    outline.geometry.dispose();
+    (outline.material as Material).dispose();
+  };
 }
 
 /** Create a native cube or LOD preview from the current draft; construction failures retain no owned GPU resources. */

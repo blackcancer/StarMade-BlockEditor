@@ -35,6 +35,38 @@ describe('App', () => {
   });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+  it('applies density and font preferences', async()=>{
+    configured();render(<App/>);
+    fireEvent.click(screen.getByText('Settings'));
+    fireEvent.change(screen.getByLabelText('Density'),{target:{value:'compact'}});
+    fireEvent.change(screen.getByLabelText('Text size'),{target:{value:'18'}});
+    expect(document.documentElement.style.fontSize).toBe('18px');
+    expect(document.querySelector('.app-root')?.getAttribute('data-density')).toBe('compact');
+    await screen.findByRole('option',{name:'Custom'});
+    fireEvent.keyDown(screen.getByText('Settings'),{key:'a'});
+    fireEvent.keyDown(screen.getByText('Settings'),{key:'Escape'});
+    expect(document.querySelector('details.header-settings')?.hasAttribute('open')).toBe(false);
+  });
+  it('follows changes in the visual viewport while the keyboard is open',()=>{
+    const viewport=Object.assign(new EventTarget(),{height:400,offsetTop:10});
+    vi.stubGlobal('visualViewport',viewport);
+    render(<App/>);
+    const root=document.querySelector<HTMLElement>('.app-root')!;
+    expect(root.style.height).toBe('400px');
+    viewport.height=540;
+    act(()=>{viewport.dispatchEvent(new Event('resize'))});
+    expect(root.style.height).toBe('540px');
+  });
+  it('keeps the Workshop dialog mounted through a mobile resize',()=>{
+    configured();
+    const media={matches:false,addEventListener:vi.fn(),removeEventListener:vi.fn()};
+    vi.mocked(window.matchMedia).mockReturnValue(media as unknown as MediaQueryList);
+    render(<App/>);
+    fireEvent.click(screen.getByText('Workshop'));
+    const session=screen.getByRole('dialog');
+    act(()=>media.addEventListener.mock.calls[0][1]({matches:true}));
+    expect(screen.getByRole('dialog')).toBe(session);
+  });
   it('separates selection and draft state on desktop',()=>{
     configured();
     vi.stubGlobal('fetch',vi.fn().mockResolvedValue(response({packs:[]})));
@@ -77,6 +109,7 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByText('✓ StarMade')).toBeTruthy();
     expect(screen.getByText('2 blocks')).toBeTruthy();
+    fireEvent.click(screen.getByText('Settings'));
     await screen.findByRole('option', { name: 'Custom' });
     expect(fetch).toHaveBeenCalledWith('/api/textures/packs?size=256');
     fireEvent.click(screen.getByTitle('Reload blocks from disk'));
@@ -89,6 +122,7 @@ describe('App', () => {
 
   it('delegates atlas and pack writes to the shared checked configuration hook', async () => {
     configured(); render(<App />);
+    fireEvent.click(screen.getByText('Settings'));
     await screen.findByRole('option', { name: 'Custom' });
     fireEvent.change(screen.getByTitle('Texture resolution'), { target: { value: '128' } });
     expect(mocks.saveConfig).toHaveBeenLastCalledWith({ atlasSize: 128, texturePack: 'Default' });
@@ -138,6 +172,7 @@ describe('App', () => {
     configured(); vi.mocked(fetch).mockReturnValueOnce(new Promise(resolve => { resolveOld = resolve; }));
     render(<App />);
     act(() => useConfigStore.setState({ starmadeDir: '/Other' }));
+    fireEvent.click(screen.getByText('Settings'));
     await screen.findByRole('option', { name: 'Custom' });
     await act(async () => resolveOld(response({ packs: [{ name: 'Stale' }] })));
     expect(screen.queryByRole('option', { name: 'Stale' })).toBeNull();

@@ -77,11 +77,11 @@ export function ViewerColumn({ visible = true }: { visible?: boolean }) {
             <Action command="previous"
               onClick={() => setOrientation((orientation - 1 + maxOrient) % maxOrient)}
               title={t.viewer.prevOrientation}
-            >◀</Action>
+            ><img alt="" src="/tools/previous.svg"/></Action>
             <Action command="next"
               onClick={() => setOrientation((orientation + 1) % maxOrient)}
               title={t.viewer.nextOrientation}
-            >▶</Action>
+            ><img alt="" src="/tools/next.svg"/></Action>
           </div>
 
           {/* Active state preview toggle — single button replacing checkbox+button duo.

@@ -64,6 +64,22 @@ describe('FaceSelector', () => {
     expect(container.textContent).toBe('');
   });
 
+  it('uses the existing atlas image for six faces and previews focus independently of the picker',()=>{
+    useBlockStore.setState({draft:block(),previewActive:true,faceSheets:new Map([[0,'/page.png']])});
+    const {container}=render(<FaceSelector/>);
+    expect(container.querySelectorAll('.face-tile')).toHaveLength(6);
+    const front=screen.getByTitle('FRONT');
+    expect(front.querySelector<HTMLElement>('.face-tile')?.style.backgroundImage).toContain('/page.png');
+    fireEvent.focus(front);
+    expect(useBlockStore.getState().inspectFace).toBe(0);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.blur(front);
+    expect(useBlockStore.getState().inspectFace).toBe(-1);
+    fireEvent.mouseEnter(front);
+    fireEvent.mouseLeave(front);
+    expect(useBlockStore.getState().inspectFace).toBe(-1);
+    useBlockStore.setState({faceSheets:new Map()});
+  });
   it('updates one face in independent mode and clears the picker', () => {
     useBlockStore.setState({ draft: block({ individualSides: 6 }), highlightFace: -1 });
     render(<FaceSelector />);

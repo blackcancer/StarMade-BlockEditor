@@ -248,6 +248,8 @@ interface BlockStore {
    * Highlighted face index for texture face editing (0=front…5=left, -1=none).
    * Set when the user opens the atlas picker for a specific face.
    */
+  inspectFace: number;
+  faceSheets: ReadonlyMap<number,string>;
   highlightFace:     number;
   /** Set the highlighted face index. */
   setHighlightFace:  (n: number) => void;
@@ -336,6 +338,8 @@ export const useBlockStore = create<BlockStore>((set, get) => ({
   setOrientation:   (orientation) => set({ orientation }),
   previewActive:    true,
   setPreviewActive: (previewActive) => set({ previewActive }),
+  inspectFace:-1,
+  faceSheets:new Map(),
   highlightFace:    -1,
   setHighlightFace: (highlightFace) => set({ highlightFace }),
 

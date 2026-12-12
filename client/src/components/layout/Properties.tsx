@@ -16,6 +16,7 @@
  * @version 1.0.0
  */
 
+import { PropertyBook, extraPage } from './PropertyBook.js';
 import { Action } from '../layout/command.js';
 import React from 'react';
 import { useBlockStore, type BlockDef } from '../../store/blockStore.js';
@@ -134,6 +135,12 @@ export function Properties() {
     ['animated',       'animated'],
   ];
 
+  const extras=(page:ReturnType<typeof extraPage>)=>{
+    const value=Object.fromEntries(Object.entries(draft.extraProperties??{}).filter(([key])=>extraPage(key)===page));
+    if(page!=='advanced' && !Object.keys(value).length) return null;
+    return <ExtraPropertiesEditor value={value} blocks={blocks}
+      onChange={next=>updateDraft({extraProperties:{...draft.extraProperties,...next}})}/>;
+  };
   return (
     <aside className="properties">
 
@@ -147,112 +154,63 @@ export function Properties() {
           {draft.isDeprecated && <span className="badge badge-deprecated">{t.properties.badgeDeprecated}</span>}
         </div>
         <div className="quick-tools">
-          <Action command="undo" disabled={!undo} title={t.tools.undo} onClick={() => travel(-1)}>↶</Action>
-          <Action command="redo" disabled={!redo} title={t.tools.redo} onClick={() => travel(1)}>↷</Action>
+          <Action command="undo" disabled={!undo} title={t.tools.undo} onClick={() => travel(-1)}><img alt="" src="/tools/undo.svg"/></Action>
+          <Action command="redo" disabled={!redo} title={t.tools.redo} onClick={() => travel(1)}><img alt="" src="/tools/redo.svg"/></Action>
           <Action command="duplicate" disabled={saving || isDirty} onClick={() => {
             if (window.confirm(t.tools.confirm)) void duplicate(draft.id);
           }}>{t.tools.duplicate}</Action>
         </div>
         <div className="properties-id">
-          {draft.isCustom ? t.properties.subtitleCustom : t.properties.subtitleVanilla}
+          #{draft.id} · {draft.xmlTypeName}
         </div>
       </div>
 
       {/* Vanilla notice */}
       {isVanilla && (
-        <div className="properties-notice">
+        <details className="properties-notice">
+          <summary><img src="/tools/warning.svg" alt=""/> {t.properties.subtitleVanilla} · {t.properties.save}</summary>
           {t.properties.vanillaNotice}
-        </div>
+        </details>
       )}
 
       {/* ── Fields ─────────────────────────────────────────────────────── */}
-      <div className="properties-body">
-
-        {/* Identity */}
-        <section>
-          <h4>{t.section.identity}</h4>
-          <Field label={t.field.name.label} tooltip={t.field.name.tooltip}>
+      <PropertyBook key={draft.id} draft={draft} saved={selectedBlock!} content={{
+        general: <div data-fields="name description">
+          <div data-prop="name"><Field label={t.field.name.label} tooltip={t.field.name.tooltip}>
             <input value={draft.name} onChange={e => onChange('name', e.target.value)} />
-          </Field>
-          <Field label={t.field.icon.label} tooltip={t.field.icon.tooltip}>
-            <IconField icon={draft.icon} onChange={icon => updateDraft({ icon })} />
-          </Field>
-          <Field label={t.field.description.label} tooltip={t.field.description.tooltip}>
+          </Field></div>
+          <div data-prop="description"><Field label={t.field.description.label} tooltip={t.field.description.tooltip}>
             <textarea value={draft.description} rows={3} onChange={e => onChange('description', e.target.value)} />
-          </Field>
-        </section>
-
-        {/* Stats */}
-        <section>
-          <h4>{t.section.stats}</h4>
-          <Field label={t.field.hp.label}    tooltip={t.field.hp.tooltip}>
-            <input type="number" value={draft.hp}     min={0}           onChange={e => onChange('hp',     +e.target.value)} />
-          </Field>
-          <Field label={t.field.mass.label}  tooltip={t.field.mass.tooltip}>
-            <input type="number" value={draft.mass}   step={0.01} min={0} onChange={e => onChange('mass',   +e.target.value)} />
-          </Field>
-          <Field label={t.field.volume.label} tooltip={t.field.volume.tooltip}>
-            <input type="number" value={draft.volume} step={0.01} min={0} onChange={e => onChange('volume', +e.target.value)} />
-          </Field>
-          <Field label={t.field.price.label} tooltip={t.field.price.tooltip}>
-            <input type="number" value={draft.price}  min={0}           onChange={e => onChange('price',  +e.target.value)} />
-          </Field>
-          <Field label={t.field.armor.label} tooltip={t.field.armor.tooltip}>
-            <input type="number" value={draft.armor}  step={0.01} min={0} max={1} onChange={e => onChange('armor', +e.target.value)} />
-          </Field>
-          {/* All armor types remain editable, including zero values. */}
-            <Field label={t.field.effectArmor.label} tooltip={t.field.effectArmor.tooltip}>
-              <div className="effect-armor-grid">
-                {EFFECT_ARMOR_TYPES.map(type => (
-                  <label key={type}>
-                    <span>{damageLabels[type]}</span>
-                    <input
-                      type="number"
-                      step={0.01}
-                      min={0}
-                      value={draft.effectArmor?.[type] ?? 0}
-                      onChange={e => updateDraft({
-                        effectArmor: { ...(draft.effectArmor ?? {}), [type]: +e.target.value },
-                      })}
-                    />
-                  </label>
-                ))}
-              </div>
-            </Field>
-        </section>
-
-        {/* Shape */}
-        <section>
-          <h4>{t.section.shape}</h4>
-          <Field label={t.field.blockStyle.label} tooltip={t.field.blockStyle.tooltip}>
+          </Field></div>
+          <p>{draft.isCustom ? t.properties.subtitleCustom : t.properties.subtitleVanilla}</p>
+          <p>{t.ribbon.category} · {String(draft.extraProperties?.InventoryGroup || getBlockStyleName(draft.blockStyle,t))}</p>
+        </div>,
+        appearance: <div data-fields={['icon blockStyle slab individualSides textureId lodShapeFromFar lightSourceColor',...renderingFlags.map(([k])=>k)].join(' ')}>
+          <div data-prop="icon"><Field label={t.field.icon.label} tooltip={t.field.icon.tooltip}>
+            <IconField icon={draft.icon} onChange={icon => updateDraft({ icon })} />
+          </Field></div>
+          <div data-prop="blockStyle"><Field label={t.field.blockStyle.label} tooltip={t.field.blockStyle.tooltip}>
             <select value={draft.blockStyle} onChange={e => onChange('blockStyle', +e.target.value)}>
               {BLOCK_STYLES.map(s => (
                 <option key={s} value={s}>{getBlockStyleName(s, t)}</option>
               ))}
             </select>
-          </Field>
-          <Field label={t.field.slab.label} tooltip={t.field.slab.tooltip}>
+          </Field></div>
+          <div data-prop="slab"><Field label={t.field.slab.label} tooltip={t.field.slab.tooltip}>
             <select value={draft.slab ?? 0} onChange={e => onChange('slab', +e.target.value)}>
               {getSlabOptions(t).map(o => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
-          </Field>
-          <Field label={t.field.individualSides.label} tooltip={t.field.individualSides.tooltip}>
+          </Field></div>
+          <div data-prop="individualSides"><Field label={t.field.individualSides.label} tooltip={t.field.individualSides.tooltip}>
             <select value={draft.individualSides} onChange={e => onChange('individualSides', +e.target.value)}>
               {getIndSidesOptions(t).map(o => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
-          </Field>
-          <Field label={t.field.computerRef.label} tooltip={t.field.computerRef.tooltip}>
-            <BlockIdSelect blocks={blocks} value={draft.computerReference} onChange={id => onChange('computerReference', id)} allowNone />
-          </Field>
-        </section>
-
-        {/* Rendering / Texture */}
-        <section>
-          <h4>{t.section.rendering}</h4>
+          </Field></div>
+          <p>{t.ribbon.textures} · {draft.textureId.join(", ")}</p>
           <div className="flags-grid">
             {renderingFlags.map(([field, labelKey]) => {
               const entry   = t.flag[labelKey];
@@ -265,51 +223,16 @@ export function Properties() {
                     checked={draft[field] as boolean}
                     onChange={e => onChange(field as string, e.target.checked)}
                   />
-                  {label} <span className="field-help" aria-label={tooltip}>ⓘ</span>
+                  {label} <span className="field-help" aria-label={tooltip}><img alt="" src="/tools/about.svg"/></span>
                 </label>
               );
             })}
           </div>
-          <Field label={t.field.lodShapeFromFar.label} tooltip={t.field.lodShapeFromFar.tooltip}>
+          <div data-prop="lodShapeFromFar"><Field label={t.field.lodShapeFromFar.label} tooltip={t.field.lodShapeFromFar.tooltip}>
             <input type="number" min={0} value={draft.lodShapeFromFar} onChange={e => onChange('lodShapeFromFar', +e.target.value)} />
-          </Field>
-        </section>
-
-        {/* Additional BlockConfig properties */}
-        <section>
-          <h4>{t.section.extra}</h4>
-          <ExtraPropertiesEditor
-            value={draft.extraProperties ?? {}}
-            blocks={blocks}
-            onChange={extraProperties => updateDraft({ extraProperties })}
-          />
-        </section>
-
-        {/* Flags */}
-        <section>
-          <h4>{t.section.flags}</h4>
-          <div className="flags-grid">
-            {generalFlags.map(([field, labelKey]) => {
-              const entry   = t.flag[labelKey];
-              const label   = entry.label;
-              const tooltip = entry.tooltip;
-              return (
-                <label key={field as string} className="flag-toggle" title={tooltip}>
-                  <input
-                    type="checkbox"
-                    checked={draft[field] as boolean}
-                    onChange={e => onChange(field as string, e.target.checked)}
-                  />
-                  {label} <span className="field-help" aria-label={tooltip}>ⓘ</span>
-                </label>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Light Color — only when lightSource is enabled */}
-        {showLightColor && (
-          <section>
+          </Field></div>
+          {showLightColor && (
+          <div>
             <h4>{t.section.lightColor}</h4>
             <Field label={t.field.lightColor.label} tooltip={t.field.lightColor.tooltip}>
               <div className="color-editor">
@@ -371,12 +294,77 @@ export function Properties() {
                 ))}
               </div>
             </Field>
-          </section>
+          </div>
         )}
 
-        {/* Variants — only when at least one variant list is non-empty */}
-        {hasVariants && (
-          <section>
+
+          {extras('appearance')}
+        </div>,
+        physics: <div data-fields="hp mass volume armor effectArmor">
+          <div data-prop="hp"><Field label={t.field.hp.label}    tooltip={t.field.hp.tooltip}>
+            <input type="number" value={draft.hp}     min={0}           onChange={e => onChange('hp',     +e.target.value)} />
+          </Field></div>
+          <div data-prop="mass"><Field label={t.field.mass.label}  tooltip={t.field.mass.tooltip}>
+            <input type="number" value={draft.mass}   step={0.01} min={0} onChange={e => onChange('mass',   +e.target.value)} />
+          </Field></div>
+          <div data-prop="volume"><Field label={t.field.volume.label} tooltip={t.field.volume.tooltip}>
+            <input type="number" value={draft.volume} step={0.01} min={0} onChange={e => onChange('volume', +e.target.value)} />
+          </Field></div>
+          <div data-prop="armor"><Field label={t.field.armor.label} tooltip={t.field.armor.tooltip}>
+            <span className="with-unit"><input type="number" value={draft.armor}  step={0.01} min={0} max={1} onChange={e => onChange('armor', +e.target.value)} /><small>{Math.round(draft.armor*100)} %</small></span>
+          </Field></div>
+          <div data-prop="effectArmor"><Field label={t.field.effectArmor.label} tooltip={t.field.effectArmor.tooltip}>
+              <div className="effect-armor-grid">
+                {EFFECT_ARMOR_TYPES.map(type => (
+                  <label key={type}>
+                    <span>{damageLabels[type]}</span>
+                    <input
+                      type="number"
+                      step={0.01}
+                      min={0}
+                      value={draft.effectArmor?.[type] ?? 0}
+                      onChange={e => updateDraft({
+                        effectArmor: { ...(draft.effectArmor ?? {}), [type]: +e.target.value },
+                      })}
+                    />
+                  </label>
+                ))}
+              </div>
+            </Field></div>
+          {extras('physics')}
+        </div>,
+        gameplay: <div data-fields={generalFlags.map(([k])=>k).join(' ')}>
+          <div className="flags-grid">
+            {generalFlags.map(([field, labelKey]) => {
+              const entry   = t.flag[labelKey];
+              const label   = entry.label;
+              const tooltip = entry.tooltip;
+              return (
+                <label key={field as string} className="flag-toggle" title={tooltip}>
+                  <input
+                    type="checkbox"
+                    checked={draft[field] as boolean}
+                    onChange={e => onChange(field as string, e.target.checked)}
+                  />
+                  {label} <span className="field-help" aria-label={tooltip}><img alt="" src="/tools/about.svg"/></span>
+                </label>
+              );
+            })}
+          </div>
+          {extras('gameplay')}
+        </div>,
+        craft: <div data-fields="price">
+          <div data-prop="price"><Field label={t.field.price.label} tooltip={t.field.price.tooltip}>
+            <span className="with-unit"><input type="number" value={draft.price}  min={0}           onChange={e => onChange('price',  +e.target.value)} /><small>{t.ribbon.credits}</small></span>
+          </Field></div>
+          {extras('craft')}
+        </div>,
+        links: <div data-fields="computerReference slabIds styleIds">
+          <div data-prop="computerReference"><Field label={t.field.computerRef.label} tooltip={t.field.computerRef.tooltip}>
+            <BlockIdSelect blocks={blocks} value={draft.computerReference} onChange={id => onChange('computerReference', id)} allowNone />
+          </Field></div>
+          {hasVariants && (
+          <div>
             <h4>{t.section.variants}</h4>
             {draft.slabIds.length > 0 && (
               <Field label={t.field.slabIds.label} tooltip={t.field.slabIds.tooltip}>
@@ -388,10 +376,14 @@ export function Properties() {
                 <VariantSelector ids={draft.styleIds} options={blockOptions} onChange={ids => updateDraft({ styleIds: ids })} />
               </Field>
             )}
-          </section>
+          </div>
         )}
-
-      </div>
+          {extras('links')}
+        </div>,
+        advanced: <div data-fields="">
+          {extras('advanced')}
+        </div>,
+      }}/>
 
       {/* Error */}
       {error && <div className="properties-error" role="alert">
@@ -404,40 +396,40 @@ export function Properties() {
         {/* Override vanilla — promote a vanilla block to the custom file for deep modding */}
         {isVanilla && (
           <button
-            className="btn-secondary btn-override"
+            aria-label={t.properties.overrideVanilla} className="btn-secondary btn-override"
             disabled={saving}
             title={t.properties.overrideVanillaTooltip}
             onClick={save}
           >
-            {t.properties.overrideVanilla}
+            <img alt="" src="/tools/duplicate.svg"/><span>{t.properties.overrideVanilla}</span>
           </button>
         )}
 
         {draft.isCustom && (
           <Action command="delete"
-            className="btn-delete"
+            aria-label={t.properties.delete} className="btn-delete"
             disabled={saving}
             title={t.properties.deleteTooltip(draft.name)}
             onClick={() => {
               if (window.confirm(t.properties.deleteConfirm(draft.name))) deleteBlock(draft);
             }}
           >
-            {t.properties.delete}
+            <img alt="" src="/tools/delete.svg"/><span>{t.properties.delete}</span>
           </Action>
         )}
         <button
-          className="btn-revert"
+          title={t.properties.revert} aria-label={t.properties.revert} className="btn-revert"
           disabled={!isDirty || saving}
           onClick={() => selectBlock(selectedBlock)}
         >
-          {t.properties.revert}
+          <img alt="" src="/tools/undo.svg"/><span>{t.properties.revert}</span>
         </button>
         <Action command="save"
-          className="btn-save"
+          aria-label={t.properties.save} className="btn-save"
           disabled={!isDirty || saving}
           onClick={save}
         >
-          {t.properties.save}
+          <img alt="" src="/tools/save.svg"/><span>{t.properties.save}</span>
         </Action>
       </div>
 

@@ -221,7 +221,7 @@ export function AtlasPicker({ start, selectedTileId, onSelect, onClose }: AtlasP
         </div>}
         <div className="atlas-picker-header">
           <span>{onSelect ? t.atlasPicker.titlePick : t.atlasPicker.titleManager}</span>
-          <button autoFocus={!start} onClick={onClose} aria-label={t.atlasPicker.closeLabel}>{t.atlasPicker.close}</button>
+          <button autoFocus={!start} onClick={onClose} aria-label={t.atlasPicker.closeLabel}><img alt="" src="/tools/close.svg"/></button>
         </div>
         <div className="atlas-picker-canvas-wrap">
           <canvas
@@ -269,7 +269,7 @@ export function AtlasPicker({ start, selectedTileId, onSelect, onClose }: AtlasP
                 onClick={refreshAtlas}
                 disabled={importing}
               >
-                ↺ {t.atlasPicker.reload}
+                <img alt="" src="/tools/reload.svg"/> {t.atlasPicker.reload}
               </button>
               <span>{t.atlasPicker.importAtlasDesc(PAGE_COLS * atlasSize, PAGE_COLS, PAGE_ROWS)}</span>
               <select value={mapKind} onChange={e => setMapKind(e.target.value as 'diffuse' | 'normal')}>
