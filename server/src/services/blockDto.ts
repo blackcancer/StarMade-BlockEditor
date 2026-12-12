@@ -1,6 +1,6 @@
 /** @fileoverview Explicit bridge between immutable Decoder models and the editor's JSON contract. */
 import { BlockConfig, BlockDefinition, type BlockDefinitionUpdate } from 'starmade-decoder';
-import { XMLBuilder, XMLParser } from 'fast-xml-parser';
+import { XMLBuilder } from 'fast-xml-parser';
 import type { BlockDef } from '../api/blocks.js';
 
 /** Editor names mapped to the corresponding persisted Decoder fields. */
@@ -36,7 +36,6 @@ const booleans = new Set(['isPlacable', 'inShop', 'hasOrientation', 'canActivate
 const integers = new Set(['icon', 'hp', 'price', 'blockStyle', 'slab', 'computerReference', 'individualSides', 'lodShapeFromFar']);
 const limits: Record<string, number> = { icon: 32767, hp: 2147483647, price: Number.MAX_SAFE_INTEGER,
   blockStyle: 6, slab: 3, computerReference: 4094, individualSides: 6, lodShapeFromFar: 2 };
-const parser = new XMLParser({ ignoreAttributes: false, parseTagValue: false, trimValues: false, isArray: name => name === 'Block' });
 const builder = new XMLBuilder({ ignoreAttributes: false, format: false });
 /** XML 1.0 forbids control characters and lone UTF-16 surrogates. */
 const invalidXmlText = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/u;
@@ -47,7 +46,7 @@ function same(left: unknown, right: unknown): boolean { return JSON.stringify(le
 function record(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 /** Reads a source-preserving public Decoder export, never private WeakMap internals. */
 function xmlNode(block: BlockDefinition): Record<string, unknown> {
-  return parser.parse(BlockConfig.fromBlocks([block]).toXml()).Config.Element.General.Custom.Block[0];
+  return block.toXmlNode();
 }
 
 /** Projects unknown fields and advanced XML names expected by existing property panels. */

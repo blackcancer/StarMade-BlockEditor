@@ -55,6 +55,10 @@ export function Properties() {
   const error         = useBlockStore(s => s.error);
   const saving = useBlockStore(s => s.saving);
 
+  const draftId = draft?.id;
+  const blockOptions = React.useMemo(() =>
+    blocks.filter(b => b.id !== draftId).sort((a, b) => a.id - b.id), [blocks, draftId]);
+
   if (!draft) {
     return (
       <aside className="properties empty">
@@ -68,7 +72,6 @@ export function Properties() {
   const errorDetail = error ? technicalDetail(error, t) : null;
   const damageLabels: Record<string, string> = { Heat: t.field.damageHeat, Kinetic: t.field.damageKinetic, EM: t.field.damageEM };
   const isVanilla    = !draft.isCustom;
-  const blockOptions = blocks.filter(b => b.id !== draft.id).sort((a, b) => a.id - b.id);
   const lightHex     = rgbaToHex(draft.lightSourceColor);
 
   const displayName  = displayBlockName(draft);

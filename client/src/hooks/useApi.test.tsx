@@ -70,6 +70,25 @@ describe('API workflows with revisions and error preservation', () => {
     useBlockStore.setState({ blocks: [], selectedBlock: null, draft: null, isDirty: false, loading: false, error: null, catalogRevision: null, saving: false });
   });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+  it('reuses unchanged catalogue objects on conditional reload without replacing edits', async () => {
+    valid();
+    const draft = selected();
+    const { blocks } = useBlockStore.getState();
+    vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 304, headers: { ETag: '"r1"' } }));
+    render(<Harness />);
+    await click('reload');
+    expect(fetch).toHaveBeenCalledWith('/api/blocks', { headers: { 'If-None-Match': '"r1"', 'Cache-Control': 'max-age=0' } });
+    expect(useBlockStore.getState().blocks).toBe(blocks);
+    expect(useBlockStore.getState().draft).toBe(draft);
+    expect(useBlockStore.getState().error).toBeNull();
+  });
+  it('rejects a 304 without a local catalogue', async () => {
+    valid();
+    vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 304 }));
+    render(<Harness />);
+    await click('reload');
+    expect(useBlockStore.getState().error).toContain('HTTP 304');
+  });
   it('loads initial configuration defaults without fetching an invalid catalogue', async () => {
     vi.mocked(fetch).mockResolvedValue(response({})); render(<Harness autoload />);
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());

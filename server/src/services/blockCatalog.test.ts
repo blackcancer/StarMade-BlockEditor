@@ -30,6 +30,17 @@ describe('Decoder catalogue persistence', () => {
     expect(fs.existsSync(path.dirname(custom))).toBe(false);
   });
 
+  it('reuses vanilla across custom edits and revalidates the same bytes after a timestamp change', () => {
+    const first = getCatalogue(root);
+    fs.utimesSync(vanilla, new Date(5000), new Date(5000));
+    expect(getCatalogue(root)).toBe(first);
+    const second = mutateCatalogue(root, first.revision, { kind: 'update', id: 1, patch: { hp: 123 } });
+    expect(second.vanilla).toBe(first.vanilla);
+    expect(second.blocks.get(1)!.hp).toBe(123);
+    fs.unlinkSync(custom);
+    expect(getCatalogue(root).blocks.get(1)!.hp).toBe(100);
+  });
+
   it('promotes a block, preserves exact vanilla/mapping bytes and keeps source extensions across restart', () => {
     const snapshot = getCatalogue(root);
     const updated = mutateCatalogue(root, snapshot.revision, { kind: 'update', id: 1, patch: { hp: 101 } });

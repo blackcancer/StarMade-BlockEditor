@@ -50,7 +50,7 @@ function BlockBadge({ block }: { block: BlockDef }) {
  *
  * @component
  */
-function BlockCard({ block, selected, onSelect }: {
+const BlockCard = React.memo(function BlockCard({ block, selected, onSelect }: {
   block: BlockDef;
   selected: boolean;
   onSelect: (b: BlockDef) => void;
@@ -80,7 +80,7 @@ function BlockCard({ block, selected, onSelect }: {
       </span>
     </button>
   );
-}
+});
 
 // ── Sidebar ─────────────────────────────────────────────────────────────────
 
@@ -96,36 +96,35 @@ export function Sidebar({ onBlockOpen }: { onBlockOpen?: () => void }) {
   const t          = useT();
   const blocks       = useBlockStore(s => s.blocks);
   const selectedBlock = useBlockStore(s => s.selectedBlock);
-  const selectBlock   = useBlockStore(s => s.selectBlock);
   const filter       = useBlockStore(s => s.filter);
   const setFilter    = useBlockStore(s => s.setFilter);
   const loading      = useBlockStore(s => s.loading);
   const error        = useBlockStore(s => s.error);
-  const isDirty = useBlockStore(s => s.isDirty);
   const detail = error && technicalDetail(error, t);
 
-  // ── Filtered + sorted block list ────────────────────────────────────────
-  const visible = useMemo(() => {
-    return blocks
-      .filter(b => {
-        if (!filter.showDeprecated && b.isDeprecated) return false;
-        if (!filter.showCustom    && b.isCustom)      return false;
-        if (!filter.showVanilla   && !b.isCustom)     return false;
-        if (filter.search) {
-          const q = filter.search.toLowerCase();
-          return (
-            b.name.toLowerCase().includes(q) ||
-            b.xmlTypeName.toLowerCase().includes(q) ||
-            String(b.id).includes(q)
-          );
-        }
-        return true;
-      })
-      .sort((a, b) => a.id - b.id);
-  }, [blocks, filter]);
+  const handleSelect = React.useCallback((block: BlockDef) => {
+    const { selectedBlock, isDirty, selectBlock } = useBlockStore.getState();
+    if (block.id !== selectedBlock?.id) {
+      if (isDirty && !window.confirm(t.sidebar.discardConfirm)) return;
+      selectBlock(block);
+    }
+    onBlockOpen?.();
+  }, [onBlockOpen, t]);
 
-  const customCount  = blocks.filter(b =>  b.isCustom).length;
-  const vanillaCount = blocks.filter(b => !b.isCustom).length;
+  const index = useMemo(() => [...blocks].sort((a, b) => a.id - b.id).map(block => ({
+    block, name: block.name.toLowerCase(), type: block.xmlTypeName.toLowerCase(), id: String(block.id),
+  })), [blocks]);
+  const visible = useMemo(() => {
+    const query = filter.search.toLowerCase();
+    return index.filter(({ block, name, type, id }) => {
+      if (!filter.showDeprecated && block.isDeprecated) return false;
+      if (!filter.showCustom && block.isCustom) return false;
+      if (!filter.showVanilla && !block.isCustom) return false;
+      return !query || name.includes(query) || type.includes(query) || id.includes(query);
+    });
+  }, [index, filter]);
+  const customCount = useMemo(() => blocks.filter(b => b.isCustom).length, [blocks]);
+  const vanillaCount = blocks.length - customCount;
 
   return (
     <aside className="sidebar">
@@ -163,18 +162,12 @@ export function Sidebar({ onBlockOpen }: { onBlockOpen?: () => void }) {
 
       {/* List */}
       <div className="sidebar-list">
-        {visible.map(block => (
+        {visible.map(({ block }) => (
           <BlockCard
             key={block.id}
             block={block}
             selected={selectedBlock?.id === block.id}
-            onSelect={block => {
-              if (block.id !== selectedBlock?.id) {
-                if (isDirty && !window.confirm(t.sidebar.discardConfirm)) return;
-                selectBlock(block);
-              }
-              onBlockOpen?.();
-            }}
+            onSelect={handleSelect}
           />
         ))}
         {!loading && visible.length === 0 && (

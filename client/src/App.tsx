@@ -192,7 +192,7 @@ export function App() {
   const [panel, setPanel] = React.useState<WorkspacePanel>('blocks');
   const previewPanel = React.useRef<HTMLDivElement>(null);
   const focusPreview = React.useRef(false);
-  const openBlock = () => { focusPreview.current = compact; setPanel('preview'); };
+  const openBlock = React.useCallback(() => { focusPreview.current = compact; setPanel('preview'); }, [compact]);
   useEffect(() => {
     if (focusPreview.current) { previewPanel.current!.focus(); focusPreview.current = false; }
   }, [panel]);

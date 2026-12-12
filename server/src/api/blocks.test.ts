@@ -38,6 +38,15 @@ describe('blocks API routes', () => {
   let game: string;
   let app: express.Express;
 
+  it('revalidates cached lists and refreshes all row revisions after an edit', async () => {
+    const tag = await revision();
+    await request(app).get('/blocks').set('If-None-Match', tag).expect(304);
+    await request(app).put('/blocks/1').set('If-Match', tag).send({ hp: 123 }).expect(200);
+    const result = await request(app).get('/blocks').set('If-None-Match', tag).expect(200);
+    expect(result.body.find((row: {id:number}) => row.id === 1).hp).toBe(123);
+    for (const row of result.body) expect('"'+row.revision+'"').toBe(result.headers.etag);
+  });
+
   async function revision(): Promise<string> { return (await request(app).get('/blocks').expect(200)).headers.etag; }
 
   function writeFixtureFiles(): void {

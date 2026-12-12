@@ -18,7 +18,7 @@
  */
 
 import type React from 'react';
-import { useId, useState } from 'react';
+import { memo, useId, useState } from 'react';
 import type { BlockDef } from '../../store/blockStore.js';
 import { displayBlockName } from './blockDisplay.js';
 import { useT } from '../../i18n/index.js';
@@ -137,6 +137,14 @@ export function VariantSelector({ ids, options, onChange }: {
   );
 }
 
+const BlockOptions = memo(function BlockOptions({ blocks, byType }: { blocks: BlockDef[]; byType: boolean }) {
+  return <>{blocks.map(block => (
+    <option key={block.id} value={byType ? block.xmlTypeName : block.id}>
+      {displayBlockName(block)}
+    </option>
+  ))}</>;
+});
+
 // ── BlockTypeSelect ───────────────────────────────────────────────────────────
 
 /**
@@ -168,11 +176,7 @@ export function BlockTypeSelect({ blocks, value, onChange }: {
   return (
     <select value={value} onChange={e => onChange(e.target.value)}>
       <option value="">{t.none}</option>
-      {blocks.map(block => (
-        <option key={block.id} value={block.xmlTypeName}>
-          {displayBlockName(block)}
-        </option>
-      ))}
+      <BlockOptions blocks={blocks} byType />
     </select>
   );
 }
@@ -211,11 +215,7 @@ export function BlockIdSelect({ blocks, value, onChange, allowNone = false }: {
   return (
     <select value={value} onChange={e => onChange(+e.target.value)}>
       {allowNone && <option value={0}>{t.none}</option>}
-      {blocks.map(block => (
-        <option key={block.id} value={block.id}>
-          {displayBlockName(block)}
-        </option>
-      ))}
+      <BlockOptions blocks={blocks} byType={false} />
     </select>
   );
 }

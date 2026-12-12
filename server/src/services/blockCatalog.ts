@@ -27,7 +27,17 @@ export interface Catalogue {
 export type CatalogueMutation = { kind: 'create'; patch: unknown }
   | { kind: 'update'; id: number; patch: unknown } | { kind: 'delete'; id: number };
 
+// Retain only the last installation. The vanilla model is immutable and independent
+// of custom edits. Keep source bytes to recheck both inputs on every write.
+let base: { root: string; xml: Buffer; properties: Buffer; digest: string;
+  vanilla: BlockConfig; typeIds: Map<string, number> } | undefined;
 let cached: Catalogue | undefined;
+let lastStamp = '';
+
+function stamp(file: string): string {
+  const stat = fs.statSync(file, { bigint: true, throwIfNoEntry: false });
+  return stat ? [stat.dev, stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs].join(':') : '-';
+}
 const parser = new XMLParser({ ignoreAttributes: false, isArray: name => name === 'Block' });
 
 /** Reads optional custom XML without suppressing permission or IO errors. */
@@ -60,21 +70,36 @@ function parseCatalogue(xml: string, typeIds: Map<string, number>, strictCustom:
   return BlockConfig.fromXml(xml, typeIds);
 }
 
-/** Reads all inputs and hashes their exact contents, including mappings and installation identity. */
-export function getCatalogue(selectedRoot: string): Catalogue {
+/** Reuse unchanged snapshots for reads. Writes always recheck the full source bytes. */
+export function getCatalogue(selectedRoot: string, verifyBytes = false): Catalogue {
   const root = fs.realpathSync(selectedRoot);
-  const vanillaXml = fs.readFileSync(path.join(root, 'data/config/BlockConfig.xml'), 'utf8');
-  const properties = fs.readFileSync(path.join(root, 'data/config/BlockTypes.properties'), 'utf8');
+  const vanillaPath = path.join(root, 'data/config/BlockConfig.xml');
+  const mappingPath = path.join(root, 'data/config/BlockTypes.properties');
   const customPath = path.join(root, 'customBlockConfig/BlockConfigImport.xml');
+  const fingerprint = [vanillaPath, mappingPath, customPath].map(stamp).join('|');
+  if (!verifyBytes && cached?.root === root && fingerprint === lastStamp) return cached;
+
+  const xml = fs.readFileSync(vanillaPath);
+  const properties = fs.readFileSync(mappingPath);
   const customXml = optionalXml(customPath);
-  const revision = createHash('sha256').update(JSON.stringify([root, vanillaXml, properties, customXml])).digest('hex');
-  if (cached?.revision === revision) return cached;
-  const typeIds = BlockConfig._parseBlockTypes(properties);
-  const vanilla = parseCatalogue(vanillaXml, typeIds, false);
+  if (!base || base.root !== root || !xml.equals(base.xml) || !properties.equals(base.properties)) {
+    const typeIds = BlockConfig._parseBlockTypes(properties.toString());
+    const vanilla = parseCatalogue(xml.toString(), typeIds, false);
+    const digest = createHash('sha256').update(JSON.stringify([root, xml.length, properties.length]))
+      .update(xml).update(properties).digest('hex');
+    base = { root, xml, properties, digest, vanilla, typeIds };
+  }
+  const { vanilla, typeIds, digest } = base;
+  const customRevision = customXml === null ? null : createHash('sha256').update(customXml).digest('hex');
+  const revision = createHash('sha256').update(digest).update(customRevision ?? '-').digest('hex');
+  if (cached?.revision === revision) {
+    lastStamp = fingerprint;
+    return cached;
+  }
   const custom = customXml === null ? BlockConfig.fromBlocks([]) : parseCatalogue(customXml, typeIds, true);
   const blocks = new Map([...vanilla, ...custom].map(block => [block.id, block]));
-  cached = { root, revision, vanilla, custom, blocks, typeIds,
-    customRevision: customXml === null ? null : createHash('sha256').update(customXml).digest('hex') };
+  cached = { root, revision, vanilla, custom, blocks, typeIds, customRevision };
+  lastStamp = fingerprint;
   return cached;
 }
 
@@ -101,7 +126,7 @@ function persistedIdentity(block: BlockDefinition, mapping: ReadonlyMap<string, 
 
 /** Applies a mutation to custom definitions and commits only after precondition checks. */
 export function mutateCatalogue(root: string, expectedRevision: string, mutation: CatalogueMutation): Catalogue {
-  const current = getCatalogue(root);
+  const current = getCatalogue(root, true);
   if (current.revision !== expectedRevision) throw new FileConflictError();
   const custom = new Map([...current.custom].map(block => [block.id, block]));
   if (mutation.kind === 'delete') {
@@ -124,7 +149,7 @@ export function mutateCatalogue(root: string, expectedRevision: string, mutation
     custom.set(updated.id, updated);
   }
   const xml = BlockConfig.fromBlocks([...custom.values()].sort((left, right) => left.id - right.id)).toXml();
-  if (getCatalogue(root).revision !== expectedRevision) throw new FileConflictError();
+  if (getCatalogue(root, true).revision !== expectedRevision) throw new FileConflictError();
   const target = writableCustomPath(current.root);
   atomicWriteFile(target, xml, { expectedRevision: current.customRevision });
   return getCatalogue(root);

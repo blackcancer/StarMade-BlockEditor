@@ -112,11 +112,13 @@ Express app bootstrap. Registers routers, middleware, and startup cache warming.
 
 Configuration API. Validates StarMade directories, lists texture packs, and persists `SMToolConfig.json`.
 
-### `server/src/api/blocks*`
+### Block catalogue
 
-- `blocks.types.ts` defines the server/client `BlockDef` contract.
-- `blocks.core.ts` parses vanilla/custom BlockConfig XML, preserves unknown properties, serialises edits, and manages cache invalidation.
-- `blocks.ts` exposes the block router endpoints.
+- `server/src/api/blocks.ts` defines the `BlockDef` contract and routes. The list supports conditional reads and caches one JSON buffer per live snapshot.
+- `server/src/services/blockCatalog.ts` tracks source identity, shares immutable vanilla definitions across custom changes and checks source bytes before writes.
+- `server/src/services/blockDto.ts` uses Decoder's public `toXmlNode()` export for advanced fields and validates edits.
+
+See [catalogue benchmarks](PERFORMANCE.md) for reproduction steps and cache limits.
 
 Persistence invariant: vanilla edits are written to `customBlockConfig/BlockConfigImport.xml`, while unknown XML properties are preserved in `extraProperties` for round-trip safety.
 

@@ -209,10 +209,32 @@ export function getBlockIconIds(): number[] {
 
 /** Block CRUD routes; source files remain read only and mutations require If-Match. */
 export const blocksRouter = Router();
-blocksRouter.get('/', (_request, response) => {
+// The snapshot owns one serialized response. Unchanged vanilla definitions
+// also reuse their projection when a custom block changes the global revision.
+const lists = new WeakMap<Catalogue, Buffer>();
+const projections = new WeakMap<object, BlockDef>();
+function listBytes(catalogue: Catalogue): Buffer {
+  const previous = lists.get(catalogue);
+  if (previous) return previous;
+  const rows = [...catalogue.blocks.values()].sort((a, b) => a.id - b.id).map(block => {
+    let row = projections.get(block);
+    if (!row) {
+      row = dto(catalogue, block.id);
+      projections.set(block, row);
+    }
+    return { ...row, revision: catalogue.revision };
+  });
+  const bytes = Buffer.from(JSON.stringify(rows));
+  lists.set(catalogue, bytes);
+  return bytes;
+}
+
+blocksRouter.get('/', (request, response) => {
   try {
     const catalogue = getCatalogue(configuredRoot());
-    etag(response, catalogue).json([...catalogue.blocks.keys()].sort((left, right) => left - right).map(id => dto(catalogue, id)));
+    etag(response, catalogue).set('Cache-Control', 'private, no-cache');
+    if (request.fresh) { response.status(304).end(); return; }
+    response.type('application/json').send(listBytes(catalogue));
   } catch (error) { failure(response, error); }
 });
 blocksRouter.get('/:id', (request, response) => {

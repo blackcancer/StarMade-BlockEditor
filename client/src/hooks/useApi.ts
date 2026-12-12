@@ -18,8 +18,9 @@ function isCurrentCatalogue(generation: number, directory: string): boolean {
 }
 
 /** Read JSON only after checking HTTP success. */
-async function request<T>(url: string, init?: RequestInit): Promise<{ data: T; response: Response }> {
+async function request<T>(url: string, init?: RequestInit, cached?: T): Promise<{ data: T; response: Response }> {
   const response = await fetch(url, init);
+  if (response.status === 304 && cached !== undefined) return { data: cached, response };
   if (!response.ok) {
     let message = `HTTP ${response.status} ${response.statusText}`;
     try {
@@ -46,7 +47,11 @@ function applyConfig(data: ConfigData): void {
 
 /** Require the ETag used by subsequent mutations, including an empty catalogue. */
 async function readCatalogue() {
-  const { data, response } = await request<BlockDef[]>('/api/blocks');
+  const { catalogRevision, blocks } = useBlockStore.getState();
+  const init = catalogRevision
+    ? { headers: { 'If-None-Match': catalogRevision, 'Cache-Control': 'max-age=0' } }
+    : undefined;
+  const { data, response } = await request<BlockDef[]>('/api/blocks', init, init && blocks);
   if (!Array.isArray(data)) throw new Error('Invalid block catalogue.');
   const revision = response.headers.get('ETag');
   if (!revision) throw new Error('Catalogue revision missing; reload before editing.');
