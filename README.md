@@ -8,10 +8,10 @@ All six languages share a tested set of translations, including error messages, 
 
 ## Packaged editor
 
-Get [the GitHub Packages build](https://github.com/blackcancer/StarMade-BlockEditor/pkgs/npm/starmade-blockeditor) or download the [2.0.0 release](https://github.com/blackcancer/StarMade-BlockEditor/releases/tag/v2.0.0) and verify the archive against SHA256SUMS. With Node.js 22.16 or newer, run the following commands in a writable directory containing the downloaded npm archive.
+Get [the GitHub Packages build](https://github.com/blackcancer/StarMade-BlockEditor/pkgs/npm/starmade-blockeditor) or download the [2.0.1 release](https://github.com/blackcancer/StarMade-BlockEditor/releases/tag/v2.0.1) and verify the archive against SHA256SUMS. With Node.js 22.16 or newer, run the following commands in a writable directory containing the downloaded npm archive.
 
 ```bash
-npm install ./starmade-blockeditor-2.0.0.tgz
+npm install ./starmade-blockeditor-2.0.1.tgz
 npx --no-install starmade-blockeditor
 ```
 

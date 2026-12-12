@@ -7,7 +7,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [2.0.1] — Unreleased
+## [2.0.1] — 2026-12-12
 
 - Expand the F1 guide into 26 searchable guides with in-context StarMade examples, command and field references and troubleshooting in all six interface languages. Search accepts multiple words and ignores case and Latin accents.
 - Add a searchable table of contents with four sections, single-chapter reading, contextual F1 and mobile navigation.
