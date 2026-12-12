@@ -1165,3 +1165,25 @@ dialog::backdrop { background: transparent; }
 .orientation-row > button { background: var(--bg-raised); color: var(--text-primary); border: 1px solid var(--border-subtle); }
 .field-help-button { color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius); flex-shrink: 0; }
 .field-help-content { color: var(--text-secondary); }
+
+.quick-tools { display: flex; align-items: center; gap: 5px; padding: 5px 0; position: relative; }
+.sidebar > .quick-tools { padding-inline: 8px; justify-content: space-between; }
+.quick-tools button, .quick-tools summary {
+  display: grid; place-items: center; min-width: 34px; min-height: 32px;
+  padding: 4px 8px; background: var(--bg-raised); color: var(--text-primary);
+  border: 1px solid var(--border-subtle); border-radius: 5px; cursor: pointer;
+}
+.quick-tools button:disabled { opacity: .48; cursor: default; }
+.quick-tools button:hover:enabled, .quick-tools summary:hover { border-color: var(--accent); }
+.quick-tools button[aria-pressed=true] { border-color: #efbd56; color: #efbd56; }
+.quick-tools details div { position: absolute; z-index: 4; left: 4px; right: 4px; padding: 10px;
+  background: var(--bg-raised); line-height: 1.6; box-shadow: 0 6px 12px #0008; }
+@media (min-width: 1025px) {
+  .sidebar { width: min(var(--blocks,230px), 26vw); }
+  .properties { width: min(var(--properties,360px), 37vw); }
+  .divider { flex: 0 0 7px; cursor: col-resize; touch-action: none; background: var(--bg-raised); }
+  .divider:hover, .divider:focus-visible, .divider:active { background: var(--accent); }
+}
+@media (max-width: 1024px) {
+  .quick-tools button, .quick-tools summary { min-height: 44px; min-width: 44px; }
+}

@@ -5,11 +5,12 @@ import { useI18nStore } from '../../i18n/index.js';
 import { Properties } from './Properties.js';
 
 const mocks = vi.hoisted(() => ({
-  save: vi.fn(),
+  save: vi.fn(), duplicate: vi.fn(),
   deleteBlock: vi.fn(),
 }));
 
 vi.mock('../../hooks/useApi.js', () => ({
+  useCreateBlock: () => ({ duplicate: mocks.duplicate }),
   useSaveBlock: () => ({ save: mocks.save }),
   useDeleteBlock: () => ({ deleteBlock: mocks.deleteBlock }),
 }));
@@ -73,6 +74,29 @@ function seed(draft: BlockDef, blocks: BlockDef[] = [draft, block({ id: 2, name:
 }
 
 describe('Properties', () => {
+  it('guards duplication and routes shortcuts outside dialogs and native undo fields', () => {
+    useBlockStore.getState().selectBlock(block());
+    render(<Properties />);
+    vi.mocked(window.confirm).mockReturnValueOnce(false);
+    fireEvent.click(screen.getByText('Duplicate'));
+    expect(mocks.duplicate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Duplicate'));
+    expect(mocks.duplicate).toHaveBeenCalledWith(1);
+    const key = (key: string) => fireEvent.keyDown(window,{key,ctrlKey:true});
+    key('s'); key('p');
+    fireEvent.keyDown(window,{key:'z'});
+    act(()=>useBlockStore.getState().updateDraft({name:'Changed'}));
+    expect((screen.getByText('Duplicate') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.keyDown(document.querySelector('input')!,{key:'z',metaKey:true});
+    expect(useBlockStore.getState().draft?.name).toBe('Changed');
+    fireEvent.click(screen.getByTitle('Undo'));
+    fireEvent.click(screen.getByTitle('Redo'));
+    key('z');
+    expect(useBlockStore.getState().isDirty).toBe(false);
+    key('y');
+    key('s');
+    expect(mocks.save).toHaveBeenCalledOnce();
+  });
   beforeEach(() => {
     useI18nStore.getState().setLocale('en');
     vi.clearAllMocks();

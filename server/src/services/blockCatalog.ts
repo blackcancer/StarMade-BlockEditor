@@ -7,7 +7,7 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { atomicWriteFile, FileConflictError } from './atomicFile.js';
 import { prepareEntries, vanillaIndex } from './vanillaCache.js';
 import type { BlockDef } from '../api/blocks.js';
-import { toBlockDto, updateDefinition } from './blockDto.js';
+import { duplicateDefinition, toBlockDto, updateDefinition } from './blockDto.js';
 
 /** Expected API failure with a status safe to expose to the local editor. */
 export class CatalogueError extends Error {
@@ -28,7 +28,7 @@ export interface Catalogue {
 }
 
 /** A mutation applies against the whole source catalogue revision. */
-export type CatalogueMutation = { kind: 'create'; patch: unknown }
+export type CatalogueMutation = { kind: 'create'; patch: unknown; source?: number }
   | { kind: 'update'; id: number; patch: unknown } | { kind: 'delete'; id: number };
 
 // Retain only the last installation. The vanilla model is immutable and independent
@@ -173,7 +173,11 @@ export function mutateCatalogue(root: string, expectedRevision: string, mutation
       let id = 1000;
       while (id <= 4094 && current.blocks.has(id)) id++;
       if (id > 4094) throw new CatalogueError(409, 'No free custom block ID remains.');
-      original = BlockDefinition.create({ id, name: 'New Custom Block', inShop: false, armor: 0.1 });
+      if (mutation.source !== undefined) {
+        const source = current.blocks.get(mutation.source);
+        if (!source) throw new CatalogueError(404, 'Block not found.');
+        original = duplicateDefinition(source, id);
+      } else original = BlockDefinition.create({ id, name: 'New Custom Block', inShop: false, armor: 0.1 });
     } else {
       const existing = current.blocks.get(mutation.id);
       if (!existing) throw new CatalogueError(404, 'Block not found.');

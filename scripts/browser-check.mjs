@@ -152,6 +152,30 @@ try {
   assert.equal(await nameInput().inputValue(), vanilla.name);
   check('search and block selection', { id: vanilla.id });
 
+  await page.getByTitle('Favorite', { exact: true }).click();
+  await page.getByTitle('Favorites only').click();
+  await page.locator('.sidebar-search input').fill('id:' + vanilla.id + ' style:' + vanilla.blockStyle);
+  assert.equal(await page.locator('.block-card').count(), 1);
+  await page.getByTitle('Favorites only').click();
+  const divider = page.getByRole('separator', {name:'Resize Blocks'});
+  await divider.press('ArrowRight');
+  assert.equal(await divider.getAttribute('aria-valuenow'), '240');
+  await divider.dblclick();
+  const copy = await waitMutation('POST', '/api/blocks/' + vanilla.id + '/duplicate', () => page.getByText('Duplicate', {exact:true}).click(), 201);
+  await page.waitForFunction(name => document.querySelector('.properties-body input')?.value === name, copy.name);
+  assert.notEqual(copy.id, vanilla.id);
+  assert.deepEqual(copy.textureId, vanilla.textureId);
+  await nameInput().fill('Temporary copy');
+  await page.getByTitle('Undo', {exact:true}).click();
+  assert.equal(await nameInput().inputValue(), copy.name);
+  await page.keyboard.press('Control+y');
+  assert.equal(await nameInput().inputValue(), 'Temporary copy');
+  await waitMutation('PUT', '/api/blocks/' + copy.id, () => page.keyboard.press('Control+s'));
+  await settled();
+  await waitMutation('DELETE', '/api/blocks/' + copy.id, () => page.locator('.btn-delete').click());
+  await settled();
+  check('favorites, compound search, resizing, duplication, undo, redo and keyboard save');
+
   const created = await waitMutation('POST', '/api/blocks', () => page.getByRole('button', { name: '+ New Block', exact: true }).click(), 201);
   await settled();
   const nested = { '@_keep': 'yes', Item: [{ '@_id': 'first', '#text': '001' }, { '@_id': 'second', Child: 'nested' }] };

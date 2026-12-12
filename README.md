@@ -1,8 +1,8 @@
-# StarMade Block Editor 1.1.3
+# StarMade Block Editor 1.2.0
 
 A StarMade block editor using **StarMade-Decoder 2.5.0** for definitions and **StarMade-3D 1.4.0** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
 
-All six languages have the same 396 verified entries, including error messages, rendering warnings and mobile controls.
+All six languages share a tested set of translations, including error messages, rendering warnings and mobile controls.
 
 ## Getting started
 
@@ -29,6 +29,12 @@ The installation must contain `data/config/BlockConfig.xml` and `BlockTypes.prop
 ## Phones and tablets
 
 On narrow screens, the **Blocks**, **Preview** and **Properties** tabs provide access to the three panels. Your draft is preserved when switching panels. The preview supports touch controls, and settings remain accessible in the header. Image pickers scroll within their own dialogs.
+
+## Workspace
+
+Use ★ to favorite the selected block and ★≡ to filter by favorites for the current installation. The arrows revisit recent selections. Combine search words with numeric comparisons such as `mass>0.5 style:3 texture:6`. Supported fields are `id`, `icon`, `texture`, `style`, `price`, `mass` and `hp`. Use `:` for equality. Drag desktop dividers or focus one and press an arrow key. Double-click to reset its width.
+
+Duplicate writes an independent copy of the saved definition. It retains all resource references. Save or revert your draft first. Use Ctrl/Cmd+S to save, Ctrl/Cmd+Z to undo and Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z to redo. Text fields keep native undo. History covers the last 100 draft edits and resets on selection or save. It does not undo file or image operations.
 
 ## Editing and saving
 

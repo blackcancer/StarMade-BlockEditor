@@ -13,6 +13,18 @@
 import type { Translations } from './en.js';
 
 const ja: Translations = {
+  tools: {
+    "favorite": "お気に入り",
+    "only": "お気に入りのみ",
+    "back": "前のブロック",
+    "forward": "次のブロック",
+    "duplicate": "複製",
+    "confirm": "元のテクスチャとアイコンを共有するカスタムコピーを作成しますか？",
+    "undo": "元に戻す",
+    "redo": "やり直す",
+    "syntax": "単語とフィルターを組み合わせる",
+    "resize": "サイズ変更"
+  },
   mobile: {"navigation": "エディターのパネル", "blocks": "ブロック", "preview": "プレビュー", "properties": "プロパティ"},
   extraLabel: {
     MainCombinationController: "主組み合わせコントローラー",
@@ -88,7 +100,7 @@ const ja: Translations = {
   app: {
     settings: "設定",
     title:    '⚙ StarMade ブロックエディター',
-    subtitle: 'v1.1.3',
+    subtitle: 'v1.2.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ StarMade ディレクトリが未設定',
     blockCount: (n: number) => `${n} 個のブロック`,

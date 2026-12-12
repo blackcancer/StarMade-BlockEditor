@@ -18,7 +18,7 @@
 
 import React from 'react';
 import { useBlockStore, type BlockDef } from '../../store/blockStore.js';
-import { useSaveBlock, useDeleteBlock } from '../../hooks/useApi.js';
+import { useCreateBlock, useSaveBlock, useDeleteBlock } from '../../hooks/useApi.js';
 import { IconField } from '../editor/IconField.js';
 import { displayBlockName } from './blockDisplay.js';
 import { BlockIdSelect, Field, VariantSelector } from './propertyControls.js';
@@ -55,6 +55,25 @@ export function Properties() {
   const error         = useBlockStore(s => s.error);
   const saving = useBlockStore(s => s.saving);
 
+  const { duplicate } = useCreateBlock();
+  const travel = useBlockStore(s => s.travel);
+  const undo = useBlockStore(s => s.past.length > 0);
+  const redo = useBlockStore(s => s.future.length > 0);
+  React.useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
+      const key = e.key.toLowerCase();
+      if (key === 's') {
+        e.preventDefault();
+        if (isDirty && !saving) void save();
+      } else if (['z', 'y'].includes(key) && !(e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]'))) {
+        e.preventDefault();
+        travel(key === 'y' || e.shiftKey ? 1 : -1);
+      }
+    };
+    window.addEventListener('keydown', keys);
+    return () => window.removeEventListener('keydown', keys);
+  }, [isDirty, saving, save, travel]);
   const draftId = draft?.id;
   const blockOptions = React.useMemo(() =>
     blocks.filter(b => b.id !== draftId).sort((a, b) => a.id - b.id), [blocks, draftId]);
@@ -125,6 +144,13 @@ export function Properties() {
           {draft.isCustom    && <span className="badge badge-custom">{t.properties.badgeCustom}</span>}
 
           {draft.isDeprecated && <span className="badge badge-deprecated">{t.properties.badgeDeprecated}</span>}
+        </div>
+        <div className="quick-tools">
+          <button disabled={!undo} title={t.tools.undo} onClick={() => travel(-1)}>↶</button>
+          <button disabled={!redo} title={t.tools.redo} onClick={() => travel(1)}>↷</button>
+          <button disabled={saving || isDirty} onClick={() => {
+            if (window.confirm(t.tools.confirm)) void duplicate(draft.id);
+          }}>{t.tools.duplicate}</button>
         </div>
         <div className="properties-id">
           {draft.isCustom ? t.properties.subtitleCustom : t.properties.subtitleVanilla}

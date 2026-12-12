@@ -10,6 +10,18 @@
 import type { Translations } from './en.js';
 
 const es: Translations = {
+  tools: {
+    "favorite": "Favorito",
+    "only": "Solo favoritos",
+    "back": "Bloque anterior",
+    "forward": "Bloque siguiente",
+    "duplicate": "Duplicar",
+    "confirm": "¿Crear ahora una copia personalizada que comparta las texturas y el icono del original?",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "syntax": "Combina palabras y filtros",
+    "resize": "Cambiar tamaño"
+  },
   mobile: {"navigation": "Paneles del editor", "blocks": "Bloques", "preview": "Vista previa", "properties": "Propiedades"},
   extraLabel: {
     MainCombinationController: "Controlador principal de combinación",
@@ -85,7 +97,7 @@ const es: Translations = {
   app: {
     settings: "Ajustes",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.1.3',
+    subtitle: 'v1.2.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ No hay directorio StarMade configurado',
     blockCount: (n: number) => `${n} bloque${n === 1 ? '' : 's'}`,

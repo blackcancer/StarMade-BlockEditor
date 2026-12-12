@@ -22,6 +22,7 @@
  */
 
 import React, { useEffect } from 'react';
+import { Divider } from './components/layout/Divider.js';
 import { Sidebar }      from './components/sidebar/BlockList.js';
 import { ViewerColumn } from './components/layout/Viewer.js';
 import { Properties }   from './components/layout/Properties.js';
@@ -188,6 +189,7 @@ export function App() {
   const isValid = useConfigStore(s => s.isValid);
   const error = useBlockStore(s => s.error);
   const isDirty = useBlockStore(s => s.isDirty);
+  const directory = useConfigStore(s => s.starmadeDir);
   const compact = useCompactLayout();
   const [panel, setPanel] = React.useState<WorkspacePanel>('blocks');
   const previewPanel = React.useRef<HTMLDivElement>(null);
@@ -216,8 +218,10 @@ export function App() {
       <Header compact={compact} />
       {isValid && error && <ErrorMessage error={error} />}
       <div className="app-body">
-        <div className="workspace-panel panel-blocks" {...panelAttributes('blocks')}><Sidebar onBlockOpen={openBlock} /></div>
+        <div className="workspace-panel panel-blocks" {...panelAttributes('blocks')}><Sidebar key={directory} onBlockOpen={openBlock} /></div>
+        {!compact && <Divider side="blocks" />}
         <div ref={previewPanel} className="workspace-panel panel-preview" {...panelAttributes('preview')}><ViewerColumn visible={!compact || panel === 'preview'} /></div>
+        {!compact && <Divider side="properties" />}
         <div className="workspace-panel panel-properties" {...panelAttributes('properties')}><Properties /></div>
       </div>
       {compact && <MobileNavigation panel={panel} onChange={setPanel} />}

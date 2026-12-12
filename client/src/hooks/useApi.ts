@@ -128,7 +128,7 @@ export function useBlocks(autoload = true) {
 }
 
 /** Serialize writes and refresh revisions while preserving edits made in flight. */
-async function mutate(method: 'POST' | 'PUT' | 'DELETE', block?: BlockDef) {
+async function mutate(method: 'POST' | 'PUT' | 'DELETE', block?: BlockDef, source?: number) {
   const before = useBlockStore.getState();
   if (before.saving) return;
   const revision = method === 'POST' ? before.catalogRevision : block?.revision;
@@ -143,7 +143,8 @@ async function mutate(method: 'POST' | 'PUT' | 'DELETE', block?: BlockDef) {
     const headers: Record<string, string> = { 'If-Match': etag };
     const init: RequestInit = { method, headers };
     if (method !== 'DELETE') { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(block ?? {}); }
-    const { data } = await request<BlockDef>(method === 'POST' ? '/api/blocks' : `/api/blocks/${block!.id}`, init);
+    const createPath = source === undefined ? '/api/blocks' : '/api/blocks/' + source + '/duplicate';
+    const { data } = await request<BlockDef>(method === 'POST' ? createPath : `/api/blocks/${block!.id}`, init);
     if (!isCurrentCatalogue(generation, directory)) return;
     const catalogue = await readCatalogue(true);
     if (!isCurrentCatalogue(generation, directory)) return;
@@ -159,7 +160,7 @@ async function mutate(method: 'POST' | 'PUT' | 'DELETE', block?: BlockDef) {
         // A later catalogue read may already include another writer. Only our own
         // write response can advance a continued draft's optimistic revision.
         const revision = current.selectionVersion === before.selectionVersion ? data.revision : current.draft.revision;
-        useBlockStore.setState({ selectedBlock: persisted, draft: { ...current.draft, revision } });
+        useBlockStore.setState({ selectedBlock: persisted, past: [], future: [], draft: { ...current.draft, revision } });
       }
     }
   } catch (error) { if (isCurrentCatalogue(generation, directory)) useBlockStore.getState().setError(String(error)); }
@@ -181,5 +182,6 @@ export function useDeleteBlock() {
 /** Create a custom definition against the last loaded catalogue revision. */
 export function useCreateBlock() {
   const createBlock = useCallback(() => mutate('POST'), []);
-  return { createBlock };
+  const duplicate = useCallback((id: number) => mutate('POST', undefined, id), []);
+  return { createBlock, duplicate };
 }

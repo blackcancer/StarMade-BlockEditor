@@ -149,6 +149,13 @@ function mergeXml(previous: unknown, current: unknown): unknown {
   return record(previous) ? { ...previous, '#text': current } : current;
 }
 
+/** Rebind identity on the complete exported XML, including unknown nested fields. */
+export function duplicateDefinition(source: BlockDefinition, id: number): BlockDefinition {
+  const node = { ...xmlNode(source), '@_type': String(id), '@_name': source.name + ' (' + id + ')' };
+  const xml = builder.build({ Config: { Block: node } });
+  return BlockConfig.fromXml(xml, new Map()).getById(id)!;
+}
+
 /** Applies validated edits to an original model and keeps its unmodified XML source details. */
 export function updateDefinition(original: BlockDefinition, input: unknown): BlockDefinition {
   if (!record(input)) throw new TypeError('Block patch must be an object');

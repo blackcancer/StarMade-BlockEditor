@@ -54,10 +54,10 @@ const deferred = <T,>() => { let resolve!: (value: T) => void; const promise = n
 function Harness({ autoload = false }: { autoload?: boolean }) {
   const { saveConfig } = useConfig(autoload);
   const { reload } = useBlocks(autoload);
-  const { save } = useSaveBlock(); const { deleteBlock } = useDeleteBlock(); const { createBlock } = useCreateBlock();
+  const { save } = useSaveBlock(); const { deleteBlock } = useDeleteBlock(); const { createBlock, duplicate } = useCreateBlock();
   const first = useBlockStore(s => s.blocks[0]);
   return <><button onClick={() => saveConfig({ starmadeDir: '/game' })}>config</button><button onClick={reload}>reload</button>
-    <button onClick={save}>save</button><button onClick={() => deleteBlock(first)}>delete</button><button onClick={createBlock}>create</button></>;
+    <button onClick={save}>save</button><button onClick={() => deleteBlock(first)}>delete</button><button onClick={() => duplicate(1)}>duplicate</button><button onClick={createBlock}>create</button></>;
 }
 function valid() { useConfigStore.setState({ isValid: true, starmadeDir: '/game' }); }
 function selected() { const block = makeBlock(); useBlockStore.setState({ blocks: [block], draft: block, selectedBlock: block, isDirty: true, catalogRevision: '"r1"' }); return block; }
@@ -203,6 +203,14 @@ describe('API workflows with revisions and error preservation', () => {
     render(<Harness />); await click('delete');
     expect(fetch).toHaveBeenNthCalledWith(1, '/api/blocks/1', expect.objectContaining({ method: 'DELETE', headers: { 'If-Match': '"r1"' } }));
     expect(useBlockStore.getState().selectedBlock).toEqual(vanilla);
+  });
+  it('selects a duplicate after a guarded creation', async () => {
+    valid(); selected();
+    const copy = makeBlock({ id: 1000 });
+    vi.mocked(fetch).mockResolvedValueOnce(response(copy)).mockResolvedValueOnce(response([copy]));
+    render(<Harness />); await click('duplicate');
+    expect(fetch).toHaveBeenCalledWith('/api/blocks/1/duplicate', expect.objectContaining({ method:'POST' }));
+    expect(useBlockStore.getState().selectedBlock?.id).toBe(1000);
   });
   it('creates using the catalogue ETag, and deleting the last block clears selection', async () => {
     valid(); useBlockStore.setState({ catalogRevision: '"r1"' }); const created = makeBlock({ id: 1000, isCustom: true, revision: 'r2' });

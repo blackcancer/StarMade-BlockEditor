@@ -39,6 +39,17 @@ describe('blocks API routes', () => {
   let game: string;
   let app: express.Express;
 
+  it('duplicates persisted XML under an independent ID and guards stale or absent sources', async () => {
+    const tag = await revision();
+    const copy = (id: number, version: string) => request(app).post('/blocks/' + id + '/duplicate').set('If-Match', version).send({});
+    await copy(999, tag).expect(404);
+    const first = await copy(1, tag).expect(201);
+    expect(first.body).toMatchObject({ id: 1000, xmlTypeName: '1000', name: 'HULL -- Basic Hull (1000)', icon: 5, hp: 100, isCustom: true, extraProperties: { CustomFoo: 'bar' } });
+    await copy(1, tag).expect(409);
+    expect((await copy(1000, first.headers.etag).expect(201)).body).toMatchObject({id: 1001, hp: 100});
+    expect((await request(app).get('/blocks/1')).body.isCustom).toBe(false);
+  });
+
   it('returns only affected rows for the previous revision and falls back after other changes', async () => {
     const initial = await revision();
     const since = (tag: string) => request(app).get('/blocks').query({ since: tag });

@@ -22,12 +22,25 @@
  * @version 1.0.0
  */
 
+import { usePreference } from '../../hooks/usePreference.js';
+import { useConfigStore } from '../../store/configStore.js';
 import React, { useMemo } from 'react';
 import { useBlockStore, type BlockDef } from '../../store/blockStore.js';
 import { displayBlockName } from '../layout/blockDisplay.js';
 import { useT } from '../../i18n/index.js';
 import { getBlockStyleName } from '../layout/propertyOptions.js';
 import { localizeMessage, technicalDetail } from '../../i18n/messages.js';
+
+function termTest(term: string) {
+  const match = /^(style|texture|icon|id|hp|price|mass)([:<>])(-?\d+(?:\.\d+)?)$/.exec(term);
+  if (!match) return ({ name, type, id }: { name: string; type: string; id: string }) =>
+    name.includes(term) || type.includes(term) || id.includes(term);
+  const [, field, op, raw] = match;
+  const n = Number(raw);
+  const compare = (value: number) => op === ':' ? value === n : op === '>' ? value > n : value < n;
+  return ({ block }: { block: BlockDef }) => field === 'texture' ? block.textureId.some(compare)
+    : compare(block[field === 'style' ? 'blockStyle' : field as 'hp' | 'price' | 'mass' | 'icon' | 'id']);
+}
 
 // ── Style badge ────────────────────────────────────────────────────────────
 
@@ -102,10 +115,24 @@ export function Sidebar({ onBlockOpen }: { onBlockOpen?: () => void }) {
   const error        = useBlockStore(s => s.error);
   const detail = error && technicalDetail(error, t);
 
-  const handleSelect = React.useCallback((block: BlockDef) => {
+  const directory = useConfigStore(s => s.starmadeDir);
+  const [stored, save] = usePreference('be.favorites.' + directory, '');
+  const favorites = useMemo(() => new Set(stored.split(',').filter(Boolean).map(Number)), [stored]);
+  const [only, setOnly] = React.useState(false);
+  const [back, setBack] = React.useState<number[]>([]);
+  const [forward, setForward] = React.useState<number[]>([]);
+  const destination = (ids: number[]) => blocks.find(b => b.id === ids.at(-1));
+  const previous = destination(back);
+  const next = destination(forward);
+  const handleSelect = React.useCallback((block: BlockDef, step = 0) => {
     const { selectedBlock, isDirty, selectBlock } = useBlockStore.getState();
     if (block.id !== selectedBlock?.id) {
       if (isDirty && !window.confirm(t.sidebar.discardConfirm)) return;
+      if (selectedBlock) {
+        const id = selectedBlock.id;
+        setBack(ids => step < 0 ? ids.slice(0, -1) : [...ids.slice(-99), id]);
+        setForward(ids => step < 0 ? [...ids, id] : step > 0 ? ids.slice(0, -1) : []);
+      }
       selectBlock(block);
     }
     onBlockOpen?.();
@@ -115,14 +142,16 @@ export function Sidebar({ onBlockOpen }: { onBlockOpen?: () => void }) {
     block, name: block.name.toLowerCase(), type: block.xmlTypeName.toLowerCase(), id: String(block.id),
   })), [blocks]);
   const visible = useMemo(() => {
-    const query = filter.search.toLowerCase();
-    return index.filter(({ block, name, type, id }) => {
+    const tests = filter.search.toLowerCase().trim().split(/\s+/).map(termTest);
+    return index.filter(entry => {
+      const {block} = entry;
+      if (only && !favorites.has(block.id)) return false;
       if (!filter.showDeprecated && block.isDeprecated) return false;
       if (!filter.showCustom && block.isCustom) return false;
       if (!filter.showVanilla && !block.isCustom) return false;
-      return !query || name.includes(query) || type.includes(query) || id.includes(query);
+      return tests.every(test => test(entry));
     });
-  }, [index, filter]);
+  }, [index, filter, only, favorites]);
   const customCount = useMemo(() => blocks.filter(b => b.isCustom).length, [blocks]);
   const vanillaCount = blocks.length - customCount;
 
@@ -138,6 +167,20 @@ export function Sidebar({ onBlockOpen }: { onBlockOpen?: () => void }) {
         />
       </div>
 
+      <div className="quick-tools">
+        <button title={t.tools.back} disabled={!previous} onClick={() => handleSelect(previous!, -1)}>←</button>
+        <button title={t.tools.forward} disabled={!next} onClick={() => handleSelect(next!, 1)}>→</button>
+        <button title={t.tools.favorite} disabled={!selectedBlock} aria-pressed={favorites.has(selectedBlock?.id!)}
+          onClick={() => {
+            const ids = new Set(favorites);
+            if (!ids.delete(selectedBlock!.id)) ids.add(selectedBlock!.id);
+            save([...ids].join(','));
+          }}>★</button>
+        <button title={t.tools.only} aria-pressed={only} onClick={() => setOnly(!only)}>★≡</button>
+        <details><summary aria-label={t.tools.syntax}>?</summary>
+          <div>{t.tools.syntax}<br/><code>style:3 mass&gt;0.5 hp&lt;100 texture:6 price:100 icon:1 id:1</code></div>
+        </details>
+      </div>
       {/* Filters */}
       <div className="sidebar-filters">
         <label>

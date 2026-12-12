@@ -279,12 +279,13 @@ blocksRouter.put('/:id', (request, response) => {
     etag(response, catalogue).json(dto(catalogue, id));
   } catch (error) { failure(response, error); }
 });
-blocksRouter.post('/', (request, response) => {
+blocksRouter.post(['/', '/:id/duplicate'], (request, response) => {
   try {
     const expected = precondition(request);
     const root = configuredRoot();
     const previous = getCatalogue(root);
-    const catalogue = mutateCatalogue(root, expected, { kind: 'create', patch: request.body });
+    const catalogue = mutateCatalogue(root, expected, { kind: 'create', patch: request.body,
+      source: request.params.id ? routeId(request) : undefined });
     const created = [...catalogue.blocks.keys()].find(id => !previous.blocks.has(id))!;
     etag(response, catalogue).status(201).json(dto(catalogue, created));
   } catch (error) { failure(response, error); }

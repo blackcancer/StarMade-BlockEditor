@@ -10,6 +10,18 @@
 import type { Translations } from './en.js';
 
 const ru: Translations = {
+  tools: {
+    "favorite": "Избранное",
+    "only": "Только избранное",
+    "back": "Предыдущий блок",
+    "forward": "Следующий блок",
+    "duplicate": "Дублировать",
+    "confirm": "Создать копию с теми же текстурами и значком?",
+    "undo": "Отменить правку",
+    "redo": "Повторить",
+    "syntax": "Сочетайте слова и фильтры",
+    "resize": "Изменить размер"
+  },
   mobile: {"navigation": "Разделы редактора", "blocks": "Блоки", "preview": "Просмотр", "properties": "Свойства"},
   extraLabel: {
     MainCombinationController: "Основной контроллер комбинации",
@@ -85,7 +97,7 @@ const ru: Translations = {
   app: {
     settings: "Настройки",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.1.3',
+    subtitle: 'v1.2.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Директория StarMade не настроена',
     blockCount: (n: number) => {

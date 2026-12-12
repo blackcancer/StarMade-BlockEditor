@@ -42,6 +42,23 @@ const makeBlock = (patch: Partial<BlockDef> = {}): BlockDef => ({
 });
 
 describe('blockStore', () => {
+  it('undoes edits, tracks clean state, truncates redo and resets on selection', () => {
+    const { selectBlock, updateDraft, travel } = useBlockStore.getState();
+    selectBlock(makeBlock());
+    updateDraft({ hp: 2 });
+    updateDraft({ hp: 3 });
+    travel(-1);
+    expect(useBlockStore.getState().draft?.hp).toBe(2);
+    travel(-1);
+    expect(useBlockStore.getState().isDirty).toBe(false);
+    travel(1);
+    expect(useBlockStore.getState().isDirty).toBe(true);
+    updateDraft({ hp: 4 });
+    travel(1);
+    expect(useBlockStore.getState().draft?.hp).toBe(4);
+    selectBlock(null);
+    expect(useBlockStore.getState().past).toEqual([]);
+  });
   beforeEach(() => {
     useBlockStore.setState({
       blocks: [],

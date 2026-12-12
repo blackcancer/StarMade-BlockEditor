@@ -50,6 +50,26 @@ const custom = block({ id: 1, name: 'CUSTOM_BLOCK: My Custom', xmlTypeName: 'CUS
 const deprecated = block({ id: 3, name: '', xmlTypeName: 'OLD_BLOCK', isDeprecated: true, blockStyle: 2 });
 
 describe('Sidebar', () => {
+  it('combines numeric filters with text and supports favorites and guarded navigation', () => {
+    localStorage.clear();
+    render(<Sidebar />);
+    const search = (value: string) => fireEvent.change(screen.getByPlaceholderText('🔍 Search block…'), {target:{value}});
+    search('custom style:3 mass>0 hp<11 texture:6 price:100 icon:1 id:1');
+    expect(screen.queryByText('Metal mesh')).toBeNull();
+    fireEvent.click(screen.getByText('My Custom'));
+    fireEvent.click(screen.getByTitle('Favorite'));
+    search('');
+    fireEvent.click(screen.getByText('Metal mesh'));
+    fireEvent.click(screen.getByTitle('Previous block'));
+    expect(useBlockStore.getState().selectedBlock?.id).toBe(1);
+    fireEvent.click(screen.getByTitle('Next block'));
+    expect(useBlockStore.getState().selectedBlock?.id).toBe(2);
+    fireEvent.click(screen.getByTitle('Favorites only'));
+    expect(screen.queryByText('Metal mesh')).toBeNull();
+    fireEvent.click(screen.getByText('My Custom'));
+    fireEvent.click(screen.getByTitle('Favorite'));
+    expect(screen.queryByText('My Custom')).toBeNull();
+  });
   beforeEach(() => {
     useBlockStore.setState({
       blocks: [vanilla, custom, deprecated],

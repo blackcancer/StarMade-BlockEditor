@@ -173,6 +173,9 @@ export interface BlockFilter {
  * Grouped into logical sections for clarity.
  */
 interface BlockStore {
+  past: BlockDef[];
+  future: BlockDef[];
+  travel: (direction: -1 | 1) => void;
   /** Refresh all icon consumers after an image slot is imported or restored. */
   iconRevision: number;
   /** Distinguish continued typing from leaving and returning to the same block during a save. */
@@ -297,6 +300,7 @@ export const useBlockStore = create<BlockStore>((set, get) => ({
   selectionVersion: 0,
   selectedBlock: null,
   selectBlock:   (block) => set({
+    past: [], future: [],
     selectionVersion: get().selectionVersion + 1,
     selectedBlock: block,
     draft:         block ? structuredClone(block) : null, // Clone to avoid aliasing.
@@ -305,12 +309,22 @@ export const useBlockStore = create<BlockStore>((set, get) => ({
   }),
 
   // ── Draft ──────────────────────────────────────────────────────────────────
+  past: [], future: [],
+  travel: direction => {
+    const { past, future, draft, selectedBlock } = get();
+    const undo = direction === -1;
+    const target = (undo ? past : future).at(-1);
+    if (!target || !draft) return;
+    set({ draft: target, isDirty: JSON.stringify(target) !== JSON.stringify(selectedBlock),
+      past: undo ? past.slice(0, -1) : [...past, draft],
+      future: undo ? [...future, draft] : future.slice(0, -1) });
+  },
   draft:       null,
   setDraft:    (draft) => set({ draft }),
   updateDraft: (patch) => {
     const current = get().draft;
     if (!current) return; // No-op when nothing is selected.
-    set({ draft: { ...current, ...patch }, isDirty: true });
+    set({ past: [...get().past.slice(-99), current], future: [], draft: { ...current, ...patch }, isDirty: true });
   },
 
   // ── Dirty tracking ─────────────────────────────────────────────────────────
