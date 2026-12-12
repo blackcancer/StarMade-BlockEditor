@@ -63,7 +63,7 @@ export function Manual({tabs,jump,commands}:ManualProps){
       }}>
         {categories.map(id=><option key={id} value={id}>{h[id]}</option>)}
       </select>
-      <input ref={input} type="search" aria-label={h.search} placeholder={h.search}
+      <input ref={input} type="search" aria-label={h.search} placeholder={r.search}
         value={query} onChange={event=>filter(event.target.value)}/>
       <button aria-label={h.clear} title={h.clear} disabled={!query} onClick={()=>{
         filter(''); input.current!.focus();
