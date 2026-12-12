@@ -111,6 +111,34 @@ try {
   const vanilla = initial.find(block => !block.isCustom && !block.isDeprecated && block.blockStyle === 0 && !block.extraProperties.LodShape && block.icon >= 0);
   assert(vanilla, 'A vanilla cube is needed for the override recipe.');
   check('configuration, fixed installation guard and catalogue', { blocks: initial.length });
+  const stationary = initial.find(block => !block.animated && block.id !== 479 && !block.isDeprecated &&
+    !block.extraProperties.LodShape && block.blockStyle === 0 && block.xmlTypeName);
+  assert(stationary, 'A static cube is required to measure idle frames.');
+  await select(stationary);
+  await page.waitForFunction(id => window.__nativePreview()?.userData.starMadePreview.blockId === id, stationary.id);
+  const frames = await page.evaluate(async () => {
+    const object = window.__nativePreview();
+    const { gl, camera, frameloop } = object.__r3f.root.getState();
+    const tick = () => new Promise(resolve => requestAnimationFrame(resolve));
+    for (let i = 0; i < 6; i++) await tick();
+    const start = gl.info.render.frame;
+    for (let i = 0; i < 12; i++) await tick();
+    const idle = gl.info.render.frame - start;
+    const before = camera.position.clone();
+    camera.position.x += 0.4;
+    window.__nativeControls.update();
+    const moved = gl.info.render.frame;
+    for (let i = 0; i < 4; i++) await tick();
+    const redraws = gl.info.render.frame - moved;
+    camera.position.copy(before);
+    window.__nativeControls.update();
+    await tick();
+    return { frameloop, idle, redraws };
+  });
+  assert.equal(frames.frameloop, 'demand');
+  assert.equal(frames.idle, 0);
+  assert(frames.redraws > 0, 'Moving the camera must redraw the static block.');
+  check('static preview sleeps at rest and redraws on camera changes', frames);
   const display = await checkDisplayPreview(page, origin, receipt);
   check('native Display screen, text, six orientations and icon export', { orientations: display.length });
   await select(vanilla);

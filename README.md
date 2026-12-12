@@ -1,6 +1,6 @@
 # StarMade Block Editor 1.1.3
 
-A StarMade block editor using **StarMade-Decoder 2.5.0** for definitions and **StarMade-3D 1.0.2** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
+A StarMade block editor using **StarMade-Decoder 2.5.0** for definitions and **StarMade-3D 1.4.0** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
 
 All six languages have the same 396 verified entries, including error messages, rendering warnings and mobile controls.
 
@@ -66,10 +66,10 @@ A missing installation fails this check; partial validation is not reported as c
 
 ## StarMade dependencies
 
-The SDKs are not published on the public npm registry. Verified archives are therefore included in `vendor/`, without symlinks to neighboring repositories. `vendor/manifest.json` records versions, source commits and SHA-256 hashes; `npm run vendor:check` verifies the archives. The lockfile provides reproducible installation with `npm ci`.
+Verified SDK release archives are included in `vendor/`, without symlinks to neighboring repositories. `vendor/manifest.json` records versions, source commits and SHA-256 hashes; `npm run vendor:check` verifies the archives. The lockfile provides reproducible installation with `npm ci`.
 
 - StarMade-Decoder: commit `969aff69732b0b1c003b2ed5ce828e12cc772989` (2.5.0).
-- StarMade-3D: commit `237f95687c6fac468728c71240ca300243bc2db0` (1.0.2).
+- StarMade-3D: commit `cf572ca8800c483b772b758f10e754fb38941815` (1.4.0).
 
 ## Remote preview
 

@@ -13,13 +13,13 @@
     },
     {
       "name": "starmade-3d",
-      "version": "1.0.2",
+      "version": "1.4.0",
       "source": "https://github.com/blackcancer/StarMade-3D",
-      "commit": "237f95687c6fac468728c71240ca300243bc2db0",
-      "file": "starmade-3d-1.0.2.tgz",
-      "sha256": "e7c72682461bf3c1a7bd96c8fdf3262060fafdfaa1e4ba4dd0135f68aed999ce",
-      "integrity": "sha512-5LHqPVoi7duJzKBmyVeHuVfexR54nQhRjYBfa4xKpiGWrbGxx7o46CY07vDb+0wcuC00iQXvH4WKM17k4Pgi/w==",
-      "files": 214
+      "commit": "cf572ca8800c483b772b758f10e754fb38941815",
+      "file": "starmade-3d-1.4.0.tgz",
+      "sha256": "f98d2662d489f392635fb27934f134259c959aa965770291ed61a40824369262",
+      "integrity": "sha512-kzfcXCITgN1fIvo6yZ1UU2TL1f8Hov/J1EyI1I4U8KxaU3M1IET5WS2ZpAy43SEbiY4MTzMmqiwH6bs/fB67zw==",
+      "files": 266
     }
   ]
 }

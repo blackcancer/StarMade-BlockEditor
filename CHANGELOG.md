@@ -9,6 +9,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Upgrade StarMade-3D to 1.4.0. Redraw static previews on demand, keep animated textures and Display screens running and reuse the native preview when editing unrelated properties.
 - Refresh custom rows after saves, creations and deletions when the previous revision is available. Reuse compressed full lists for repeated downloads.
 - Reuse immutable vanilla definitions during custom edits and read advanced fields directly through StarMade-Decoder. Reload the catalogue before editing across this upgrade because the revision format changed.
 - Revalidate unchanged catalogues with HTTP 304, reuse list responses and reduce repeated sidebar and property dropdown rendering. See the [performance report](docs/PERFORMANCE.md).

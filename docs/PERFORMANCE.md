@@ -1,6 +1,6 @@
 # BlockEditor catalogue performance
 
-Measured on Linux with Node 22.16.0 and 1,516 vanilla blocks on 2026-12-12. Baseline `b8c9c9f` and the optimized build both use Decoder 2.5.0 and StarMade-3D 1.0.2. The comparison isolates changes in BlockEditor.
+Measured on Linux with Node 22.16.0 and 1,516 vanilla blocks on 2026-12-12. The catalogue measurements compare baseline `b8c9c9f` with `8b375d3`. Both use Decoder 2.5.0 and StarMade-3D 1.0.2. The comparison isolates changes in BlockEditor.
 
 ## Reproduction
 
@@ -47,12 +47,29 @@ The server retains source buffers and the decoded base for the last installation
 
 The browser sends the current ETag and reuses the same block array on HTTP 304. Search terms are normalized once per catalogue. Selection and draft edits can reuse unchanged cards and dropdown options.
 
+A separate cold profile of 1,516 blocks timed the synchronous XML validator and Decoder calls inside `getCatalogue`. Of 2,526 ms, validation used 262 ms and `BlockConfig.fromXml` used 2,211 ms. Projecting the definitions then took 366 ms and JSON serialization took 31 ms. These are single-run diagnostics. The viewport changes do not accelerate XML parsing.
+
+## Static viewport with StarMade-3D 1.4.0
+
+BlockEditor now uses the 1.4.0 archive from [the upstream release](https://github.com/blackcancer/StarMade-3D/releases/tag/v1.4.0). Its SHA-256 matched the published SHA256SUMS. The renderer repository was unchanged.
+
+The browser recipe observes Three.js `gl.info.render.frame` on a static cube in Chromium with SwiftShader at 1600 × 1100. After six settling callbacks it samples twelve browser animation callbacks, moves the camera through OrbitControls and samples four more callbacks.
+
+| Build | Idle renders | Renders after moving the camera |
+| --- | ---: | ---: |
+| `8b375d3` with 1.0.2 | 12 | 4 |
+| On-demand static preview with 1.4.0 | 0 | 1 |
+
+This measures avoided render calls. GPU energy use and hardware frame rates were not measured. The editor keeps the Display screen and animated textures running while visible. Hidden panels suspend frames and retain icon capture. A capture requests a redraw after restoring the viewport. Changes to price or description keep the existing preview alive.
+
 ## Verification
 
-`npm run release:check` includes the exact per-file coverage gate for all 47 production sources. The tooling suite has 6 tests, the server has 155 and the client has 282. The following counts cover runtime files changed across both optimization passes.
+`npm run release:check` includes the exact per-file coverage gate for all 47 production sources. The tooling suite has 6 tests, the server has 155 and the client has 284. The following counts cover runtime files changed across the optimization passes.
 
 | File | Lines | Branches |
 | --- | ---: | ---: |
+| `client/src/3d/BlockViewer.tsx` | 66/66 | 55/55 |
+| `client/src/3d/renderBlock.ts` | 27/27 | 33/33 |
 | `client/src/App.tsx` | 60/60 | 55/55 |
 | `client/src/components/layout/Properties.tsx` | 79/79 | 60/60 |
 | `client/src/components/layout/propertyControls.tsx` | 26/26 | 19/19 |

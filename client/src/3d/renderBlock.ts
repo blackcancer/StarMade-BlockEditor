@@ -14,10 +14,10 @@ function flag(value: unknown, fallback = false): boolean {
 function text(value: unknown): string { return String(scalar(value) ?? ''); }
 
 /** Translate editable fields, including advanced XML properties, to the public native rendering contract. */
-export function toRenderBlock(block: BlockDef): BlockDefinition {
+export function renderConfig(block: BlockDef) {
   const extra = block.extraProperties;
   const injection = scalar(extra.ResourceInjection);
-  return blockDefinitionFromConfig({
+  return {
     id: block.id, name: block.name, hp: block.hp, textureIds: block.textureId,
     blockStyle: block.blockStyle, individualSides: block.individualSides, slab: block.slab, slabIds: block.slabIds,
     transparent: block.transparency, animated: block.animated, sideTexturesPointToOrientation: block.sideTexturesPointToOrientation,
@@ -30,7 +30,12 @@ export function toRenderBlock(block: BlockDef): BlockDefinition {
     resourceInjection: typeof injection === 'number' || typeof injection === 'string' ? injection : undefined,
     drawLogicConnection: flag(extra.DrawLogicConnection), logicSignaledByRail: flag(extra.LogicSignaledByRail),
     logicBlockButton: flag(extra.LogicBlockButton),
-  });
+  };
+}
+
+/** Build the SDK definition for standalone texture and orientation operations. */
+export function toRenderBlock(block: BlockDef): BlockDefinition {
+  return blockDefinitionFromConfig(renderConfig(block));
 }
 
 /** Native shape orientation counts, matching the encoded geometry tables. */
@@ -54,7 +59,11 @@ export function assignTexture(block: BlockDef, face: number, orientation: number
 
 /** Resolve only the atlas layers used by this block, rejecting reserved IDs and animations crossing a page. */
 export function requiredLayers(draft: BlockDef, orientation: number, active: boolean): number[] {
-  const block = toRenderBlock(draft);
+  return nativeLayers(toRenderBlock(draft), orientation, active);
+}
+
+/** Resolve atlas layers from an existing preview definition without converting it twice. */
+export function nativeLayers(block: BlockDefinition, orientation: number, active: boolean): number[] {
   const layout = createStarMadeCubeAtlasLayout(64);
   const layers = new Set<number>();
   for (let face = 0; face < 6; face++) {

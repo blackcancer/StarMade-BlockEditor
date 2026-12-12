@@ -5,11 +5,11 @@ import { useBlockStore, type BlockDef } from '../store/blockStore.js';
 import { useConfigStore } from '../store/configStore.js';
 import type { RenderAssets } from './renderAssets.js';
 import { useI18nStore } from '../i18n/index.js';
-const state = vi.hoisted(() => ({ load: vi.fn(), capture: vi.fn(), preview: { object: {} }, meshError: null as string | null, canvasError: false, webgl: true, gl: null as any }));
+const state = vi.hoisted(() => ({ load: vi.fn(), invalidate: vi.fn(), capture: vi.fn(), preview: { object: {} }, meshError: null as string | null, canvasError: false, webgl: true, gl: null as any }));
 vi.mock('@react-three/fiber', () => ({
   Canvas: ({ children, onCreated, frameloop }: { children: React.ReactNode; onCreated: (state: any) => void; frameloop: string }) => {
     if (state.canvasError) throw new Error('Renderer creation failed');
-    useEffect(() => { state.gl = { capabilities: { isWebGL2: state.webgl }, debug: {}, domElement: document.createElement('canvas') }; onCreated({ gl: state.gl }); }, [onCreated]);
+    useEffect(() => { state.gl = { capabilities: { isWebGL2: state.webgl }, debug: {}, domElement: document.createElement('canvas') }; onCreated({ gl: state.gl, invalidate: state.invalidate }); }, [onCreated]);
     return <div data-testid="canvas" data-frameloop={frameloop}>{children}</div>;
   },
 }));
@@ -27,7 +27,7 @@ const block = (patch: Partial<BlockDef> = {}) => ({ id: 1, name: 'Hull', hp: 255
 const bundle = (warnings: string[] = []) => ({ manifest: { revision: '1', warnings }, pack: {}, shaders: {}, dispose: vi.fn() } as unknown as RenderAssets);
 beforeEach(() => {
   useI18nStore.getState().setLocale('en');
-  state.load.mockReset(); state.capture.mockReset(); state.webgl = true; state.meshError = null; state.canvasError = false;
+  state.invalidate.mockReset(); state.load.mockReset(); state.capture.mockReset(); state.webgl = true; state.meshError = null; state.canvasError = false;
   vi.spyOn(console, 'error').mockImplementation(() => {});
   useConfigStore.setState({ starmadeDir: '/game', atlasSize: 64, texturePack: 'Default', isValid: false });
   useBlockStore.setState({ draft: null, orientation: 0, previewActive: true, highlightFace: -1, captureIcon: null });
@@ -106,10 +106,35 @@ describe('native viewport loading and diagnostics', () => {
     await waitFor(() => expect(useBlockStore.getState().captureIcon).toBeTypeOf('function'));
     expect(await useBlockStore.getState().captureIcon!()).toBe(blob);
     expect(state.capture).toHaveBeenCalledWith(state.gl, state.preview);
+    expect(state.invalidate).toHaveBeenCalledOnce();
     act(() => state.gl.debug.onShaderError()); expect(useBlockStore.getState().captureIcon).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Reload/ }));
     await waitFor(() => expect(useBlockStore.getState().captureIcon).toBeTypeOf('function'));
     view.unmount(); expect(useBlockStore.getState().captureIcon).toBeNull();
+  });
+  it('renders static geometry on demand and keeps time-dependent previews running', () => {
+    useBlockStore.setState({ draft: block() });
+    render(<BlockViewer />);
+    const mode = () => screen.getByTestId('canvas').dataset.frameloop;
+    expect(mode()).toBe('demand');
+    act(() => useBlockStore.setState({ draft: block({ id: 479 }) }));
+    expect(mode()).toBe('always');
+    act(() => useBlockStore.setState({ draft: block({ animated: true }) }));
+    expect(mode()).toBe('always');
+    act(() => useBlockStore.setState({ draft: block() }));
+    expect(mode()).toBe('demand');
+  });
+  it('keeps the native preview ready through unrelated edits', async () => {
+    state.load.mockResolvedValue(bundle());
+    useConfigStore.setState({ isValid: true }); useBlockStore.setState({ draft: block() });
+    render(<BlockViewer />);
+    await waitFor(() => expect(useBlockStore.getState().captureIcon).toBeTypeOf('function'));
+    const capture = useBlockStore.getState().captureIcon;
+    act(() => useBlockStore.getState().updateDraft({ price: 54, description: 'Edited' }));
+    expect(useBlockStore.getState().captureIcon).toBe(capture);
+    expect(state.load).toHaveBeenCalledOnce();
+    act(() => useBlockStore.getState().updateDraft({ name: 'Renamed' }));
+    expect(screen.getByTestId('block-mesh').textContent).toBe('Renamed:true');
   });
   it('pauses hidden viewport frames while keeping native icon export available', async () => {
     state.load.mockResolvedValue(bundle()); const blob = new Blob(['png']); state.capture.mockResolvedValue(blob);
@@ -119,6 +144,8 @@ describe('native viewport loading and diagnostics', () => {
     expect(screen.getByTestId('canvas').dataset.frameloop).toBe('never');
     expect(await useBlockStore.getState().captureIcon!()).toBe(blob);
     view.rerender(<BlockViewer visible />);
+    expect(screen.getByTestId('canvas').dataset.frameloop).toBe('demand');
+    act(() => useBlockStore.setState({ draft: block({ animated: true }) }));
     expect(screen.getByTestId('canvas').dataset.frameloop).toBe('always');
   });
   it('retranslates an existing graphics error when the user changes language', async () => {

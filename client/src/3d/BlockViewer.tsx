@@ -5,7 +5,9 @@ import { OrbitControls, Grid } from '@react-three/drei';
 import type { WebGLRenderer } from 'three';
 import { BlockMesh } from './BlockMesh.js';
 import { loadRenderAssets, type RenderAssets } from './renderAssets.js';
-import { requiredLayers, toRenderBlock } from './renderBlock.js';
+import { blockDefinitionFromConfig } from 'starmade-3d';
+import { useShallow } from 'zustand/react/shallow';
+import { nativeLayers, renderConfig } from './renderBlock.js';
 import { useBlockStore } from '../store/blockStore.js';
 import { useConfigStore } from '../store/configStore.js';
 import { useT } from '../i18n/index.js';
@@ -23,7 +25,7 @@ class RenderBoundary extends Component<{ children: ReactNode; onError(message: s
 /** Render the editable block with StarMade-3D while React retains cameras, controls and error presentation. */
 export function BlockViewer({ visible = true }: { visible?: boolean }) {
   const t = useT();
-  const draft = useBlockStore(s => s.draft);
+  const config = useBlockStore(useShallow(s => s.draft ? renderConfig(s.draft) : null));
   const orientation = useBlockStore(s => s.orientation);
   const active = useBlockStore(s => s.previewActive);
   const highlightFace = useBlockStore(s => s.highlightFace);
@@ -39,13 +41,14 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
   const [ready, setReady] = useState(false);
   const [nativePreview, setNativePreview] = useState<NativePreview | null>(null);
   const [renderer, setRenderer] = useState<WebGLRenderer | null>(null);
+  const redraw = useRef<() => void>();
   const rendererCleanup = useRef<(() => void) | undefined>();
   const onReady = useCallback((preview: NativePreview) => { setNativePreview(preview); setReady(true); }, []);
-  const block = useMemo(() => draft ? toRenderBlock(draft) : null, [draft]);
+  const block = useMemo(() => config ? blockDefinitionFromConfig(config) : null, [config]);
   const requested = useMemo(() => {
-    try { return { key: draft ? requiredLayers(draft, orientation, active).join(',') : '', error: null }; }
+    try { return { key: block ? nativeLayers(block, orientation, active).join(',') : '', error: null }; }
     catch (error) { return { key: '', error: String(error) }; }
-  }, [draft, orientation, active]);
+  }, [block, orientation, active]);
 
   useEffect(() => {
     const reload = () => { setGpuError(null); setGeneration(value => value + 1); };
@@ -69,7 +72,8 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
   }, [starmadeDir, size, pack, valid, requested.key, generation]);
   useEffect(() => () => rendererCleanup.current?.(), []);
 
-  const onCreated = useCallback(({ gl }: { gl: WebGLRenderer }) => {
+  const onCreated = useCallback(({ gl, invalidate }: { gl: WebGLRenderer; invalidate: () => void }) => {
+    redraw.current = invalidate;
     rendererCleanup.current?.();
     if (!gl.capabilities.isWebGL2) { setGpuError('WebGL 2 is required for the native renderer.'); return; }
     setRenderer(gl);
@@ -82,11 +86,12 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
       gl.domElement.removeEventListener('webglcontextlost', lost);
     };
   }, []);
+  const continuous = block?.animated || block?.id === 479;
   const error = requested.error || assetError || renderError || gpuError;
   const detail = error ? technicalDetail(error, t) : null;
   useEffect(() => {
     useBlockStore.setState({ captureIcon: ready && nativePreview && renderer && !error
-      ? () => captureNativeIcon(renderer, nativePreview) : null });
+      ? () => captureNativeIcon(renderer, nativePreview).finally(redraw.current) : null });
     return () => useBlockStore.setState({ captureIcon: null });
   }, [ready, nativePreview, renderer, error]);
   return (
@@ -95,7 +100,7 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
         {detail && <details><summary>{t.errors.technicalDetails}</summary><pre>{detail}</pre></details>}
         <button type="button" onClick={() => window.dispatchEvent(new Event('atlas-imported'))}>{t.app.reload}</button></div> : (
         <RenderBoundary onError={setRenderError}>
-          <Canvas frameloop={visible ? 'always' : 'never'} camera={{ position: [2.2, 1.7, 2.2], fov: 50, near: 0.1, far: 200 }} shadows gl={{ antialias: true, alpha: true }} onCreated={onCreated}>
+          <Canvas frameloop={!visible ? 'never' : continuous ? 'always' : 'demand'} camera={{ position: [2.2, 1.7, 2.2], fov: 50, near: 0.1, far: 200 }} shadows gl={{ antialias: true, alpha: true }} onCreated={onCreated}>
             <ambientLight intensity={0.35} />
             <directionalLight position={[3.4, 4.4, 2.4]} intensity={1.5} castShadow />
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.501, 0]} receiveShadow>
