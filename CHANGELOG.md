@@ -9,6 +9,11 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] — Local development
+
+- Recover local drafts per installation, compare against saved or vanilla values and resolve conflicts one field at a time.
+- Browse and restore XML backups with revision checks and an automatic backup before replacement.
+
 ## [1.2.0] — Local development
 
 - Duplicate saved definitions with independent numeric identities and shared image slots.

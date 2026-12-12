@@ -23,6 +23,21 @@ const en = {
     "syntax": "Combine words and filters",
     "resize": "Resize"
   },
+  recovery: {
+    "title": "Recovery",
+    "restore": "Restore",
+    "confirm": "Replace all custom definitions with this backup? The current file will be backed up.",
+    "compare": "Compare with vanilla",
+    "apply": "Use this value",
+    "drafts": "Local drafts",
+    "changes": "Review changes",
+    "backups": "XML backups",
+    "none": "No entries",
+    "remove": "Discard",
+    "current": "Saved",
+    "local": "Draft",
+    "error": "Recovery unavailable"
+  },
   mobile: {"navigation": "Editor panels", "blocks": "Blocks", "preview": "Preview", "properties": "Properties"},
   extraLabel: {
     MainCombinationController: "Main combination controller",
@@ -98,7 +113,7 @@ const en = {
   app: {
     settings: "Settings",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.2.0',
+    subtitle: 'v1.3.0',
     /** Shown in the header path indicator when the directory is valid. */
     dirValid: (name: string) => `✓ ${name}`,
     /** Shown in the header path indicator when no directory is configured. */

@@ -5,7 +5,7 @@ import { gzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { configFilePath, loadConfig } from './config.js';
 import { resolveStarmadeRoot } from '../utils/path.js';
-import { getCatalogue, startupCatalogue, mutateCatalogue, CatalogueError, type Catalogue } from '../services/blockCatalog.js';
+import { listBackups, restoreBackup, getCatalogue, startupCatalogue, mutateCatalogue, CatalogueError, type Catalogue } from '../services/blockCatalog.js';
 import { FileConflictError } from '../services/atomicFile.js';
 export { collectExtraProperties, parseEffectArmor, serializeEffectArmor } from '../services/blockDto.js';
 
@@ -264,6 +264,20 @@ blocksRouter.get('/', async (request, response) => {
       response.set('Content-Encoding', 'gzip').send(body);
     } else response.send(bytes);
   } catch (error) { failure(response, error); }
+});
+blocksRouter.get('/backups', (_request, response) => {
+  try { response.json(listBackups(configuredRoot())); }
+  catch (error) { failure(response, error); }
+});
+blocksRouter.post('/backups/:backup', (request, response) => {
+  try {
+    restoreBackup(configuredRoot(), request.params.backup, precondition(request));
+    response.json({ok:true});
+  } catch (error) { failure(response, error); }
+});
+blocksRouter.get('/:id/vanilla', (request, response) => {
+  try { response.json(getCatalogue(configuredRoot()).vanilla.rows.get(routeId(request)) ?? null); }
+  catch (error) { failure(response, error); }
 });
 blocksRouter.get('/:id', (request, response) => {
   try {

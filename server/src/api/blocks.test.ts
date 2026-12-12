@@ -39,6 +39,27 @@ describe('blocks API routes', () => {
   let game: string;
   let app: express.Express;
 
+  it('compares vanilla definitions and restores only verified local XML backups', async () => {
+    const tag = await revision();
+    const list = () => request(app).get('/blocks/backups');
+    expect((await list()).body).toEqual([]);
+    const put = (t: string, hp: number) => request(app).put('/blocks/1').set('If-Match', t).send({hp});
+    const a = await put(tag, 20);
+    const b = await put(a.headers.etag, 40);
+    expect((await request(app).get('/blocks/1/vanilla')).body.hp).toBe(100);
+    expect((await request(app).get('/blocks/3000/vanilla')).body).toBeNull();
+    const [backup] = (await list()).body;
+    const restore = (id: string, t = b.headers.etag) => request(app).post('/blocks/backups/' + id).set('If-Match', t).send({});
+    await restore('bad').expect(404);
+    await restore(backup.id, tag).expect(409);
+    await restore(backup.id).expect(200);
+    expect((await request(app).get('/blocks/1')).body.hp).toBe(20);
+    expect((await list()).body).toHaveLength(2);
+    await request(app).get('/blocks/bad/vanilla').expect(400);
+    vi.spyOn(catalog,'listBackups').mockImplementationOnce(()=>{throw Error()});
+    await list().expect(500);
+  });
+
   it('duplicates persisted XML under an independent ID and guards stale or absent sources', async () => {
     const tag = await revision();
     const copy = (id: number, version: string) => request(app).post('/blocks/' + id + '/duplicate').set('If-Match', version).send({});

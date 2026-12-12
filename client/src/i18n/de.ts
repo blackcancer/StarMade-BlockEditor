@@ -22,6 +22,21 @@ const de: Translations = {
     "syntax": "Wörter und Filter kombinieren",
     "resize": "Größe ändern"
   },
+  recovery: {
+    "title": "Wiederherstellung",
+    "restore": "Wiederherstellen",
+    "confirm": "Alle eigenen Definitionen ersetzen? Die aktuelle Datei wird gesichert.",
+    "compare": "Mit Original vergleichen",
+    "apply": "Diesen Wert verwenden",
+    "drafts": "Lokale Entwürfe",
+    "changes": "Änderungen prüfen",
+    "backups": "XML-Sicherungen",
+    "none": "Keine Einträge",
+    "remove": "Verwerfen",
+    "current": "Gespeichert",
+    "local": "Entwurf",
+    "error": "Wiederherstellung nicht verfügbar"
+  },
   mobile: {"navigation": "Editorbereiche", "blocks": "Blöcke", "preview": "Vorschau", "properties": "Eigenschaften"},
   extraLabel: {
     MainCombinationController: "Haupt-Kombinationssteuerung",
@@ -97,7 +112,7 @@ const de: Translations = {
   app: {
     settings: "Einstellungen",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.2.0',
+    subtitle: 'v1.3.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Kein StarMade-Verzeichnis konfiguriert',
     blockCount: (n: number) => `${n} ${n === 1 ? 'Block' : 'Blöcke'}`,

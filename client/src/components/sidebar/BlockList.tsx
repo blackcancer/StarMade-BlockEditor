@@ -22,6 +22,8 @@
  * @version 1.0.0
  */
 
+import { Recovery } from './Recovery.js';
+import { useBlocks } from '../../hooks/useApi.js';
 import { usePreference } from '../../hooks/usePreference.js';
 import { useConfigStore } from '../../store/configStore.js';
 import React, { useMemo } from 'react';
@@ -115,6 +117,7 @@ export function Sidebar({ onBlockOpen }: { onBlockOpen?: () => void }) {
   const error        = useBlockStore(s => s.error);
   const detail = error && technicalDetail(error, t);
 
+  const {reload} = useBlocks(false);
   const directory = useConfigStore(s => s.starmadeDir);
   const [stored, save] = usePreference('be.favorites.' + directory, '');
   const favorites = useMemo(() => new Set(stored.split(',').filter(Boolean).map(Number)), [stored]);
@@ -218,6 +221,7 @@ export function Sidebar({ onBlockOpen }: { onBlockOpen?: () => void }) {
         )}
       </div>
 
+      <Recovery directory={directory} reload={reload} />
       {/* Footer */}
       <div className="sidebar-footer">
         {t.sidebar.footer(vanillaCount, customCount)}

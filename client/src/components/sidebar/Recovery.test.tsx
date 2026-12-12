@@ -1,0 +1,77 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { useBlockStore, type BlockDef } from '../../store/blockStore.js';
+import { Recovery } from './Recovery.js';
+
+const block = {id: 1,name:'Original',hp:50,revision:'a'} as BlockDef;
+const other = {...block,id:2};
+const click = (name:string) => fireEvent.click(screen.getByText(name));
+const ok = (data:unknown) => new Response(JSON.stringify(data));
+const reload = vi.fn();
+beforeEach(()=>{
+  vi.stubGlobal('fetch', vi.fn());
+  vi.spyOn(window,'confirm').mockReturnValue(true);
+  useBlockStore.setState({blocks:[block,other],catalogRevision:'"a"',saving:false});
+  useBlockStore.getState().selectBlock(block);
+});
+afterEach(()=>{cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clear()});
+it('keeps multiple drafts across remount and merges chosen fields against the latest revision',async()=>{
+  const {updateDraft,selectBlock}=useBlockStore.getState();
+  const first=render(<Recovery directory="game" reload={reload}/>);
+  act(()=>{updateDraft({name:'Mine'});selectBlock(other);updateDraft({name:'Second'});selectBlock(null)});
+  first.unmount();
+  const latest={...block,hp:72,revision:'b'};
+  useBlockStore.setState({blocks:[latest,other]});
+  render(<Recovery directory="game" reload={reload}/>);
+  click('Recovery');
+  click('1 · Mine');
+  expect(useBlockStore.getState().draft).toMatchObject({name:'Mine',hp:72,revision:'b'});
+  click('Recovery');
+  click('Review changes');
+  click('Use this value');
+  expect(useBlockStore.getState().draft?.name).toBe('Original');
+  fireEvent.click(screen.getAllByText('Discard')[1]);
+  act(()=>selectBlock(latest));
+  expect(screen.getByText('No entries')).toBeTruthy();
+});
+it('loads vanilla comparison and restores only after confirmation',async()=>{
+  render(<Recovery directory="game" reload={reload}/>);
+  click('Recovery');
+  vi.mocked(fetch).mockResolvedValueOnce(ok(null)).mockResolvedValueOnce(ok({...block,hp:10}));
+  click('Compare with vanilla');
+  await vi.waitFor(()=>expect((screen.getByText('Compare with vanilla') as HTMLButtonElement).disabled).toBe(false));
+  click('Compare with vanilla');
+  fireEvent.click(await screen.findByText('Use this value'));
+  expect(useBlockStore.getState().draft?.hp).toBe(10);
+  act(()=>useBlockStore.getState().selectBlock(block));
+  vi.mocked(fetch).mockResolvedValueOnce(ok([{id:'b',mtimeMs:0,size:15}])).mockResolvedValueOnce(ok({}));
+  click('XML backups');
+  await screen.findByText('Restore');
+  vi.mocked(window.confirm).mockReturnValueOnce(false);
+  click('Restore'); click('Restore');
+  await vi.waitFor(()=>expect(reload).toHaveBeenCalledOnce());
+  expect(fetch).toHaveBeenLastCalledWith('/api/blocks/backups/b',expect.objectContaining({headers:{'If-Match':'"a"'}}));
+});
+it.each([{original:block,name:'x',patch:{id:5}},{original:block,name:1},{original:other}])('rejects invalid stored changes',entry=>{
+  localStorage.setItem('be.drafts.game',JSON.stringify({1:entry}));
+  render(<Recovery directory="game" reload={reload}/>);
+  expect(screen.getByRole('alert')).toBeTruthy();
+});
+it('reports storage and server failures without discarding in-memory changes',async()=>{
+  localStorage.setItem('be.drafts.game','bad');
+  vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw Error()});
+  render(<Recovery directory="game" reload={reload}/>);
+  expect(screen.getByRole('alert')).toBeTruthy();
+  act(()=>{useBlockStore.getState().updateDraft({name:'one'});useBlockStore.getState().updateDraft({name:'two'})});
+  click('Recovery');
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(null,{status:500}));
+  click('XML backups');
+  await screen.findByRole('alert');
+  expect(screen.getByText('1 · two')).toBeTruthy();
+  vi.mocked(fetch).mockResolvedValueOnce(ok([]));
+  click('XML backups');
+  await screen.findByText('No entries');
+  act(()=>useBlockStore.setState({selectedBlock:{...block,hp:60,revision:'b'}}));
+  click('Restore · Draft');
+  expect(useBlockStore.getState().draft).toMatchObject({name:'two',hp:60,revision:'b'});
+});

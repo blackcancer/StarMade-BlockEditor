@@ -147,6 +147,31 @@ function writableCustomPath(root: string): string {
   return target;
 }
 
+const prefix = 'BlockConfigImport.xml.backup-';
+
+/** Only offer regular files created by the atomic writer in the selected directory. */
+export function listBackups(root: string) {
+  const dir = path.join(fs.realpathSync(root), 'customBlockConfig');
+  if (!fs.existsSync(dir) || fs.realpathSync(dir) !== dir) return [];
+  return fs.readdirSync(dir, {withFileTypes:true})
+    .filter(entry => entry.isFile() && entry.name.startsWith(prefix) && /^[a-f0-9-]{36}$/.test(entry.name.slice(prefix.length)))
+    .map(entry => {
+      const {size, mtimeMs} = fs.statSync(path.join(dir, entry.name));
+      return {id: entry.name.slice(prefix.length), size, mtimeMs};
+    }).sort((a,b) => b.mtimeMs - a.mtimeMs);
+}
+
+/** Restore an entire valid custom document while retaining a backup of the current file. */
+export function restoreBackup(root: string, id: string, expected: string) {
+  const current = getCatalogue(root, true);
+  if (current.revision !== expected) throw new FileConflictError();
+  if (!listBackups(root).some(item => item.id === id)) throw new CatalogueError(404, 'Block not found.');
+  const target = writableCustomPath(current.root);
+  const bytes = fs.readFileSync(target + '.backup-' + id);
+  parseCatalogue(bytes.toString(), new Map(current.typeIds), true);
+  atomicWriteFile(target, bytes, {expectedRevision:current.customRevision});
+}
+
 /** Resolves a custom identity without writing or modifying the vanilla type map. */
 function persistedIdentity(block: BlockDefinition, mapping: ReadonlyMap<string, number>): BlockDefinition {
   if (/^\d+$/.test(block.xmlTypeName)) {

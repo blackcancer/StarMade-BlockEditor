@@ -1,4 +1,4 @@
-# StarMade Block Editor 1.2.0
+# StarMade Block Editor 1.3.0
 
 A StarMade block editor using **StarMade-Decoder 2.5.0** for definitions and **StarMade-3D 1.4.0** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
 
@@ -40,7 +40,7 @@ Duplicate writes an independent copy of the saved definition. It retains all res
 
 Vanilla definitions remain intact: **Save to Custom** creates or updates an override in `customBlockConfig`. Deleting that override immediately reveals the vanilla definition again. StarMade-Decoder preserves unknown block XML attributes and structures when known fields are updated.
 
-Each write backs up the previous bytes (`.backup-*`) and replaces the file by renaming a local temporary file. A catalogue revision protects against concurrent changes. If a conflict occurs, your draft remains available: note the values you want to keep, reload the catalogue, then choose **Revert** to load the latest definition before reapplying your changes. Switching blocks or installations and closing the page protect unsaved drafts.
+Each write backs up the previous bytes (`.backup-*`) and replaces the file by renaming a local temporary file. A catalogue revision protects against concurrent changes. Open **Recovery** below the block list to review changes, compare a selected block to vanilla, recover local drafts or restore an entire custom XML backup. Drafts are stored per installation in browser storage when available. They stay local to the browser profile and may contain private content. Revert clears the current draft. Navigation retains a recovery copy. After a conflict, reload and use **Restore · Draft** to apply your changed fields over the current definition. Review the differences and choose the saved value for any field before saving. Nested fields are compared as a unit. Switching blocks or installations and closing the page protect unsaved drafts.
 
 Importing a texture or icon writes an image immediately, independently of saving the block definition. An icon may be shared by several blocks. **Restore original icon** restores only the selected slot from its original backup.
 

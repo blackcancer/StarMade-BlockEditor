@@ -195,6 +195,15 @@ try {
   assert.match(customXml, /<BrowserRecipe keep="yes">/); assert.match(customXml, /<Item id="first">001<\/Item>/); assert.match(customXml, /<Child>nested<\/Child>/);
   check('custom creation, UI save, page reload and nested XML preservation', { id: created.id });
 
+  await nameInput().fill('Recovered draft');
+  await page.reload();
+  await page.waitForSelector('.block-card');
+  await page.locator('.recovery-toggle').click();
+  await page.getByText(created.id + ' · Recovered draft', {exact:true}).click();
+  assert.equal(await nameInput().inputValue(), 'Recovered draft');
+  await page.locator('.btn-revert').click();
+  assert.equal(await nameInput().inputValue(), saved.name);
+  check('local draft recovery after page reload');
   await nameInput().fill('Unsaved conflict draft');
   const external = await api.put(`${origin}/api/blocks/${created.id}`, { headers: { 'If-Match': `"${saved.revision}"` }, data: { ...saved, name: 'External saved change' } });
   assert.equal(external.status(), 200, await external.text());

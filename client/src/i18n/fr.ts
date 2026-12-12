@@ -22,6 +22,21 @@ const fr: Translations = {
     "syntax": "Combinez mots et filtres",
     "resize": "Redimensionner"
   },
+  recovery: {
+    "title": "Récupération",
+    "restore": "Restaurer",
+    "confirm": "Remplacer toutes les définitions personnalisées par cette sauvegarde ? Le fichier actuel sera sauvegardé.",
+    "compare": "Comparer au jeu de base",
+    "apply": "Utiliser cette valeur",
+    "drafts": "Brouillons locaux",
+    "changes": "Examiner les modifications",
+    "backups": "Sauvegardes XML",
+    "none": "Aucun élément",
+    "remove": "Supprimer",
+    "current": "Enregistré",
+    "local": "Brouillon",
+    "error": "Récupération indisponible"
+  },
   mobile: {"navigation": "Panneaux de l’éditeur", "blocks": "Blocs", "preview": "Aperçu", "properties": "Propriétés"},
   extraLabel: {
     MainCombinationController: "Contrôleur de combinaison principal",
@@ -97,7 +112,7 @@ const fr: Translations = {
   app: {
     settings: "Réglages",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.2.0',
+    subtitle: 'v1.3.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Aucun répertoire StarMade configuré',
     blockCount: (n: number) => `${n} bloc${n === 1 ? '' : 's'}`,

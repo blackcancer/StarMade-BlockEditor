@@ -25,6 +25,21 @@ const ja: Translations = {
     "syntax": "単語とフィルターを組み合わせる",
     "resize": "サイズ変更"
   },
+  recovery: {
+    "title": "復元",
+    "restore": "復元する",
+    "confirm": "カスタム定義をすべて置き換えますか？現在のファイルはバックアップされます。",
+    "compare": "元のブロックと比較",
+    "apply": "この値を使用",
+    "drafts": "ローカル下書き",
+    "changes": "変更を確認",
+    "backups": "XMLバックアップ",
+    "none": "項目なし",
+    "remove": "破棄",
+    "current": "保存済み",
+    "local": "下書き",
+    "error": "復元できません"
+  },
   mobile: {"navigation": "エディターのパネル", "blocks": "ブロック", "preview": "プレビュー", "properties": "プロパティ"},
   extraLabel: {
     MainCombinationController: "主組み合わせコントローラー",
@@ -100,7 +115,7 @@ const ja: Translations = {
   app: {
     settings: "設定",
     title:    '⚙ StarMade ブロックエディター',
-    subtitle: 'v1.2.0',
+    subtitle: 'v1.3.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ StarMade ディレクトリが未設定',
     blockCount: (n: number) => `${n} 個のブロック`,

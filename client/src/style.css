@@ -1187,3 +1187,10 @@ dialog::backdrop { background: transparent; }
 @media (max-width: 1024px) {
   .quick-tools button, .quick-tools summary { min-height: 44px; min-width: 44px; }
 }
+.recovery-toggle { flex-shrink: 0; min-height: 34px; }
+.recovery { padding: 8px; overflow: auto; overflow-wrap: anywhere; max-height: 45%; font-size: .82rem; }
+.recovery > div { background: var(--bg-raised); padding: 6px; margin-block: 4px; }
+.recovery button { color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  border-radius: 4px; margin: 3px; padding: 6px; max-width: 100%; overflow-wrap: anywhere; }
+.recovery button:hover { border-color: var(--accent); }
+.recovery button:disabled { opacity: .48; }

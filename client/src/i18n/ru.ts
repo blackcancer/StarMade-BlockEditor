@@ -22,6 +22,21 @@ const ru: Translations = {
     "syntax": "Сочетайте слова и фильтры",
     "resize": "Изменить размер"
   },
+  recovery: {
+    "title": "Восстановление",
+    "restore": "Восстановить",
+    "confirm": "Заменить все пользовательские определения? Текущий файл будет сохранён в резервной копии.",
+    "compare": "Сравнить с оригиналом",
+    "apply": "Использовать значение",
+    "drafts": "Локальные черновики",
+    "changes": "Проверить изменения",
+    "backups": "Резервные копии XML",
+    "none": "Нет записей",
+    "remove": "Удалить",
+    "current": "Сохранено",
+    "local": "Черновик",
+    "error": "Восстановление недоступно"
+  },
   mobile: {"navigation": "Разделы редактора", "blocks": "Блоки", "preview": "Просмотр", "properties": "Свойства"},
   extraLabel: {
     MainCombinationController: "Основной контроллер комбинации",
@@ -97,7 +112,7 @@ const ru: Translations = {
   app: {
     settings: "Настройки",
     title:    '⚙ StarMade Block Editor',
-    subtitle: 'v1.2.0',
+    subtitle: 'v1.3.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Директория StarMade не настроена',
     blockCount: (n: number) => {
