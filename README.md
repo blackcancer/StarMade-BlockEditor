@@ -131,3 +131,9 @@ Verified SDK release archives are included in `vendor/`, without symlinks to nei
 An HTTPS proxy can expose the local server. `EDITOR_PUBLIC_ORIGIN` defines the allowed origin, and `EDITOR_FIXED_STARMADE_DIR` confines the editor to its test copy. The requested preview is directly accessible at **https://initsysrev.net:8003/**, without a token or login. The proxy preserves the Host header. See the [preview configuration](docs/PREVIEW_DEPLOYMENT.md).
 
 Release results and limitations are documented in the [1.1.2 qualification report](docs/QUALIFICATION_1.1.2.md) and the historical [1.1.0 report](docs/QUALIFICATION_1.1.0.md). The initial audit is retained in [AUDIT_INTEGRATION_2026-09-23.md](docs/AUDIT_INTEGRATION_2026-09-23.md). The [historical English user guide](docs/guide_en.md) describes the 1.0 interface; the saving, rendering and export behavior described on this page is authoritative for version 1.1.
+
+## License
+
+BlockEditor is available under the [MIT License](LICENSE). Copyright (c) 2026 InitSysRev.
+
+Third-party components retain their own licenses. The editor uses game assets from your local StarMade installation. This license does not cover those assets.

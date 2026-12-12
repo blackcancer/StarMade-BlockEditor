@@ -25,7 +25,7 @@ try {
 
   cpSync('client/dist', join(stage, 'client/dist'), { recursive: true });
   cpSync('docs', join(stage, 'docs'), { recursive: true });
-  for (const file of ['README.md', 'CHANGELOG.md']) cpSync(file, join(stage, file));
+  for (const file of ['README.md', 'CHANGELOG.md', 'LICENSE']) cpSync(file, join(stage, file));
   for (const src of git('ls-files', 'server/src/*.ts').split('\n')) {
     if (src.endsWith('.test.ts')) continue;
     const file = src.replace('/src/', '/dist/').replace(/\.ts$/, '.js');

@@ -60,6 +60,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Distribution
 
+- License BlockEditor under MIT and include the license in the source ZIP and both npm packages.
+
 - Prepare a source ZIP and two installable npm archives with the compiled interface and server. Verify clean installations and the local launcher in CI.
 
 ## [1.1.3] — 2026-09-23

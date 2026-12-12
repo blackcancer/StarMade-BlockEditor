@@ -25,6 +25,7 @@ for (const target of ['npmjs', 'github']) {
     execFileSync('npm', ['install', '--no-fund', '--no-audit', archive], { cwd, stdio: 'inherit' });
     const read = file => JSON.parse(readFileSync(join(cwd, file), 'utf8'));
     assert.deepEqual(read('node_modules/' + pkg.name + '/package.json'), pkg);
+    assert.deepEqual(readFileSync(join(cwd, 'node_modules', pkg.name, 'LICENSE')), readFileSync('LICENSE'));
     const decoder = 'node_modules/starmade-decoder';
     assert.equal(read('package-lock.json').packages[decoder].integrity, lock.packages[decoder].integrity);
 

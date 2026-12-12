@@ -17,3 +17,7 @@ Save your edits and back up your custom XML and atlases before updating. Reload 
 Verify the downloaded files against SHA256SUMS. Extract StarMade-BlockEditor-v2.0.0.zip and run start.bat or ./start.sh from the extracted directory. Alternatively, install starmade-blockeditor-2.0.0.tgz with npm and run `npx --no-install starmade-blockeditor`. The blackcancer-prefixed archive contains the same editor under the GitHub Packages scope.
 
 Open http://127.0.0.1:3847 and select your StarMade installation. Settings are saved in the working directory.
+
+## License
+
+BlockEditor is released under the MIT License. Copyright (c) 2026 InitSysRev. Third-party components and StarMade game assets retain their own terms.

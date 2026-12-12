@@ -11,7 +11,7 @@ The private workspace produces two standalone CLI packages and a source ZIP. Pac
 
 Use a clean Linux checkout with Node.js 22.16 or newer, npm, Git and tar. Run `npm ci`, `npm run release:check` with the local game and Chromium configured as described in the README, then `npm audit --audit-level=low` and `npm run package:check`. The latter requires the validated build. It packs both variants, installs each in a fresh directory and checks the public Decoder digest, CLI, health response and web assets. Push CI runs the same packaging checks after validation. The game-dependent browser checks remain local.
 
-In `release/v2.0.0`, run `sha256sum -c SHA256SUMS`. Confirm that COMMIT matches the green GitHub Actions run. Use one complete set of artifacts throughout publication. The repository has no declared redistribution license for BlockEditor, so its manifests use UNLICENSED. Confirm distribution rights before publication.
+In `release/v2.0.0`, run `sha256sum -c SHA256SUMS`. Confirm that COMMIT matches the green GitHub Actions run. Use one complete set of artifacts throughout publication. The ZIP and both npm packages include the BlockEditor MIT license. Third-party notices are preserved separately.
 
 ## Only after publication approval
 

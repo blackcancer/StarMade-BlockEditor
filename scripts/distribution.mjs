@@ -19,7 +19,7 @@ export function manifest(target) {
     name: github ? '@blackcancer/' + root.name : root.name,
     version: root.version,
     description: root.description,
-    license: 'UNLICENSED',
+    license: root.license,
     engines: root.engines,
     repository: { type: 'git', url: 'git+https://github.com/blackcancer/StarMade-BlockEditor.git' },
     type: 'module',
