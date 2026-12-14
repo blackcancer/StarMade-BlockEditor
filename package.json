@@ -2,7 +2,7 @@
   "name": "starmade-blockeditor",
   "version": "2.1.0",
   "license": "MIT",
-  "description": "Visual block editor for StarMade \u2014 3D preview with texture atlas mapping",
+  "description": "Visual block editor for StarMade — 3D preview with texture atlas mapping",
   "private": true,
   "workspaces": [
     "server",
@@ -33,7 +33,15 @@
     "vitest": "4.1.12",
     "playwright-core": "1.63.0"
   },
+  "overrides": {
+    "@react-three/drei": {
+      "three-mesh-bvh": "0.8.3"
+    }
+  },
   "engines": {
     "node": ">=24.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

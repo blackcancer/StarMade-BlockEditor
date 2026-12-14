@@ -7,10 +7,11 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [2.1.0] — Unreleased
+## [2.1.0] — 2026-12-15
 
 - Require Node.js 24 or newer for development, launchers and standalone packages. Use Node 24 for validation and GitHub Packages.
 - Update StarMade-Decoder to 2.5.2 and StarMade-3D to 1.4.2. Rebuild the vanilla catalogue cache on the first start after this upgrade.
+- Pin three-mesh-bvh 0.8.3 for Drei and declare the esbuild installation script for npm.
 
 ## [2.0.1] — 2026-12-12
 
