@@ -31,7 +31,7 @@ function Guide({page,close,...manual}:{page:Help;close:()=>void} & ManualProps) 
       {[[r.save,'Ctrl / ⌘ + S'],[t.tools.undo,'Ctrl / ⌘ + Z'],[t.tools.redo,'Ctrl / ⌘ + Y'],[r.manual,'F1']].map(([label,key])=>
         <div key={key}><dt>{label}</dt><dd><kbd>{key}</kbd></dd></div>)}
     </dl>}
-    {page==='about' && <><p>{t.app.title} · {t.app.subtitle}</p><p>StarMade-Decoder 2.5.0 · StarMade-3D 1.4.0</p></>}
+    {page==='about' && <><p>{t.app.title} · {t.app.subtitle}</p><p>StarMade-Decoder 2.5.2 · StarMade-3D 1.4.2</p></>}
   </dialog>;
 }
 

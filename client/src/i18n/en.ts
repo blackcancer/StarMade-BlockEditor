@@ -292,7 +292,7 @@ const en = {
   app: {
     settings: "Settings",
     title:    'StarMade Block Editor',
-    subtitle: 'v2.0.1',
+    subtitle: 'v2.1.0',
     /** Shown in the header path indicator when the directory is valid. */
     dirValid: (name: string) => `✓ ${name}`,
     /** Shown in the header path indicator when no directory is configured. */

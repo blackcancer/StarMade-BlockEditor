@@ -37,12 +37,12 @@ done
 
 if ! command -v node >/dev/null 2>&1; then
   echo "[BlockEditor] Node.js is required but was not found in PATH." >&2
-  echo "Install Node.js 22.16+ and retry." >&2
+  echo "Install Node.js 24+ and retry." >&2
   exit 1
 fi
 
-if ! node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a*1000+b>=22016?0:1)"; then
-  echo "[BlockEditor] Node.js 22.16+ is required." >&2
+if ! node -e "const a=Number(process.versions.node.split('.')[0]);process.exit(a>=24?0:1)"; then
+  echo "[BlockEditor] Node.js 24+ is required." >&2
   exit 1
 fi
 

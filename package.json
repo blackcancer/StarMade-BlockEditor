@@ -1,6 +1,6 @@
 {
   "name": "starmade-blockeditor",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "license": "MIT",
   "description": "Visual block editor for StarMade \u2014 3D preview with texture atlas mapping",
   "private": true,
@@ -34,6 +34,6 @@
     "playwright-core": "1.63.0"
   },
   "engines": {
-    "node": ">=22.16.0"
+    "node": ">=24.0.0"
   }
 }

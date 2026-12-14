@@ -1,14 +1,16 @@
-# StarMade Block Editor 2.0.1
+# StarMade Block Editor 2.1.0
 
 ![StarMade BlockEditor](docs/blockeditor.png)
 
-A StarMade block editor using **StarMade-Decoder 2.5.0** for definitions and **StarMade-3D 1.4.0** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
+A StarMade block editor using **StarMade-Decoder 2.5.2** for definitions and **StarMade-3D 1.4.2** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
 
 All six languages share a tested set of translations, including error messages, rendering warnings and mobile controls.
 
 ## Packaged editor
 
-Get [the GitHub Packages build](https://github.com/blackcancer/StarMade-BlockEditor/pkgs/npm/starmade-blockeditor) or download the [2.0.1 release](https://github.com/blackcancer/StarMade-BlockEditor/releases/tag/v2.0.1) and verify the archive against SHA256SUMS. With Node.js 22.16 or newer, run the following commands in a writable directory containing the downloaded npm archive.
+This checkout targets 2.1.0. The links below still point to the published 2.0.1 build. To test the new SDKs, use the source instructions below.
+
+Get [the GitHub Packages build](https://github.com/blackcancer/StarMade-BlockEditor/pkgs/npm/starmade-blockeditor) or download the [2.0.1 release](https://github.com/blackcancer/StarMade-BlockEditor/releases/tag/v2.0.1) and verify the archive against SHA256SUMS. With Node.js 24 or newer, run the following commands in a writable directory containing the downloaded npm archive.
 
 ```bash
 npm install ./starmade-blockeditor-2.0.1.tgz
@@ -19,7 +21,9 @@ Open [the local editor](http://127.0.0.1:3847) and select your StarMade installa
 
 ## Getting started from source
 
-Requirements: **Node.js 22.16 or newer**, npm, a WebGL2 browser and a local StarMade installation containing its shaders and textures.
+Node.js 24 is the default for development and CI. If you use nvm, run `nvm install` and `nvm use` in the repository root. After upgrading an existing checkout, run `npm ci` and `npm run build` before restarting. The first launch rebuilds the vanilla catalogue cache for Decoder 2.5.2.
+
+Requirements: **Node.js 24 or newer**, npm, a WebGL2 browser and a local StarMade installation containing its shaders and textures.
 
 ```bash
 npm ci
@@ -129,8 +133,8 @@ A missing installation fails this check; partial validation is not reported as c
 
 Verified SDK release archives are included in `vendor/`, without symlinks to neighboring repositories. `vendor/manifest.json` records versions, source commits and SHA-256 hashes; `npm run vendor:check` verifies the archives. The lockfile provides reproducible installation with `npm ci`.
 
-- StarMade-Decoder: commit `969aff69732b0b1c003b2ed5ce828e12cc772989` (2.5.0).
-- StarMade-3D: commit `cf572ca8800c483b772b758f10e754fb38941815` (1.4.0).
+- StarMade-Decoder: commit `b1b85001f7cbb02aee7adac0d523cbe1e2363bae` (2.5.2).
+- StarMade-3D: commit `f160edaeb804a5918733673afb56d68128648f09` (1.4.2).
 
 ## Remote preview
 

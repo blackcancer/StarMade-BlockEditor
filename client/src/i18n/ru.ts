@@ -291,7 +291,7 @@ const ru: Translations = {
   app: {
     settings: "Настройки",
     title:    'StarMade Block Editor',
-    subtitle: 'v2.0.1',
+    subtitle: 'v2.1.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ Директория StarMade не настроена',
     blockCount: (n: number) => {

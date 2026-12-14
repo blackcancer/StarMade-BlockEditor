@@ -13,7 +13,7 @@ The examples were checked against the local StarMade installation on 12 December
 
 ## Refreshing the illustrations
 
-Run from the root with Node.js 22.16 or later and Chromium.
+Run from the root with Node.js 24 or later and Chromium.
 
 ```bash
 npm ci

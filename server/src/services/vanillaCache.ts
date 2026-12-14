@@ -8,7 +8,7 @@ import type { BlockDef } from '../api/blocks.js';
 
 const file = '.blockeditor-vanilla.cache';
 // Bump for changes to Decoder, parser semantics, or the editor projection.
-const schema = 'decoder-2.5.0/editor-1';
+const schema = 'decoder-2.5.2/editor-1';
 type Entry = [BlockDef, number, number];
 
 function checksum(digest: string, data: Buffer): Buffer {

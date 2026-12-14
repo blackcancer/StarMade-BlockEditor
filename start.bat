@@ -23,14 +23,14 @@ if not "%~1"=="" if /I not "%~1"=="--rebuild" if /I not "%~1"=="--build" goto :u
 where node >nul 2>nul
 if errorlevel 1 (
   echo [BlockEditor] Node.js is required but was not found in PATH.
-  echo Install Node.js 22.16+ and retry.
+  echo Install Node.js 24+ and retry.
   pause
   exit /b 1
 )
 
-node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a*1000+b>=22016?0:1)"
+node -e "const a=Number(process.versions.node.split('.')[0]);process.exit(a>=24?0:1)"
 if errorlevel 1 (
-  echo [BlockEditor] Node.js 22.16+ is required.
+  echo [BlockEditor] Node.js 24+ is required.
   exit /b 1
 )
 

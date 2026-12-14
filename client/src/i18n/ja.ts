@@ -294,7 +294,7 @@ const ja: Translations = {
   app: {
     settings: "設定",
     title:    'StarMade ブロックエディター',
-    subtitle: 'v2.0.1',
+    subtitle: 'v2.1.0',
     dirValid:   (name: string) => `✓ ${name}`,
     dirInvalid: '⚠ StarMade ディレクトリが未設定',
     blockCount: (n: number) => `${n} 個のブロック`,
