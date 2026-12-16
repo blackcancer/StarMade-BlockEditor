@@ -7,7 +7,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [2.2.0] — Unreleased
+## [2.2.0] — 2026-12-16
 
 - Update StarMade-Decoder to 2.5.4 and StarMade-3D to 1.5.0. Invalidate older catalogue caches.
 - Identify retired block references on demand in Workshop diagnostics. Preserve the active catalogue and show unknown IDs unchanged.
