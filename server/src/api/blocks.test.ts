@@ -221,6 +221,36 @@ describe('blocks API routes', () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 
+  it('skips the backup entirely when all referenced IDs exist',async()=>{
+    const dir=path.join(game,'data/config/BACKUP');
+    fs.mkdirSync(dir);
+    fs.writeFileSync(path.join(dir,'BlockConfig.xml'),'<!DOCTYPE Config><Config/>');
+    const config=path.join(game,'data/config/BlockConfig.xml');
+    fs.writeFileSync(config,fs.readFileSync(config,'utf8').replace('2, 3, nope','2').replace('4, 5</StyleIds>','2</StyleIds>'));
+    await request(app).get('/blocks/retired').expect(200,{});
+  });
+
+  it('labels only missing historical links and never adds them to editable blocks',async()=>{
+    const dir=path.join(game,'data/config/BACKUP');
+    const history=path.join(dir,'BlockConfig.xml');
+    const read=()=>request(app).get('/blocks/retired');
+    expect((await read().expect(200)).body).toEqual({});
+    fs.mkdirSync(dir);
+    fs.appendFileSync(path.join(game,'data/config/BlockTypes.properties'),'OLD=3\nOTHER=25\n');
+    fs.writeFileSync(history,'<Config><Block type="OLD" name="Old slab"/><Block type="DOOR" name="Old door"/><Block type="4" name="Unmapped"/><Block type="OTHER" name="Unused"/></Config>');
+    const tag=await revision();
+    for(let i=0;i<2;i++) expect((await read().expect(200)).body).toEqual({'3':'Old slab'});
+    await request(app).get('/blocks/3').expect(404);
+    expect(await revision()).toBe(tag);
+    fs.writeFileSync(history,'<Config><Block type="OLD" name="Renamed slab"/></Config>');
+    expect((await read()).body).toEqual({'3':'Renamed slab'});
+    fs.writeFileSync(history,'<!DOCTYPE Config><Config/>');
+    await read().expect(500);
+    fs.unlinkSync(history);
+    fs.symlinkSync(path.join(tmp,'SMToolConfig.json'),history);
+    await read().expect(500);
+  });
+
   it('loads and parses vanilla blocks, type ids, booleans, lists and extra properties', async () => {
     await request(app)
       .get('/blocks')

@@ -2,7 +2,7 @@
 import {createPortal} from 'react-dom';
 import {Projects} from './Projects.js';
 import {useConfig} from '../../hooks/useApi.js';
-import {useState} from 'react';
+import {useMemo,useState} from 'react';
 import {useT} from '../../i18n/index.js';
 import {useBlockStore,type BlockDef} from '../../store/blockStore.js';
 import {useModal} from '../../hooks/useModal.js';
@@ -52,18 +52,38 @@ export function Session({reload,close,initial='diagnostics'}:Props & {close:()=>
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState(false);
   const selected=new Set(ids);
-  const known=new Set(blocks.map(b=>b.id));
+  const [history,setHistory]=useState<{revision:typeof catalogRevision;names:Record<number,string>}>();
+  const [lookupFailed,setLookupFailed]=useState(false);
+  const retired=history && history.revision===catalogRevision ? history.names : null;
+  async function lookup(){
+    setBusy(true);setLookupFailed(false);
+    try {
+      const result=await fetch('/api/blocks/retired');
+      if(!result.ok || result.headers.get('etag')!==catalogRevision) throw Error();
+      setHistory({revision:catalogRevision,names:await result.json()});
+    } catch {setLookupFailed(true);}
+    finally {setBusy(false);}
+  }
   const visible=blocks.filter(b=>(b.id+' '+b.name+' '+b.xmlTypeName).toLowerCase().includes(query.toLowerCase()));
   const rows=blocks.filter(b=>selected.has(b.id));
   const pair=rows.slice(0,2);
-  const issues=blocks.flatMap(b=>{
-    const missing=[...b.slabIds,...b.styleIds,b.computerReference].filter(id=>id>0 && !known.has(id));
-    const invalid=b.textureId.filter(id=>id<0 || id>=1024 && id<1792 || id>2047);
-    const list=[];
-    if (missing.length) list.push(b.id+' · '+w.missing+' · '+missing.join(', '));
-    if (invalid.length) list.push(b.id+' · '+w.invalid+' · '+invalid.join(', '));
-    return list;
-  });
+  const {issues,hasMissing}=useMemo(()=>{
+    const known=new Set(blocks.map(b=>b.id));
+    let hasMissing=false;
+    const issues=blocks.flatMap(b=>{
+      const missing=[...b.slabIds,...b.styleIds,b.computerReference].filter(id=>id>0 && !known.has(id));
+      const invalid=b.textureId.filter(id=>id<0 || id>=1024 && id<1792 || id>2047);
+      const list=[];
+      if (missing.length) {
+        hasMissing=true;
+        const labels=missing.map(id=>retired?.[id] ? id+' ('+w.retired+' · '+retired[id]+')' : id);
+        list.push(b.id+' · '+w.missing+' · '+labels.join(', '));
+      }
+      if (invalid.length) list.push(b.id+' · '+w.invalid+' · '+invalid.join(', '));
+      return list;
+    });
+    return {issues,hasMissing};
+  },[blocks,retired,w]);
   const updates=rows.map(b=>{
     const next=op==='=' ? Number(value) : b[field]*(1+Number(value)/100);
     return {id:b.id,[field]:field==='price'||field==='hp' ? Math.round(next) : next};
@@ -105,6 +125,9 @@ export function Session({reload,close,initial='diagnostics'}:Props & {close:()=>
       <div className="workshop-list">
         {mode==='diagnostics' && <>
           <strong>{w.diagnostics} · {issues.length}</strong>
+          {hasMissing && (retired ? <p>{w.retired} · {Object.keys(retired).length}</p>
+            : <button disabled={busy} onClick={lookup}>{w.history}</button>)}
+          {lookupFailed && <p role="alert">{w.failed}</p>}
           {issues.map(text=><p key={text}>{text}</p>)}
           {rows.map(b=><p key={b.id}>{b.id} · {w.dependencies} → {[...b.slabIds,...b.styleIds,b.computerReference].filter(Boolean).join(', ')}</p>)}
         </>}

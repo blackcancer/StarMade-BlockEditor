@@ -38,6 +38,9 @@ describe('persistent vanilla index', () => {
     expect(next.revision).toBe(first.revision);
     expect([...next.rows.values()]).toEqual(expected);
     expect(parse).not.toHaveBeenCalled();
+    const model = next.blocks.get(1);
+    expect(next.blocks.get(1)).toBe(model);
+    expect(parse).toHaveBeenCalledOnce();
     const changed = api.mutateCatalogue(game, next.revision, { kind: 'update', id: 1, patch: { hp: 123 } });
     expect(parse.mock.calls[0][0]).not.toContain('Other');
     expect(changed.rows.get(1)?.hp).toBe(123);

@@ -1,3 +1,4 @@
+import * as display from './displayPreview.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClampToEdgeWrapping, LinearFilter, NoColorSpace, Texture, TextureLoader } from 'three';
 import { loadRenderAssets, type RenderManifest } from './renderAssets.js';
@@ -70,4 +71,38 @@ describe('native preview assets lifetime', () => {
     controller.abort(); const late = new Texture(); vi.spyOn(late, 'dispose'); finish(late);
     await expect(pending).rejects.toThrow(/abort/i); expect(late.dispose).toHaveBeenCalledOnce();
   });
+});
+
+it('shares a lazy Display load, retries failures and releases late arrivals',async()=>{
+  const data={background:new Texture(),dispose:vi.fn()};
+  const load=vi.spyOn(display,'loadDisplayAssets').mockRejectedValueOnce(Error('missing')).mockResolvedValue(data);
+  const open=()=>{setup();return loadRenderAssets({size:64,pack:'',layers:[0],signal:new AbortController().signal})};
+  const assets=await open();
+  expect(load).not.toHaveBeenCalled();
+  await expect(assets.display()).rejects.toThrow('missing');
+  expect(await Promise.all([assets.display(),assets.display()])).toEqual([data,data]);
+  expect(load).toHaveBeenCalledTimes(2);
+  assets.releaseDisplay();
+  expect(await assets.display()).toBe(data);
+  expect(load).toHaveBeenCalledTimes(3);
+  assets.dispose(); assets.dispose();
+  expect(data.dispose).toHaveBeenCalledTimes(2);
+  const next=await open();
+  const late=next.display();
+  next.dispose();
+  await expect(late).rejects.toMatchObject({name:'AbortError'});
+  expect(data.dispose).toHaveBeenCalledTimes(3);
+  const last=await open();
+  const replaced=last.display();
+  last.releaseDisplay();
+  await expect(replaced).rejects.toMatchObject({name:'AbortError'});
+  load.mockRejectedValueOnce(Error('obsolete'));
+  const failed=last.display();
+  last.releaseDisplay();
+  const active=last.display();
+  await expect(failed).rejects.toThrow('obsolete');
+  expect(last.display()).toBe(active);
+  await active;
+  last.dispose();
+  expect(data.dispose).toHaveBeenCalledTimes(5);
 });

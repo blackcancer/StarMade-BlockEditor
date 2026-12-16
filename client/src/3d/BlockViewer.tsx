@@ -67,8 +67,9 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
   },[]);
   const redraw = useRef<() => void>();
   useEffect(()=>{
-    if(inspect<0 || !nativePreview || highlightFace>=0) return;
-    const release=inspectSurface(nativePreview.object,inspect);
+    const face = highlightFace >= 0 ? highlightFace : inspect;
+    if(face<0 || !nativePreview) return;
+    const release=inspectSurface(nativePreview.object,face);
     redraw.current!();
     return ()=>{release?.();redraw.current!()};
   },[nativePreview,inspect,highlightFace]);
@@ -108,7 +109,7 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
   }, []);
   useEffect(() => {
     setRenderError(null); setReady(false);
-  }, [block, orientation, active, highlightFace, starmadeDir, generation]);
+  }, [block, orientation, active, starmadeDir, generation]);
   useEffect(() => {
     const controller = new AbortController();
     let owned: RenderAssets | undefined;
@@ -173,7 +174,7 @@ export function BlockViewer({ visible = true }: { visible?: boolean }) {
             </mesh>
             <Grid args={[12, 12]} position={[0, -0.5, 0]} cellColor="#1e2d45" sectionColor="#2a4060" fadeDistance={12} /></>}
             {block && assets && <BlockMesh block={block} assets={assets} orientation={orientation} isActive={active}
-              highlightFace={highlightFace} onError={setRenderError} onReady={onReady} />}
+              highlightFace={-1} onError={setRenderError} onReady={onReady} />}
             <OrbitControls ref={controls} onChange={syncCube} enableDamping dampingFactor={0.08} minDistance={1} maxDistance={32} />
           </Canvas>
         </RenderBoundary>

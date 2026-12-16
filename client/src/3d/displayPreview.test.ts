@@ -53,3 +53,11 @@ it('fails explicitly and cleans up acquired resources at every failed loading st
   expect(background.dispose).toHaveBeenCalledOnce();
   expect(document.fonts.delete).toHaveBeenCalledTimes(2);
 });
+
+it('keeps the shared screen and font alive across panel disposal',async()=>{
+  const dispose=vi.fn();
+  const panel=await loadDisplayPreview(3,async()=>({background,dispose}));
+  panel.dispose();
+  expect(dispose).not.toHaveBeenCalled();
+  expect(background.dispose).not.toHaveBeenCalled();
+});

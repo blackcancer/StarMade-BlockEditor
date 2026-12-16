@@ -7,6 +7,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.2.0] — Unreleased
+
+- Update StarMade-Decoder to 2.5.4 and StarMade-3D to 1.5.0. Invalidate older catalogue caches.
+- Identify retired block references on demand in Workshop diagnostics. Preserve the active catalogue and show unknown IDs unchanged.
+- Reuse verified vanilla models and Workshop diagnostics. Update face outlines independently of the 3D mesh.
+- Share the Display screen and font across rotations and reuse matching atlas layers in consecutive batch exports.
+
 ## [2.1.0] — 2026-12-15
 
 - Require Node.js 24 or newer for development, launchers and standalone packages. Use Node 24 for validation and GitHub Packages.

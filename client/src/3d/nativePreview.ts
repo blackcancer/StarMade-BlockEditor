@@ -74,6 +74,7 @@ export async function createNativePreview(options: {
   block: BlockDefinition; assets: RenderAssets; orientation: number; active: boolean; highlightFace: number;
 }): Promise<NativePreview> {
   const { block, assets, orientation, active } = options;
+  if (block.id !== 479) assets.releaseDisplay();
   setStarMadeShaderSources(assets.shaders);
   const object = new Group(); object.name = 'native-block-preview';
   const geometries = new Set<BufferGeometry>(), ownedMaterials = new Set<Material>(), textures = new Set<Texture>();
@@ -123,7 +124,7 @@ export async function createNativePreview(options: {
       if (options.highlightFace >= 0) object.add(highlight(geometry, options.highlightFace));
     }
     if (block.id === 479) {
-      display = await loadDisplayPreview(orientation);
+      display = await loadDisplayPreview(orientation, assets.display);
       object.add(display.root);
     }
     if (block.lightSource && active) {

@@ -1,5 +1,23 @@
 # BlockEditor catalogue performance
 
+## BlockEditor 2.2.0 candidate
+
+Linux, Node 24.24.0, 1,515 vanilla blocks. The baseline was 2.1.0 at `88b66bc`. Five fresh processes per condition returned identical full HTTP catalogue content (SHA-256 `f75c63cad387e1ae15b29b791fbb4d4398eab4c22e8fe8b77422d07f7eafd0f0`). Times below are medians, in milliseconds.
+
+| Condition | Warm-up | Through first parsed HTTP catalogue |
+| --- | ---: | ---: |
+| 2.1.0 without cache | 1,995 | 2,208 |
+| 2.2.0 without cache | 1,957 | 2,144 |
+| 2.2.0 after restart | 105 | 299 |
+
+The cold difference is small and may vary with machine load. The restart result includes the existing disk cache.
+
+For an isolated model access check, take the first 32 IDs from `startupCatalogue(root).rows` on a disposable copy of the vanilla files. Time ten passes through `snapshot.blocks.get(id)`, checking every name against its row. The upper median fell from 60.54 ms to 0.023 ms for a repeated pass. This measures in-process reuse after validation. It excludes HTTP, UI work and initial decoding.
+
+Chromium checks each Display orientation and icon generation with a single request each for the font and background. Leaving the Display releases the font even when the next block uses the same atlas. Consecutive batch exports with the same layer set use one asset load, with a new load whenever the set changes.
+
+## Earlier measurements
+
 Measured on Linux with Node 22.16.0 and 1,516 vanilla blocks on 2026-12-12. The catalogue measurements compare baseline `b8c9c9f` with `8b375d3`. Both use Decoder 2.5.0 and StarMade-3D 1.0.2. The comparison isolates changes in BlockEditor.
 
 ## XML startup

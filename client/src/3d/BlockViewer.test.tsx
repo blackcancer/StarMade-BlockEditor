@@ -96,6 +96,10 @@ describe('native viewport loading and diagnostics', () => {
     useConfigStore.setState({ isValid: true }); useBlockStore.setState({ draft: block() });
     const view = render(<BlockViewer />);
     await waitFor(() => expect(screen.getByTestId('block-mesh').textContent).toBe('Hull:true'));
+    const {inspectSurface}=await import('./nativePreview.js');
+    act(()=>useBlockStore.setState({highlightFace:3}));
+    expect(inspectSurface).toHaveBeenCalledWith(state.preview.object,3);
+    act(()=>useBlockStore.setState({highlightFace:-1}));
     act(()=>useBlockStore.setState({inspectFace:2}));
     act(()=>useBlockStore.setState({inspectFace:-1}));
     expect(useBlockStore.getState().faceSheets.get(0)).toBe('/page.png');

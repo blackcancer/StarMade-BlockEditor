@@ -28,6 +28,9 @@ export async function observeNativePreview(page) {
 
 /** Assert screen and glyph pixels on each native face, plus actual UI PNG generation. */
 export async function checkDisplayPreview(page, origin, receipt) {
+  const requests = [];
+  const count = request => requests.push(new URL(request.url()).pathname);
+  page.on('request', count);
   const response = await page.request.get(`${origin}/api/blocks/479`);
   assert.equal(response.status(), 200);
   const block = await response.json();
@@ -115,6 +118,10 @@ export async function checkDisplayPreview(page, origin, receipt) {
   await page.waitForFunction(() => window.__nativePreview()?.userData.starMadePreview.blockId === 1);
   assert.equal(await page.evaluate(() => [...document.fonts].filter(font => font.family === 'StarMadeDisplay').length), 0);
   assert.equal(await page.evaluate(() => !!window.__nativePreview().getObjectByName('StarMade display 479')), false);
+  page.off('request', count);
+  for (const asset of ['font', 'screen']) {
+    assert.equal(requests.filter(url => url === '/api/render-assets/display/' + asset).length, 1, asset);
+  }
   fs.writeFileSync(path.join(receipt, 'display.json'), JSON.stringify(observations, null, 2));
   return observations;
 }

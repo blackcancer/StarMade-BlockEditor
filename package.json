@@ -1,6 +1,6 @@
 {
   "name": "starmade-blockeditor",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "license": "MIT",
   "description": "Visual block editor for StarMade — 3D preview with texture atlas mapping",
   "private": true,

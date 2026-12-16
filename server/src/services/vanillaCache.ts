@@ -1,14 +1,14 @@
 /** @fileoverview Disposable editor projections keyed by verified vanilla source bytes. */
 import fs from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
-import { BlockConfig } from 'starmade-decoder';
+import { BlockConfig, type BlockDefinition } from 'starmade-decoder';
 import { ranges, parallelEntries } from './parallelBlocks.js';
 import { toBlockDto } from './blockDto.js';
 import type { BlockDef } from '../api/blocks.js';
 
 const file = '.blockeditor-vanilla.cache';
 // Bump for changes to Decoder, parser semantics, or the editor projection.
-const schema = 'decoder-2.5.2/editor-1';
+const schema = 'decoder-2.5.4/editor-1';
 type Entry = [BlockDef, number, number];
 
 function checksum(digest: string, data: Buffer): Buffer {
@@ -50,6 +50,8 @@ export function vanillaIndex(bytes: Buffer, typeIds: Map<string, number>, digest
   const source = () => text ??= bytes.toString();
   let models: BlockConfig | undefined;
   const rows = new Map<number, BlockDef>();
+  // Reuse only verified immutable models within this source snapshot.
+  const verified = new Map<number, BlockDefinition>();
   const offsets = new Map<number, [number, number]>();
   if (restored) {
     for (const [row, start, end] of restored) {
@@ -76,12 +78,17 @@ export function vanillaIndex(bytes: Buffer, typeIds: Map<string, number>, digest
   }
   return { rows, getById(id: number) {
     if (!rows.has(id)) return undefined;
+    const cached = verified.get(id);
+    if (cached) return cached;
     const range = offsets.get(id);
     if (range) {
       const fragment = source().slice(...range);
       try {
         const model = BlockConfig.fromXml('<Config>' + fragment + '</Config>', typeIds).getById(id);
-        if (model && JSON.stringify(toBlockDto(model, false, '')) === JSON.stringify(rows.get(id))) return model;
+        if (model && JSON.stringify(toBlockDto(model, false, '')) === JSON.stringify(rows.get(id))) {
+          verified.set(id, model);
+          return model;
+        }
       } catch { /* Reparse the complete document if a fragment cannot stand alone. */ }
     }
     models ??= decode(source());

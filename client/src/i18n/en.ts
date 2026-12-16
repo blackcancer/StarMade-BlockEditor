@@ -80,7 +80,7 @@ const en = {
     "restore": "Applying or importing an icon affects every block sharing the slot. Restore the original to undo an image replacement.",
     "camera": "Use the camera cube to inspect each side. Reset the camera if the block moves out of view.",
     "mobile": "On a phone, switch between Blocks, Preview and Properties using the bottom bar.",
-    "check": "Run Diagnostics to find invalid textures. Check References before changing an ID.",
+    "check": "Run Diagnostics to find invalid textures. Check References before changing an ID. For missing references, Identify retired blocks checks the game backup without restoring blocks.",
     "bulk": "Filter and select the target blocks. Review each value in the batch preview before confirming the write.",
     "project": "Export a ZIP before importing another project. Review ID conflicts in the merge preview.",
     "draft": "Open Recovery to review local drafts. If the file changed elsewhere, compare each field before saving again.",
@@ -127,6 +127,8 @@ const en = {
     "compare": "Compare",
     "bulk": "Batch edit",
     "export": "Export CSV",
+    "history": "Identify retired blocks",
+    "retired": "Retired",
     "missing": "Missing reference",
     "invalid": "Invalid texture",
     "apply": "Apply",
@@ -292,7 +294,7 @@ const en = {
   app: {
     settings: "Settings",
     title:    'StarMade Block Editor',
-    subtitle: 'v2.1.0',
+    subtitle: 'v2.2.0',
     /** Shown in the header path indicator when the directory is valid. */
     dirValid: (name: string) => `✓ ${name}`,
     /** Shown in the header path indicator when no directory is configured. */

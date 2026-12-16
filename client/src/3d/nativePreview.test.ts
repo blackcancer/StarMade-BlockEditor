@@ -18,7 +18,7 @@ const shaders = {
   'data/shader/cube/lodCube/lodcube.vert.glsl': vertex,
   'data/shader/cube/lodCube/lodcube.frag.glsl': lodFragment,
 };
-const assets = (): RenderAssets => ({ manifest: { revision: '1', shadersUrl: '/shaders', layers: [],
+const assets = (): RenderAssets => ({ display:vi.fn(), releaseDisplay:vi.fn(), manifest: { revision: '1', shadersUrl: '/shaders', layers: [],
   lodModels: [{ name: 'desk', filename: 'desk', relpath: 'desk' }], lodBaseUrl: '/lod', warnings: [] },
   shaders, pack: { layout: native.createStarMadeCubeAtlasLayout(64), layers: new Map([[0, new Texture()]]),
     normalLayers: new Map([[0, new Texture()]]) }, dispose() {} });
@@ -32,6 +32,7 @@ describe('real StarMade preview objects', () => {
   it('creates encoded native mesh, advances uniforms and releases only owned resources once', async () => {
     const resources = assets(); const shared = resources.pack.layers.get(0)!; vi.spyOn(shared, 'dispose');
     const preview = await createNativePreview({ block: block({ animated: true }), assets: resources, orientation: 0, active: true, highlightFace: -1 });
+    expect(resources.releaseDisplay).toHaveBeenCalledOnce();
     const mesh = preview.object.children.find(child => child instanceof Mesh) as Mesh;
     const material = mesh.material as ShaderMaterial;
     expect(mesh.geometry.getAttribute('ivert')).toBeTruthy();
@@ -94,8 +95,9 @@ it('attaches the native Display pass only to block 479 and gives it independent 
   const updateVisibility = vi.fn(), updateTime = vi.fn();
   const dispose = vi.fn(() => root.removeFromParent());
   const loader = vi.spyOn(display, 'loadDisplayPreview').mockResolvedValue({ root, updateVisibility, updateTime, dispose } as any);
-  const preview = await createNativePreview({ block: block({ id: 479 }), assets: assets(), orientation: 5, active: false, highlightFace: -1 });
-  expect(loader).toHaveBeenCalledWith(5);
+  const owner=assets();
+  const preview = await createNativePreview({ block: block({ id: 479 }), assets: owner, orientation: 5, active: false, highlightFace: -1 });
+  expect(loader).toHaveBeenCalledWith(5,owner.display);
   expect(preview.object.getObjectByName('native-block-mesh')).toBeTruthy();
   expect(preview.object.getObjectByName('StarMade display 479')).toBe(root);
   const camera = new PerspectiveCamera(); preview.update(0.1, camera);

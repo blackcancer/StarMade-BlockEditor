@@ -70,3 +70,19 @@ it('opens reference diagnostics with referring blocks selected',async()=>{
   render(<Session reload={reload} close={vi.fn()} initial="references"/>);
   expect(screen.getAllByRole('checkbox').map(el=>(el as HTMLInputElement).checked)).toEqual([true,false,true]);
 });
+it('looks up missing IDs on demand and refuses results from another revision',async()=>{
+  expect(fetch).not.toHaveBeenCalled();
+  vi.mocked(fetch).mockResolvedValueOnce(new Response('{}',{status:500}))
+    .mockResolvedValueOnce(new Response('{"3":"Wrong"}',{headers:{etag:'"old"'}}))
+    .mockResolvedValueOnce(new Response('{"3":"Old slab"}',{headers:{etag:'"v"'}}));
+  for(let i=0;i<2;i++){
+    click('Identify retired blocks');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.queryByText(/Wrong/)).toBeNull();
+  }
+  click('Identify retired blocks');
+  expect(await screen.findByText(/3 \(Retired · Old slab\)/)).toBeTruthy();
+  expect(fetch).toHaveBeenLastCalledWith('/api/blocks/retired');
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(useBlockStore.getState().blocks).toEqual([first,second]);
+});

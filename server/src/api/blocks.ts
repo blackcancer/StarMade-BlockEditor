@@ -5,6 +5,7 @@ import { gzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { configFilePath, loadConfig } from './config.js';
 import { resolveStarmadeRoot } from '../utils/path.js';
+import { retiredReferences } from '../services/retiredReferences.js';
 import { confinedPath } from '../assets/assetPaths.js';
 import { mergeProject, listBackups, restoreBackup, getCatalogue, startupCatalogue, mutateCatalogue, CatalogueError, type Catalogue } from '../services/blockCatalog.js';
 import { FileConflictError } from '../services/atomicFile.js';
@@ -290,6 +291,12 @@ blocksRouter.post('/project',(request,response)=>{
     const result=mergeProject(configuredRoot(),precondition(request),request.body);
     response.set('ETag','"'+result.revision+'"').json({rows:result.rows});
   } catch(error){failure(response,error);}
+});
+blocksRouter.get('/retired', (_request, response) => {
+  try {
+    const catalogue = getCatalogue(configuredRoot());
+    etag(response, catalogue).set('Cache-Control', 'no-store').json(retiredReferences(catalogue));
+  } catch (error) { failure(response, error); }
 });
 blocksRouter.get('/backups', (_request, response) => {
   try { response.json(listBackups(configuredRoot())); }

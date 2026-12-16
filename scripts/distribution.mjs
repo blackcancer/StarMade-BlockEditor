@@ -15,6 +15,9 @@ export function manifest(target) {
     assert(!lock.packages['server/node_modules/' + name], 'Review nested dependency ' + name);
     dependencies[name] = lock.packages['node_modules/' + name].version;
   }
+  // The SDK release is available on GitHub ahead of the public npm registry.
+  const version = dependencies['starmade-decoder'];
+  dependencies['starmade-decoder'] = `https://github.com/blackcancer/StarMade-Decoder/releases/download/v${version}/starmade-decoder-${version}.tgz`;
   return {
     name: github ? '@blackcancer/' + root.name : root.name,
     version: root.version,

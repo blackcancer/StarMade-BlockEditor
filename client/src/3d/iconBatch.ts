@@ -3,7 +3,7 @@ import { WebGLRenderer } from 'three';
 import { zipSync } from 'fflate';
 import { captureNativeIcon } from './captureIcon.js';
 import { createNativePreview } from './nativePreview.js';
-import { requiredLayers, toRenderBlock } from './renderBlock.js';
+import { nativeLayers, toRenderBlock } from './renderBlock.js';
 import { loadRenderAssets } from './renderAssets.js';
 import { useConfigStore } from '../store/configStore.js';
 import type { BlockDef } from '../store/blockStore.js';
@@ -14,20 +14,29 @@ export async function iconBatch(blocks: BlockDef[], signal: AbortSignal, progres
   const {atlasSize:size,texturePack:pack} = useConfigStore.getState();
   const files:Record<string,Uint8Array> = {};
   let count=0;
+  let assets: Awaited<ReturnType<typeof loadRenderAssets>> | undefined;
+  let key: string | undefined;
   try {
     for (const draft of blocks) {
       signal.throwIfAborted();
-      const assets = await loadRenderAssets({size,pack,signal,layers:requiredLayers(draft,0,true)});
+      const block = toRenderBlock(draft);
+      const layers = nativeLayers(block,0,true);
+      const next = layers.join(',');
+      if (!assets || key !== next) {
+        assets?.dispose();
+        assets = undefined;
+        assets = await loadRenderAssets({size,pack,signal,layers});
+        key = next;
+      }
+      signal.throwIfAborted();
+      const preview = await createNativePreview({block,orientation:0,active:true,highlightFace:-1,assets});
       try {
-        const preview = await createNativePreview({block:toRenderBlock(draft),orientation:0,active:true,highlightFace:-1,assets});
-        try {
-          const image = await captureNativeIcon(renderer,preview);
-          files[draft.id+'.png'] = new Uint8Array(await image.arrayBuffer());
-          progress(++count);
-        } finally { preview.dispose(); }
-      } finally { assets.dispose(); }
+        const image = await captureNativeIcon(renderer,preview);
+        files[draft.id+'.png'] = new Uint8Array(await image.arrayBuffer());
+        progress(++count);
+      } finally { preview.dispose(); }
     }
     signal.throwIfAborted();
     return zipSync(files,{level:0});
-  } finally {renderer.dispose();}
+  } finally {assets?.dispose(); renderer.dispose();}
 }

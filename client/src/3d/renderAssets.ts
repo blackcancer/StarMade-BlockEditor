@@ -1,4 +1,5 @@
 /** @fileoverview Native asset requests with explicit ownership and disposal of obsolete asynchronous results. */
+import { loadDisplayAssets } from "./displayPreview.js";
 import { ClampToEdgeWrapping, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, Texture, TextureLoader } from 'three';
 import { createStarMadeCubeAtlasLayout, type StarMadeCubeTexturePack, type StarMadeLodModelDefinition } from 'starmade-3d';
 
@@ -17,6 +18,8 @@ export interface RenderAssets {
   manifest: RenderManifest;
   shaders: Readonly<Record<string, string>>;
   pack: StarMadeCubeTexturePack;
+  display: typeof loadDisplayAssets;
+  releaseDisplay(): void;
   dispose(): void;
 }
 
@@ -33,8 +36,31 @@ export async function loadRenderAssets(options: { size: number; pack: string; la
   const manifest = await json<RenderManifest>(`/api/render-assets/manifest?size=${options.size}&pack=${encodeURIComponent(options.pack)}`, signal);
   const owned = new Set<Texture>();
   let closed = false;
+  let pending: ReturnType<typeof loadDisplayAssets> | undefined;
+  let screen: Awaited<typeof pending>;
+  const display = () => {
+    if (pending) return pending;
+    const job = loadDisplayAssets().then(data => {
+      if (closed || pending !== job) {
+        data.dispose();
+        throw new DOMException('Display load aborted', 'AbortError');
+      }
+      screen = data;
+      return data;
+    }, error => {
+      if (pending === job) pending = undefined;
+      throw error;
+    });
+    return pending = job;
+  };
+  const releaseDisplay = () => {
+    pending = undefined;
+    screen?.dispose();
+    screen = undefined;
+  };
   const dispose = () => {
     closed = true;
+    releaseDisplay();
     for (const texture of owned) texture.dispose();
     owned.clear();
   };
@@ -68,7 +94,7 @@ export async function loadRenderAssets(options: { size: number; pack: string; la
       ]),
     ]);
     signal.throwIfAborted();
-    return { manifest, shaders, pack: { layout: createStarMadeCubeAtlasLayout(options.size), layers,
+    return { manifest, shaders, display, releaseDisplay, pack: { layout: createStarMadeCubeAtlasLayout(options.size), layers,
       normalLayers: normals.size ? normals : undefined, overlay }, dispose };
   } catch (error) { dispose(); throw error; }
 }

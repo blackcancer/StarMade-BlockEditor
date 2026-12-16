@@ -3,23 +3,23 @@
   "packages": [
     {
       "name": "starmade-decoder",
-      "version": "2.5.2",
+      "version": "2.5.4",
       "source": "https://github.com/blackcancer/StarMade-Decoder",
-      "commit": "b1b85001f7cbb02aee7adac0d523cbe1e2363bae",
-      "file": "starmade-decoder-2.5.2.tgz",
-      "sha256": "3c2db4bc0d35bf3e7688b823b29189868e0a2462b201f92b1495cb4917682afd",
-      "integrity": "sha512-7p3KGhOiiWdlCvRLmMJ7fhwxvgRwuSxKeGSYiCXR+Gub2OMv5MHoFp93C90IzsmIPUoMQ1LCgkLrqYT2LP2dbA==",
-      "files": 326
+      "commit": "c9f44ecddb88b0ecd0bf7f3b1ba423de7c2e917d",
+      "file": "starmade-decoder-2.5.4.tgz",
+      "sha256": "167c229212a91b234aae4f34c500cda8da7f06296938fe33742fde411281d080",
+      "integrity": "sha512-StdHmniKGnIok8t4DAPrRuLZ0/TjSiaWYRv3lYJbDObJobM9qP9WyBUP6w/Ty8hCw6AFyytwv1Ig3d6oaD8ebw==",
+      "files": 330
     },
     {
       "name": "starmade-3d",
-      "version": "1.4.2",
+      "version": "1.5.0",
       "source": "https://github.com/blackcancer/StarMade-3D",
-      "commit": "f160edaeb804a5918733673afb56d68128648f09",
-      "file": "starmade-3d-1.4.2.tgz",
-      "sha256": "f43287facd10d2fc2d1d615cad029baf22d5f0e1dff096cb87cf51b03d19fecd",
-      "integrity": "sha512-bOsnhCCWUJA6y5DwwJ+M2pENqSS6GYxPtRwFs/TGKDnWM8OaZWBapUJUNbJquLocyRFVFX4oDZg1byxFWGAYvQ==",
-      "files": 268
+      "commit": "0352bac0469db628927fc18efb8a97101e000205",
+      "file": "starmade-3d-1.5.0.tgz",
+      "sha256": "5924c81e8b06ea83d6ddca6fa79db45204424463b0879561eb1668a82f90775b",
+      "integrity": "sha512-XAArSTNK2r8Hqs0N3XeH1mppgXkAErYrDMEz3hgDSVJ9Kk4qDw67MUKUXIgMObhwU3EjHTjOh5xuopsCpnREsw==",
+      "files": 274
     }
   ]
 }

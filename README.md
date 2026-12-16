@@ -1,8 +1,8 @@
-# StarMade Block Editor 2.1.0
+# StarMade Block Editor 2.2.0
 
 ![StarMade BlockEditor](docs/blockeditor.png)
 
-A StarMade block editor using **StarMade-Decoder 2.5.2** for definitions and **StarMade-3D 1.4.2** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
+A StarMade block editor using **StarMade-Decoder 2.5.4** for definitions and **StarMade-3D 1.5.0** for native rendering. The interface is available in English, French, German, Spanish, Russian and Japanese.
 
 All six languages share a tested set of translations, including error messages, rendering warnings and mobile controls.
 
@@ -19,7 +19,7 @@ Open [the local editor](http://127.0.0.1:3847) and select your StarMade installa
 
 ## Getting started from source
 
-Node.js 24 is the default for development and CI. If you use nvm, run `nvm install` and `nvm use` in the repository root. After upgrading an existing checkout, run `npm ci` and `npm run build` before restarting. The first launch rebuilds the vanilla catalogue cache for Decoder 2.5.2.
+Node.js 24 is the default for development and CI. If you use nvm, run `nvm install` and `nvm use` in the repository root. After upgrading an existing checkout, run `npm ci` and `npm run build` before restarting. The first launch rebuilds the vanilla catalogue cache for Decoder 2.5.4.
 
 Requirements: **Node.js 24 or newer**, npm, a WebGL2 browser and a local StarMade installation containing its shaders and textures.
 
@@ -93,6 +93,8 @@ Import a BlockEditor ZIP or custom XML. Preview changes under the current instal
 
 Open **Workshop** from the header. On phones, use the cube button beside the settings sliders. Filter by ID, XML type or name. Select two saved blocks to compare differing fields, or export the selection as CSV (all rows if empty). Diagnostics check explicit style, slab and computer references and reserved or out-of-range tile IDs. They do not inspect image pixels or simulate the game. Batch edit previews fixed values or percentage changes for HP, mass, volume, price and armor. HP and prices are rounded. Confirming writes the complete selection to the custom file in one revision-checked operation, including overrides for selected vanilla blocks.
 
+When a reference is missing, choose **Identify retired blocks** in Diagnostics. BlockEditor reads the optional `data/config/BACKUP/BlockConfig.xml` on demand. A name appears only for a matching historical type in the installed ID mapping. Unresolved IDs stay visible. The lookup never restores a block or changes the editable catalogue.
+
 ## Image workflows
 
 The floating camera controls reset the view, toggle the floor, cycle through four backgrounds and enter full screen. The orientation cube follows the camera. Click an axis to view that side without rotating the block. The bottom view switches off the floor to keep the underside visible. Open the warning counter for asset diagnostics.
@@ -131,8 +133,8 @@ A missing installation fails this check; partial validation is not reported as c
 
 Verified SDK release archives are included in `vendor/`, without symlinks to neighboring repositories. `vendor/manifest.json` records versions, source commits and SHA-256 hashes; `npm run vendor:check` verifies the archives. The lockfile provides reproducible installation with `npm ci`.
 
-- StarMade-Decoder: commit `b1b85001f7cbb02aee7adac0d523cbe1e2363bae` (2.5.2).
-- StarMade-3D: commit `f160edaeb804a5918733673afb56d68128648f09` (1.4.2).
+- StarMade-Decoder: commit `c9f44ecddb88b0ecd0bf7f3b1ba423de7c2e917d` (2.5.4).
+- StarMade-3D: commit `0352bac0469db628927fc18efb8a97101e000205` (1.5.0).
 
 ## Remote preview
 

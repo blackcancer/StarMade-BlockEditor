@@ -24,8 +24,9 @@ test('both registries use the same runtime and no workspace paths', () => {
   assert.equal(npm.publishConfig.registry, 'https://registry.npmjs.org');
   assert.equal(github.publishConfig.registry, 'https://npm.pkg.github.com');
   assert.deepEqual(npm.dependencies, github.dependencies);
-  assert.equal(npm.dependencies['starmade-decoder'], '2.5.2');
-  for (const version of Object.values(npm.dependencies)) assert.match(version, /^\d+\.\d+\.\d+$/);
+  const { 'starmade-decoder': decoder, ...registry } = npm.dependencies;
+  assert.equal(decoder, 'https://github.com/blackcancer/StarMade-Decoder/releases/download/v2.5.4/starmade-decoder-2.5.4.tgz');
+  for (const version of Object.values(registry)) assert.match(version, /^\d+\.\d+\.\d+$/);
   assert.throws(() => manifest('unknown'), /registry/);
 });
 
@@ -40,5 +41,5 @@ test('Node 24 is the default for development, CI and registry packages', () => {
     assert.match(read('.github/workflows/' + workflow + '.yml'), /node-version: '24'/);
   }
   const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.packages['node_modules/starmade-3d'].version, '1.4.2');
+  assert.equal(lock.packages['node_modules/starmade-3d'].version, '1.5.0');
 });
